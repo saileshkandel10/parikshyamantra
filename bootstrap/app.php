@@ -43,10 +43,14 @@ return Application::configure(basePath: dirname(__DIR__))
         // One-line server-side error log (class/message/location) so
         // production failures are diagnosable from runtime logs
         // without exposing details to users.
-        $exceptions->report(function (Throwable $exception): void {
+        $exceptions->report(function (Throwable $exception): bool {
             error_log('[pm-error] '.get_class($exception).': '
                 .$exception->getMessage().' @ '
                 .$exception->getFile().':'.$exception->getLine());
+
+            // Local/debug keeps the full framework report; production
+            // keeps only the one-line summary above.
+            return (bool) config('app.debug');
         });
         // Branded Inertia error page in production (debug off). In local/debug
         // the framework error page is kept so developers see stack traces.
