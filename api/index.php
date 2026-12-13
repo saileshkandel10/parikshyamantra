@@ -169,11 +169,27 @@ if (getenv('VERCEL')) {
                     ->fetchColumn();
 
                 if ($roleId) {
-                    $pdo->prepare(
-                        'INSERT OR IGNORE INTO model_has_roles (role_id, model_type, model_id) VALUES (?, ?, ?)'
-                    )->execute([(int) $roleId, 'App\\Models\\User', $userId]);
+                    // Read first: an INSERT on every request takes a
+                    // SQLite write lock and stalls concurrent requests
+                    // on the same serverless instance.
+                    $check = $pdo->prepare(
+                        'SELECT COUNT(*) FROM model_has_roles WHERE role_id = ? AND model_type = ? AND model_id = ?'
+                    );
+                    $check->execute([(int) $roleId, 'App\\Models\\User', $userId]);
+                    if ((int) $check->fetchColumn() === 0) {
+                        $pdo->prepare(
+                            'INSERT INTO model_has_roles (role_id, model_type, model_id) VALUES (?, ?, ?)'
+                        )->execute([(int) $roleId, 'App\\Models\\User', $userId]);
+                    }
                 }
 
+                // Release every statement/connection before Laravel
+                // boots: a lingering PDOStatement keeps the SQLite
+                // write lock for the whole request and stalls
+                // Laravel's database session/cache writes.
+                $stmt = null;
+                $check = null;
+                $existing = null;
                 $pdo = null;
             }
         } catch (Throwable $e) {
