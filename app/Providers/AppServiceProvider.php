@@ -8,7 +8,9 @@ use App\Models\Examination;
 use App\Models\Subject;
 use App\Models\SyllabusVersion;
 use App\Models\User;
+use App\Models\Question;
 use App\Policies\DirectoryPolicy;
+use App\Policies\QuestionPolicy;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -43,6 +45,8 @@ class AppServiceProvider extends ServiceProvider
             'syllabus_version' => SyllabusVersion::class,
             'subject' => Subject::class,
         ]);
+
+        Gate::policy(Question::class, QuestionPolicy::class);
 
         // One DirectoryPolicy authorizes all 10 directory modules.
         foreach (DirectoryModules::all() as $spec) {

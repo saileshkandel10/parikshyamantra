@@ -6,6 +6,12 @@ const route = inject('route');
 
 const navItems = [
     { label: 'Dashboard', href: route('teacher.dashboard'), active: route().current('teacher.dashboard') },
+    { heading: true, label: 'Question Bank' },
+    { label: 'My questions', href: route('teacher.questions.index'), active: route().current('teacher.questions.index') || route().current('teacher.questions.show') || route().current('teacher.questions.edit') },
+    { label: 'New question', href: route('teacher.questions.create'), active: route().current('teacher.questions.create') },
+    { label: 'Passages', href: route('teacher.passages.index'), active: route().current('teacher.passages.*') },
+    { label: 'Import questions', href: route('teacher.questions.import'), active: route().current('teacher.questions.import') },
+    { heading: true, label: 'Account' },
     { label: 'Teacher application', href: route('applications.teacher.show'), active: route().current('applications.teacher.*') },
     { label: 'Register institution', href: route('applications.institution.show'), active: route().current('applications.institution.*') },
     { label: 'My profile', href: route('profile.show'), active: route().current('profile.*') },

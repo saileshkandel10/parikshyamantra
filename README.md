@@ -8,15 +8,17 @@ Hybrid marketplace: platform-owned internal teachers, external verified
 teachers, individual students, educational institutions/consultancies,
 and centralized platform administration.
 
-**Status: Phase 3 — Admin Dashboard and Examination Directory complete.**
+**Status: Phase 4 — Question Bank complete. Live: https://parikshyamantra.vercel.app**
 Registration, login, email/mobile verification, 15 roles with permission
 matrix, teacher/institution applications, organization isolation, login
 history, session management, audit logs, an admin dashboard with real
 counts, and a database-driven examination directory (categories, exam
 organizations, examinations, levels/positions, syllabus versions, subjects,
 topics, subtopics, syllabus items, references) with a public SEO directory
-at `/examinations`. Question bank, courses and payments arrive in later
-phases. See `docs/EXAMINATION-DIRECTORY.md`.
+at `/examinations`, and a bilingual question bank (5 question types,
+passages/images, academic approval workflow, immutable version snapshots,
+duplicate detection, CSV/XLSX import, bulk export). Courses, exam-taking
+and payments arrive in later phases. See `docs/QUESTION-BANK.md`.
 
 ## Stack
 
@@ -68,6 +70,8 @@ php artisan test
 - [docs/PHASE-1-REPORT.md](docs/PHASE-1-REPORT.md) — Phase 1 deliverables, verification, limitations
 - [docs/PHASE-2-REPORT.md](docs/PHASE-2-REPORT.md) — Phase 2 deliverables, verification, limitations
 - [docs/PHASE-3-REPORT.md](docs/PHASE-3-REPORT.md) — Phase 3 deliverables, verification, limitations
+- [docs/QUESTION-BANK.md](docs/QUESTION-BANK.md) — question types, workflow, versioning/snapshot rule, import/export
+- [docs/PHASE-4-REPORT.md](docs/PHASE-4-REPORT.md) — Phase 4 deliverables, verification, limitations
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — GitHub + Vercel deployment, temporary database fallback, Super Admin bootstrap
 
 Brand colours, typography and text sizes match Aarem: primary `#5A4BDA`,

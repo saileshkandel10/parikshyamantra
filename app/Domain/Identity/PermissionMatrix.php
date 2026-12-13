@@ -41,8 +41,16 @@ final class PermissionMatrix
             // Domain capability placeholders (features in later phases).
             'examinations.view',
             'examinations.manage',
+            // Question bank (Phase 4).
+            'questions.view',
             'questions.create',
+            'questions.update',
+            'questions.delete',
             'questions.review',
+            'questions.publish',
+            'questions.import',
+            'questions.export',
+            'questions.assign-reviewer',
             'courses.manage',
             'content.manage',
             'finance.view',
@@ -71,25 +79,30 @@ final class PermissionMatrix
                 'profile.manage', 'users.view', 'organizations.view',
                 'teacher-applications.review', 'institution-applications.review',
                 'examinations.view', 'examinations.manage', 'directory.view', 'directory.manage',
-                'directory.delete', 'questions.create', 'questions.review',
+                'directory.delete', 'questions.view', 'questions.create', 'questions.update', 'questions.delete',
+                'questions.review', 'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer',
                 'courses.manage', 'content.manage', 'analytics.view',
             ],
             Roles::EXAMINATION_MANAGER => [
                 'profile.manage', 'users.view', 'examinations.view', 'examinations.manage',
                 'directory.view', 'directory.manage', 'directory.delete',
-                'questions.create', 'questions.review', 'analytics.view',
+                'questions.view', 'questions.create', 'questions.update', 'questions.delete', 'questions.review',
+                'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer', 'analytics.view',
             ],
             Roles::QUESTION_REVIEWER => [
                 'profile.manage', 'examinations.view', 'directory.view', 'questions.review',
             ],
             Roles::INTERNAL_TEACHER => [
-                'profile.manage', 'examinations.view', 'questions.create', 'courses.manage',
+                'profile.manage', 'examinations.view', 'questions.create', 'questions.update', 'questions.delete',
+                'questions.import', 'questions.export', 'courses.manage',
             ],
             Roles::EXTERNAL_TEACHER => [
-                'profile.manage', 'questions.create', 'courses.manage',
+                'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
+                'questions.import', 'questions.export', 'courses.manage',
             ],
             Roles::ASSISTANT_TEACHER => [
-                'profile.manage', 'courses.manage',
+                'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
+                'questions.import', 'questions.export', 'courses.manage',
             ],
             Roles::STUDENT => [
                 'profile.manage',
@@ -110,7 +123,8 @@ final class PermissionMatrix
                 'profile.manage', 'users.view', 'organizations.view', 'support.manage',
             ],
             Roles::CONTENT_EDITOR => [
-                'profile.manage', 'directory.view', 'content.manage',
+                'profile.manage', 'directory.view', 'content.manage', 'questions.create', 'questions.update',
+                'questions.delete', 'questions.import', 'questions.export',
             ],
         ];
     }

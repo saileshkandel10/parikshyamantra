@@ -14,8 +14,8 @@ created in the admin UI are untouched. No users are seeded.
 
 | Role | Permissions |
 |---|---|
-| Super Admin | ALL (29) + Gate::before bypass |
-| Admin | All except roles.manage, permissions.manage (27) |
+| Super Admin | ALL (36) + Gate::before bypass |
+| Admin | All except roles.manage, permissions.manage (34) |
 | Academic Manager | `profile.manage`, `users.view`, `organizations.view`, `teacher-applications.review`, `institution-applications.review`, `examinations.view`, `examinations.manage`, `directory.view`, `directory.manage`, `directory.delete`, `questions.create`, `questions.review`, `courses.manage`, `content.manage`, `analytics.view` |
 | Examination Manager | `profile.manage`, `users.view`, `examinations.view`, `examinations.manage`, `directory.view`, `directory.manage`, `directory.delete`, `questions.create`, `questions.review`, `analytics.view` |
 | Question Reviewer | `profile.manage`, `examinations.view`, `directory.view`, `questions.review` |
@@ -30,13 +30,13 @@ created in the admin UI are untouched. No users are seeded.
 | Support Agent | `profile.manage`, `users.view`, `organizations.view`, `support.manage` |
 | Content Editor | `profile.manage`, `directory.view`, `content.manage` (manages syllabus-content directory modules) |
 
-Permission catalogue (29): `profile.manage`, `users.view/create/update/
+Permission catalogue (36): `profile.manage`, `users.view/create/update/
 suspend/assign-roles`, `roles.view/manage`, `permissions.view/manage`,
 `teacher-applications.review`, `institution-applications.review`,
 `organizations.view/manage`, `audit.view`, `directory.view/manage/delete`
 (Phase 3 examination directory; see `docs/EXAMINATION-DIRECTORY.md`),
 plus domain capability
-placeholders — `examinations.view/manage`, `questions.create/review`,
+placeholders — `examinations.view/manage`, `questions.view/create/update/delete/review/publish/import/export/assign-reviewer` (Phase 4 question bank; see `docs/QUESTION-BANK.md`),
 `courses.manage`, `content.manage`, `finance.view/manage`,
 `support.manage`, `analytics.view`, `marketplace.manage`. The domain
 permissions exist now so later phases authorize against stable names;

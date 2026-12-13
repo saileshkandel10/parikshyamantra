@@ -46,6 +46,21 @@ const navItems = computed(() => {
         }
         items.push({ heading: true, label: 'Administration' });
     }
+    if (can('questions.view') || can('questions.create') || can('questions.review')) {
+        items.push({ heading: true, label: 'Question Bank' });
+        items.push({ label: 'Questions', href: route('admin.questions.index'), active: route().current('admin.questions.index') || route().current('admin.questions.show') || route().current('admin.questions.create') || route().current('admin.questions.edit') });
+        if (can('questions.create')) {
+            items.push({ label: 'New question', href: route('admin.questions.create'), active: false });
+            items.push({ label: 'Passages', href: route('admin.passages.index'), active: route().current('admin.passages.*') });
+        }
+        if (can('questions.review')) {
+            items.push({ label: 'Review queue', href: route('admin.questions.review-queue'), active: route().current('admin.questions.review-queue') });
+        }
+        if (can('questions.import')) {
+            items.push({ label: 'Import questions', href: route('admin.questions.import'), active: route().current('admin.questions.import') });
+        }
+        items.push({ heading: true, label: 'Administration' });
+    }
     if (can('roles.view')) {
         items.push({ label: 'Roles', href: route('admin.roles.index'), active: route().current('admin.roles.*') });
     }
