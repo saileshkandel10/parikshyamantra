@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Domain\Identity;
+
+/**
+ * Canonical permission catalogue and the default role -> permission matrix.
+ * Seeded idempotently by RolePermissionSeeder; documented in docs/IDENTITY.md.
+ *
+ * Phase 3 added directory.view/manage/delete for the examination
+ * directory (see docs/EXAMINATION-DIRECTORY.md). Domain capability
+ * permissions (examinations.*, questions.*, courses.*,
+ * content.*, finance.*, support.*, analytics.*, marketplace.*) are
+ * permission placeholders only in Phase 2 — the features arrive in later
+ * phases and will authorize against these names.
+ */
+final class PermissionMatrix
+{
+    /** @return list<string> */
+    public static function permissions(): array
+    {
+        return [
+            'profile.manage',
+            'users.view',
+            'users.create',
+            'users.update',
+            'users.suspend',
+            'users.assign-roles',
+            'roles.view',
+            'roles.manage',
+            'permissions.view',
+            'permissions.manage',
+            'teacher-applications.review',
+            'institution-applications.review',
+            'organizations.view',
+            'organizations.manage',
+            'audit.view',
+            // Examination directory (Phase 3).
+            'directory.view',
+            'directory.manage',
+            'directory.delete',
+            // Domain capability placeholders (features in later phases).
+            'examinations.view',
+            'examinations.manage',
+            'questions.create',
+            'questions.review',
+            'courses.manage',
+            'content.manage',
+            'finance.view',
+            'finance.manage',
+            'support.manage',
+            'analytics.view',
+            'marketplace.manage',
+        ];
+    }
+
+    /**
+     * Default permissions per role. Super Admin receives every permission
+     * (and a Gate::before bypass); Admin receives everything except
+     * role/permission management, which is Super-Admin-only.
+     *
+     * @return array<string, list<string>>
+     */
+    public static function rolePermissions(): array
+    {
+        $all = self::permissions();
+
+        return [
+            Roles::SUPER_ADMIN => $all,
+            Roles::ADMIN => array_values(array_diff($all, ['roles.manage', 'permissions.manage'])),
+            Roles::ACADEMIC_MANAGER => [
+                'profile.manage', 'users.view', 'organizations.view',
+                'teacher-applications.review', 'institution-applications.review',
+                'examinations.view', 'examinations.manage', 'directory.view', 'directory.manage',
+                'directory.delete', 'questions.create', 'questions.review',
+                'courses.manage', 'content.manage', 'analytics.view',
+            ],
+            Roles::EXAMINATION_MANAGER => [
+                'profile.manage', 'users.view', 'examinations.view', 'examinations.manage',
+                'directory.view', 'directory.manage', 'directory.delete',
+                'questions.create', 'questions.review', 'analytics.view',
+            ],
+            Roles::QUESTION_REVIEWER => [
+                'profile.manage', 'examinations.view', 'directory.view', 'questions.review',
+            ],
+            Roles::INTERNAL_TEACHER => [
+                'profile.manage', 'examinations.view', 'questions.create', 'courses.manage',
+            ],
+            Roles::EXTERNAL_TEACHER => [
+                'profile.manage', 'questions.create', 'courses.manage',
+            ],
+            Roles::ASSISTANT_TEACHER => [
+                'profile.manage', 'courses.manage',
+            ],
+            Roles::STUDENT => [
+                'profile.manage',
+            ],
+            Roles::INSTITUTION_OWNER => [
+                'profile.manage', 'organizations.view', 'organizations.manage', 'analytics.view',
+            ],
+            Roles::INSTITUTION_ADMIN => [
+                'profile.manage', 'organizations.view', 'organizations.manage',
+            ],
+            Roles::INSTITUTION_STAFF => [
+                'profile.manage', 'organizations.view',
+            ],
+            Roles::ACCOUNTANT => [
+                'profile.manage', 'users.view', 'organizations.view', 'finance.view', 'finance.manage',
+            ],
+            Roles::SUPPORT_AGENT => [
+                'profile.manage', 'users.view', 'organizations.view', 'support.manage',
+            ],
+            Roles::CONTENT_EDITOR => [
+                'profile.manage', 'directory.view', 'content.manage',
+            ],
+        ];
+    }
+
+    public static function isSystem(string $name): bool
+    {
+        return in_array($name, self::permissions(), true);
+    }
+}

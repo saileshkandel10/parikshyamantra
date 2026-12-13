@@ -1,0 +1,59 @@
+<?php
+
+use App\Http\Middleware\EnsureUserIsActive;
+use App\Http\Middleware\HandleInertiaRequests;
+use Illuminate\Foundation\Application;
+use Illuminate\Foundation\Configuration\Exceptions;
+use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
+use App\Services\PortalResolver;
+use Inertia\Inertia;
+use Spatie\Permission\Middleware\PermissionMiddleware;
+use Spatie\Permission\Middleware\RoleMiddleware;
+use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
+
+return Application::configure(basePath: dirname(__DIR__))
+    ->withRouting(
+        web: __DIR__.'/../routes/web.php',
+        api: __DIR__.'/../routes/api.php',
+        commands: __DIR__.'/../routes/console.php',
+        health: '/up',
+    )
+    ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->web(append: [
+            EnsureUserIsActive::class,
+            HandleInertiaRequests::class,
+        ]);
+
+        // Spatie Laravel Permission middleware aliases + account-status guard.
+        $middleware->alias([
+            'role' => RoleMiddleware::class,
+            'permission' => PermissionMiddleware::class,
+            'role_or_permission' => RoleOrPermissionMiddleware::class,
+            'active' => EnsureUserIsActive::class,
+        ]);
+
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(
+            fn (Request $request) => app(PortalResolver::class)->homeUrl($request->user())
+        );
+    })
+    ->withExceptions(function (Exceptions $exceptions): void {
+        // Branded Inertia error page in production (debug off). In local/debug
+        // the framework error page is kept so developers see stack traces.
+        // API requests always keep JSON error responses.
+        $exceptions->respond(function (Response $response, Throwable $exception, Request $request) {
+            $status = $response->getStatusCode();
+
+            if (! config('app.debug')
+                && ! $request->is('api/*')
+                && in_array($status, [403, 404, 419, 429, 500, 503], true)) {
+                return Inertia::render('Public/Error', [
+                    'status' => $status,
+                ])->toResponse($request)->setStatusCode($status);
+            }
+
+            return $response;
+        });
+    })->create();

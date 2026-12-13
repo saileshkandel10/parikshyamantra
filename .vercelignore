@@ -1,0 +1,13 @@
+# The vercel-php runtime runs `composer install` itself during the
+# build, so local dependencies are not uploaded.
+# Frontend assets are prebuilt in public/build and committed to Git,
+# so node_modules is not needed either.
+/vendor
+/node_modules
+/.env
+/tests
+/storage/logs
+/storage/framework
+/bootstrap/cache
+/.phpunit.result.cache
+/database/*.sqlite

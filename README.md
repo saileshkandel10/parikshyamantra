@@ -1,0 +1,75 @@
+# ParikshyaMantra — परीक्षा मन्त्र
+
+Comprehensive online examination and learning management platform for
+Nepal: government/Loksewa, banking, security, teaching, health, NGO/INGO,
+private-sector, entrance, school and professional examinations.
+
+Hybrid marketplace: platform-owned internal teachers, external verified
+teachers, individual students, educational institutions/consultancies,
+and centralized platform administration.
+
+**Status: Phase 3 — Admin Dashboard and Examination Directory complete.**
+Registration, login, email/mobile verification, 15 roles with permission
+matrix, teacher/institution applications, organization isolation, login
+history, session management, audit logs, an admin dashboard with real
+counts, and a database-driven examination directory (categories, exam
+organizations, examinations, levels/positions, syllabus versions, subjects,
+topics, subtopics, syllabus items, references) with a public SEO directory
+at `/examinations`. Question bank, courses and payments arrive in later
+phases. See `docs/EXAMINATION-DIRECTORY.md`.
+
+## Stack
+
+- Laravel 12 · PHP 8.3 · MySQL 8 (production) / SQLite (local & tests)
+- Vue 3 + Inertia.js + Tailwind CSS 4 + Ziggy
+- Laravel Sanctum (Flutter-ready API) · Spatie Laravel Permission
+- Redis for cache/queues/sessions when available (database drivers default)
+
+## Setup
+
+```bash
+composer install
+cp .env.example .env
+php artisan key:generate
+touch database/database.sqlite   # local SQLite; production uses MySQL
+php artisan migrate --seed
+php artisan app:create-super-admin   # first Super Admin (no public registration)
+npm install
+npm run build                    # or: npm run dev
+php artisan storage:link
+php artisan serve
+```
+
+Then open http://localhost:8000 — public home, `/about` and the public
+examination directory at `/examinations`; register at
+`/register` (Student account), apply as teacher/institution after login,
+and use the role portals `/admin`, `/student`, `/teacher`, `/institution`.
+API health check: `GET /api/health`.
+
+## Deployment
+
+Live on Vercel from GitHub `main` — see
+[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md). Note the temporary
+self-seeding SQLite fallback: data does not persist on Vercel until
+a permanent database (Neon/MySQL) is connected.
+
+## Tests
+
+```bash
+php artisan test
+```
+
+## Documentation
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — modular monolith, domains, routes, security rules
+- [docs/ENVIRONMENT.md](docs/ENVIRONMENT.md) — every environment variable explained
+- [docs/DATABASE-STRATEGY.md](docs/DATABASE-STRATEGY.md) — migration strategy and conventions
+- [docs/IDENTITY.md](docs/IDENTITY.md) — roles/permissions matrix, organization isolation, bootstrap, OTP/SMS
+- [docs/PHASE-1-REPORT.md](docs/PHASE-1-REPORT.md) — Phase 1 deliverables, verification, limitations
+- [docs/PHASE-2-REPORT.md](docs/PHASE-2-REPORT.md) — Phase 2 deliverables, verification, limitations
+- [docs/PHASE-3-REPORT.md](docs/PHASE-3-REPORT.md) — Phase 3 deliverables, verification, limitations
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — GitHub + Vercel deployment, temporary database fallback, Super Admin bootstrap
+
+Brand colours, typography and text sizes match Aarem: primary `#5A4BDA`,
+accent `#FF6D0A`, Inter (H1 38 / H2 32 / H3 18 / H4 16 / body 14–16),
+Noto Sans Devanagari for Nepali.

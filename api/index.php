@@ -1,0 +1,177 @@
+<?php
+
+/*
+|--------------------------------------------------------------------------
+| Vercel serverless entry point
+|--------------------------------------------------------------------------
+|
+| Vercel only allows function entry points inside the `api` directory, so
+| this file forwards every request to Laravel's normal front controller.
+|
+| On Vercel the deployment filesystem is read-only except /tmp, and each
+| request may run on a fresh instance. Before Laravel boots we therefore
+| point every writable cache at /tmp and pick drivers that need no local
+| disk. These are only defaults: any value set in the Vercel project's
+| Environment Variables wins. Locally (no VERCEL env var) nothing here
+| changes behaviour.
+|
+*/
+
+if (getenv('VERCEL')) {
+    $serverlessDefaults = [
+        // Bootstrap caches + compiled Blade views must live in /tmp.
+        'APP_CONFIG_CACHE' => '/tmp/config.php',
+        'APP_EVENTS_CACHE' => '/tmp/events.php',
+        'APP_PACKAGES_CACHE' => '/tmp/packages.php',
+        'APP_ROUTES_CACHE' => '/tmp/routes.php',
+        'APP_SERVICES_CACHE' => '/tmp/services.php',
+        'VIEW_COMPILED_PATH' => '/tmp/views',
+        // Uploads land in ephemeral /tmp storage (see docs/DEPLOYMENT.md).
+        'FILESYSTEM_LOCAL_ROOT' => '/tmp/storage/private',
+        'FILESYSTEM_PUBLIC_ROOT' => '/tmp/storage/public',
+        // Logs go to Vercel's runtime logs, not a file.
+        'LOG_CHANNEL' => 'stderr',
+        // Sessions/cache in the database (tables exist via the default
+        // Laravel migrations) so login and rate limiting work across
+        // serverless instances.
+        'SESSION_DRIVER' => 'database',
+        'CACHE_STORE' => 'database',
+        // No queue workers on Vercel; run jobs inline.
+        'QUEUE_CONNECTION' => 'sync',
+    ];
+
+    // Never expose stack traces in production, even if APP_DEBUG was
+    // set true by mistake in the dashboard.
+    if (getenv('APP_ENV') === 'production') {
+        putenv('APP_DEBUG=false');
+        $_ENV['APP_DEBUG'] = 'false';
+        $_SERVER['APP_DEBUG'] = 'false';
+    }
+
+    foreach ($serverlessDefaults as $key => $value) {
+        if (! getenv($key)) {
+            putenv("{$key}={$value}");
+            $_ENV[$key] = $value;
+            $_SERVER[$key] = $value;
+        }
+    }
+
+    foreach (['/tmp/views', '/tmp/storage/private', '/tmp/storage/public'] as $dir) {
+        if (! is_dir($dir)) {
+            mkdir($dir, 0777, true);
+        }
+    }
+
+    /*
+    |----------------------------------------------------------------------
+    | TEMPORARY self-contained database fallback
+    |----------------------------------------------------------------------
+    |
+    | Vercel has no database of its own. Until an external database
+    | (Neon Postgres / external MySQL) is configured, seed a throwaway
+    | SQLite database in /tmp from database/vercel-seed.sql on cold
+    | start so the site runs at all. The seed contains only schema,
+    | the 15 roles / 29 permissions and the 10 illustrative examination
+    | categories — no users. This is EPHEMERAL: /tmp resets on cold
+    | starts and differs per instance, so registrations, applications,
+    | directory edits, sessions and uploads do NOT persist. Setting
+    | DB_HOST or DATABASE_URL in the Vercel Environment Variables
+    | disables this fallback entirely and the external database is
+    | used instead — do that for real use (docs/DEPLOYMENT.md).
+    |
+    */
+    $hasExternalDb = getenv('DB_HOST') || getenv('DATABASE_URL');
+
+    if (! $hasExternalDb) {
+        foreach (['DB_CONNECTION' => 'sqlite', 'DB_DATABASE' => '/tmp/parikshyamantra.sqlite'] as $key => $value) {
+            if (! getenv($key)) {
+                putenv("{$key}={$value}");
+                $_ENV[$key] = $value;
+                $_SERVER[$key] = $value;
+            }
+        }
+
+        $sqlitePath = getenv('DB_DATABASE') ?: '/tmp/parikshyamantra.sqlite';
+
+        try {
+            if (! file_exists($sqlitePath) || filesize($sqlitePath) === 0) {
+                $seedSql = file_get_contents(__DIR__.'/../database/vercel-seed.sql');
+                // Build in a temp file, then rename, so a concurrent
+                // request never sees a half-seeded database.
+                $tmpPath = $sqlitePath.'.tmp.'.getmypid();
+                $pdo = new PDO('sqlite:'.$tmpPath);
+                $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+                $pdo->exec($seedSql);
+                $pdo = null;
+                rename($tmpPath, $sqlitePath);
+            }
+
+            // Super Admin comes only from Vercel Environment Variables;
+            // no credentials are committed in the seed dump. The user is
+            // created-or-promoted on every cold start and the password
+            // is reset whenever the env value changes, so the owner can
+            // rotate it by editing SUPER_ADMIN_PASSWORD in Vercel and
+            // redeploying.
+            $adminName = getenv('SUPER_ADMIN_NAME') ?: 'Super Admin';
+            $adminEmail = getenv('SUPER_ADMIN_EMAIL');
+            $adminPassword = getenv('SUPER_ADMIN_PASSWORD');
+
+            if ($adminEmail && $adminPassword) {
+                $pdo = new PDO('sqlite:'.$sqlitePath);
+                $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+
+                $stmt = $pdo->prepare('SELECT id, password FROM users WHERE email = ?');
+                $stmt->execute([$adminEmail]);
+                $existing = $stmt->fetch(PDO::FETCH_ASSOC);
+                $now = gmdate('Y-m-d H:i:s');
+
+                if ($existing) {
+                    $userId = (int) $existing['id'];
+                    if (! password_verify($adminPassword, (string) $existing['password'])) {
+                        $pdo->prepare(
+                            'UPDATE users SET name = ?, password = ?, status = ?, email_verified_at = COALESCE(email_verified_at, ?), updated_at = ? WHERE id = ?'
+                        )->execute([
+                            $adminName,
+                            password_hash($adminPassword, PASSWORD_BCRYPT),
+                            'active',
+                            $now,
+                            $now,
+                            $userId,
+                        ]);
+                    }
+                } else {
+                    $pdo->prepare(
+                        'INSERT INTO users (name, email, email_verified_at, password, status, created_at, updated_at)
+                         VALUES (?, ?, ?, ?, ?, ?, ?)'
+                    )->execute([
+                        $adminName,
+                        $adminEmail,
+                        $now,
+                        password_hash($adminPassword, PASSWORD_BCRYPT),
+                        'active',
+                        $now,
+                        $now,
+                    ]);
+                    $userId = (int) $pdo->lastInsertId();
+                }
+
+                $roleId = $pdo
+                    ->query("SELECT id FROM roles WHERE name = 'Super Admin' AND guard_name = 'web'")
+                    ->fetchColumn();
+
+                if ($roleId) {
+                    $pdo->prepare(
+                        'INSERT OR IGNORE INTO model_has_roles (role_id, model_type, model_id) VALUES (?, ?, ?)'
+                    )->execute([(int) $roleId, 'App\\Models\\User', $userId]);
+                }
+
+                $pdo = null;
+            }
+        } catch (Throwable $e) {
+            error_log('[parikshyamantra-vercel-fallback] '.$e->getMessage());
+        }
+    }
+}
+
+// Forward Vercel requests to Laravel's normal front controller.
+require __DIR__.'/../public/index.php';

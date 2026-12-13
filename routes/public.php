@@ -1,0 +1,23 @@
+<?php
+
+use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\ExaminationDirectoryController;
+use App\Http\Controllers\Public\HomeController;
+use Illuminate\Support\Facades\Route;
+
+/*
+|--------------------------------------------------------------------------
+| Public Routes (SEO-accessible, no authentication)
+|--------------------------------------------------------------------------
+*/
+
+Route::name('public.')->group(function () {
+    Route::get('/', HomeController::class)->name('home');
+    Route::get('/about', AboutController::class)->name('about');
+
+    // Public examination directory (active records + published current
+    // syllabus versions only; see ExaminationDirectoryController).
+    Route::get('/examinations', [ExaminationDirectoryController::class, 'index'])->name('examinations.index');
+    Route::get('/examinations/category/{slug}', [ExaminationDirectoryController::class, 'category'])->name('examinations.category');
+    Route::get('/examinations/{slug}', [ExaminationDirectoryController::class, 'show'])->name('examinations.show');
+});

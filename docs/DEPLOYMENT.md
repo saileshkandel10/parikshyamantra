@@ -1,0 +1,76 @@
+# Deployment — GitHub + Vercel
+
+- **GitHub:** https://github.com/saileshkandel10/parikshyamantra (branch `main`)
+- **Vercel project:** `parikshyamantra` (team `saileshkandel10`, region `bom1` Mumbai)
+- **Production URL:** https://parikshyamantra.vercel.app *(confirm in the Vercel dashboard; update this line if Vercel assigned a different alias)*
+
+The app runs on Vercel through the community `vercel-php` runtime
+(`vercel.json` + `api/index.php`). Frontend assets are prebuilt in
+`public/build` and committed to Git, so Vercel does not run Node.
+Every push to `main` triggers a production deployment.
+
+## ⚠️ Temporary database fallback — read this first
+
+Vercel has no database of its own. Until an external database is
+configured, `api/index.php` seeds a throwaway SQLite database in
+`/tmp` from `database/vercel-seed.sql` on cold start. The seed
+contains only schema, the 15 roles / 29 permissions and the 10
+illustrative examination categories — **no users**.
+
+This is **ephemeral**: `/tmp` resets on cold starts and differs per
+instance, so on Vercel today:
+
+- registrations, teacher/institution applications, directory edits
+  and audit logs **do not persist**;
+- sessions/cache live in that same throwaway database, so users may
+  be logged out on cold start;
+- uploads go to `/tmp/storage` and **do not persist**.
+
+**For real use, connect a permanent database** (Neon Postgres from
+Vercel Storage, or external MySQL 8): set `DB_CONNECTION`, `DB_HOST`,
+`DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, `DB_PASSWORD` (or
+`DATABASE_URL`) in Vercel → Project → Settings → Environment
+Variables, run `php artisan migrate --seed` against it, bootstrap the
+Super Admin with `php artisan app:create-super-admin`, and redeploy.
+Setting `DB_HOST` or `DATABASE_URL` disables the SQLite fallback
+entirely. Also configure real SMTP (`MAIL_*`) and an SMS gateway
+(`SMS_*`) before inviting users — email verification and mobile OTP
+cannot deliver with the log drivers.
+
+## Environment variables (Vercel, production)
+
+Set in Vercel only — never commit real values:
+
+| Variable | Purpose |
+|---|---|
+| `APP_NAME` | `ParikshyaMantra` |
+| `APP_ENV` | `production` |
+| `APP_DEBUG` | `false` (also forced off in `api/index.php`) |
+| `APP_KEY` | Laravel encryption key (generated for production) |
+| `APP_URL` | Production URL |
+| `APP_TIMEZONE` | `Asia/Kathmandu` |
+| `LOG_CHANNEL` | `stderr` (Vercel runtime logs) |
+| `SESSION_DRIVER` / `CACHE_STORE` | `database` |
+| `QUEUE_CONNECTION` | `sync` (no workers on Vercel) |
+| `SUPER_ADMIN_NAME` | Display name of the bootstrapped Super Admin |
+| `SUPER_ADMIN_EMAIL` | Super Admin login email |
+| `SUPER_ADMIN_PASSWORD` | Super Admin password (see below) |
+
+## Super Admin on Vercel
+
+There is no public Super Admin registration. On every cold start the
+fallback creates-or-promotes the user named by `SUPER_ADMIN_EMAIL`,
+assigns the `Super Admin` role, marks the email verified, and resets
+the password whenever `SUPER_ADMIN_PASSWORD` changes.
+
+**To set your own password:** Vercel → Project → Settings →
+Environment Variables → edit `SUPER_ADMIN_PASSWORD` → redeploy.
+The new password takes effect on the next cold start. Once a
+permanent database is connected, manage the account normally and
+remove `SUPER_ADMIN_PASSWORD` from the environment.
+
+## Local development
+
+See `README.md` and `docs/ENVIRONMENT.md`. Locally the Vercel
+fallback never runs (it activates only when the `VERCEL` env var is
+present and no external database is configured).

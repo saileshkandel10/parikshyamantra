@@ -1,0 +1,84 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.vue';
+@source '../**/*.js';
+
+/* ParikshyaMantra brand — same as Aarem (user-confirmed 2026-12-13) */
+:root {
+    --primary: #5A4BDA;
+    --primary-dark: #4437B8;
+    --primary-light: #D2CCFF;
+    --secondary: #2E6ACC;
+    --accent: #FF6D0A;
+    --background: #FFFFFF;
+    --surface: #F8F9FC;
+    --heading: #1B2124;
+    --text: #64748B;
+    --border: #EAECEF;
+}
+
+@theme {
+    --font-sans: 'Inter', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #5A4BDA;
+    --color-primary-dark: #4437B8;
+    --color-primary-light: #D2CCFF;
+    --color-secondary: #2E6ACC;
+    --color-accent: #FF6D0A;
+    --color-background: #FFFFFF;
+    --color-surface: #F8F9FC;
+    --color-heading: #1B2124;
+    --color-body: #64748B;
+    --color-line: #EAECEF;
+}
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: var(--font-sans);
+        font-size: clamp(14px, 0.5vw + 13px, 16px);
+        font-weight: 400;
+        line-height: 1.6;
+        color: var(--text);
+        background-color: var(--background);
+        -webkit-font-smoothing: antialiased;
+    }
+
+    h1 {
+        font-size: clamp(30px, 4vw, 38px);
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--heading);
+    }
+
+    h2 {
+        font-size: clamp(25px, 3.4vw, 32px);
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--heading);
+    }
+
+    h3 {
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 1.35;
+        color: var(--heading);
+    }
+
+    h4 {
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 1.4;
+        color: var(--heading);
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--primary);
+        outline-offset: 2px;
+    }
+}
