@@ -21,6 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Behind Vercel's proxy: honour X-Forwarded-* so generated
+        // URLs use https and the real client IP is seen.
+        $middleware->trustProxies(at: '*');
         $middleware->web(append: [
             EnsureUserIsActive::class,
             HandleInertiaRequests::class,

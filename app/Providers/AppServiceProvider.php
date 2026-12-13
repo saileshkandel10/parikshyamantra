@@ -11,6 +11,7 @@ use App\Models\User;
 use App\Policies\DirectoryPolicy;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -23,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
+
         // Super Admin bypasses every ability check. Explicit guardrails
         // that must bind even Super Admin (e.g. cannot suspend yourself,
         // cannot remove your own Super Admin role) are enforced in
