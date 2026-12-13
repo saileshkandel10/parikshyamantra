@@ -51,7 +51,7 @@ Set in Vercel only — never commit real values:
 | `INERTIA_SSR_ENABLED` | `false` (no SSR bundle/server on Vercel) |
 | `APP_TIMEZONE` | `Asia/Kathmandu` |
 | `LOG_CHANNEL` | `stderr` (Vercel runtime logs) |
-| `SESSION_DRIVER` / `CACHE_STORE` | `database` |
+| `SESSION_DRIVER` / `CACHE_STORE` | `cookie` / `array` (ephemeral per-instance DB cannot hold sessions/cache) |
 | `QUEUE_CONNECTION` | `sync` (no workers on Vercel) |
 | `SUPER_ADMIN_NAME` | Display name of the bootstrapped Super Admin |
 | `SUPER_ADMIN_EMAIL` | Super Admin login email |

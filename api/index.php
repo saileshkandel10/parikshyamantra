@@ -38,11 +38,12 @@ if (getenv('VERCEL')) {
         'FILESYSTEM_PUBLIC_ROOT' => '/tmp/storage/public',
         // Logs go to Vercel's runtime logs, not a file.
         'LOG_CHANNEL' => 'stderr',
-        // Sessions/cache in the database (tables exist via the default
-        // Laravel migrations) so login and rate limiting work across
-        // serverless instances.
-        'SESSION_DRIVER' => 'database',
-        'CACHE_STORE' => 'database',
+        // Cookie sessions survive across serverless instances (each
+        // has its own ephemeral /tmp database, so database sessions
+        // and cache do not). Array cache avoids permission-cache
+        // serialization/locking issues in the throwaway SQLite DB.
+        'SESSION_DRIVER' => 'cookie',
+        'CACHE_STORE' => 'array',
         // No queue workers on Vercel; run jobs inline.
         'QUEUE_CONNECTION' => 'sync',
         // No Inertia SSR bundle/server on Vercel; render client-side.
