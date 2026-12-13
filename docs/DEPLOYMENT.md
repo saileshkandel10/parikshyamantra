@@ -2,7 +2,7 @@
 
 - **GitHub:** https://github.com/saileshkandel10/parikshyamantra (branch `main`)
 - **Vercel project:** `parikshyamantra` (team `saileshkandel10`, region `bom1` Mumbai)
-- **Production URL:** https://parikshyamantra.vercel.app *(confirm in the Vercel dashboard; update this line if Vercel assigned a different alias)*
+- **Production URL:** https://parikshyamantra.vercel.app
 
 The app runs on Vercel through the community `vercel-php` runtime
 (`vercel.json` + `api/index.php`). Frontend assets are prebuilt in
@@ -47,7 +47,8 @@ Set in Vercel only — never commit real values:
 | `APP_ENV` | `production` |
 | `APP_DEBUG` | `false` (also forced off in `api/index.php`) |
 | `APP_KEY` | Laravel encryption key (generated for production) |
-| `APP_URL` | Production URL |
+| `APP_URL` | `https://parikshyamantra.vercel.app` |
+| `INERTIA_SSR_ENABLED` | `false` (no SSR bundle/server on Vercel) |
 | `APP_TIMEZONE` | `Asia/Kathmandu` |
 | `LOG_CHANNEL` | `stderr` (Vercel runtime logs) |
 | `SESSION_DRIVER` / `CACHE_STORE` | `database` |

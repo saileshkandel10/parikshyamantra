@@ -18,6 +18,13 @@
 */
 
 if (getenv('VERCEL')) {
+    // Vercel routes every request to /api/index.php, so PHP reports that
+    // as the script name and Laravel would treat /api as its base path
+    // (asset URLs become /api/build/... and /api/health stops matching).
+    // Normalize to the real front controller path.
+    $_SERVER['SCRIPT_NAME'] = '/index.php';
+    $_SERVER['PHP_SELF'] = '/index.php';
+
     $serverlessDefaults = [
         // Bootstrap caches + compiled Blade views must live in /tmp.
         'APP_CONFIG_CACHE' => '/tmp/config.php',
@@ -38,6 +45,8 @@ if (getenv('VERCEL')) {
         'CACHE_STORE' => 'database',
         // No queue workers on Vercel; run jobs inline.
         'QUEUE_CONNECTION' => 'sync',
+        // No Inertia SSR bundle/server on Vercel; render client-side.
+        'INERTIA_SSR_ENABLED' => 'false',
     ];
 
     // Never expose stack traces in production, even if APP_DEBUG was
