@@ -40,6 +40,14 @@ return Application::configure(basePath: dirname(__DIR__))
         );
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // One-line server-side error log (class/message/location) so
+        // production failures are diagnosable from runtime logs
+        // without exposing details to users.
+        $exceptions->report(function (Throwable $exception): void {
+            error_log('[pm-error] '.get_class($exception).': '
+                .$exception->getMessage().' @ '
+                .$exception->getFile().':'.$exception->getLine());
+        });
         // Branded Inertia error page in production (debug off). In local/debug
         // the framework error page is kept so developers see stack traces.
         // API requests always keep JSON error responses.
