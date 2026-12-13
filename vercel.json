@@ -1,1 +1,63 @@
-{"$schema":"https://openapi.vercel.sh/vercel.json","buildCommand":null,"framework":null,"functions":{"api/index.php":{"maxDuration":60,"runtime":"vercel-php@0.7.4"}},"headers":[{"headers":[{"key":"Cache-Control","value":"public, max-age=31536000, immutable"}],"source":"/build/(.*)"},{"headers":[{"key":"Cache-Control","value":"public, max-age=86400"}],"source":"/favicon.ico"}],"installCommand":null,"outputDirectory":"public","regions":["bom1"],"routes":[{"dest":"/public/build/$1","headers":{"Cache-Control":"public, max-age=31536000, immutable"},"src":"/build/(.*)"},{"dest":"/public/favicon.ico","headers":{"Cache-Control":"public, max-age=86400"},"src":"/favicon.ico"},{"dest":"/public/robots.txt","headers":{"Cache-Control":"public, max-age=3600"},"src":"/robots.txt"},{"dest":"/api/index.php","src":"/(.*)"}]}
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "",
+  "framework": null,
+  "functions": {
+    "api/index.php": {
+      "maxDuration": 60,
+      "runtime": "vercel-php@0.7.4"
+    }
+  },
+  "headers": [
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ],
+      "source": "/build/(.*)"
+    },
+    {
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=86400"
+        }
+      ],
+      "source": "/favicon.ico"
+    }
+  ],
+  "installCommand": "",
+  "outputDirectory": "public",
+  "regions": [
+    "bom1"
+  ],
+  "routes": [
+    {
+      "dest": "/public/build/$1",
+      "headers": {
+        "Cache-Control": "public, max-age=31536000, immutable"
+      },
+      "src": "/build/(.*)"
+    },
+    {
+      "dest": "/public/favicon.ico",
+      "headers": {
+        "Cache-Control": "public, max-age=86400"
+      },
+      "src": "/favicon.ico"
+    },
+    {
+      "dest": "/public/robots.txt",
+      "headers": {
+        "Cache-Control": "public, max-age=3600"
+      },
+      "src": "/robots.txt"
+    },
+    {
+      "dest": "/api/index.php",
+      "src": "/(.*)"
+    }
+  ]
+}
