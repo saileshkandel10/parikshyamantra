@@ -61,6 +61,13 @@ const navItems = computed(() => {
         }
         items.push({ heading: true, label: 'Administration' });
     }
+    if (can('tests.view') || can('tests.create') || can('tests.review')) {
+        items.push({ heading: true, label: 'Examination Engine' });
+        items.push({ label: 'Tests', href: route('admin.tests.index'), active: route().current('admin.tests.*') });
+        if (can('tests.create')) items.push({ label: 'New test', href: route('admin.tests.create'), active: false });
+        if (can('tests.reevaluate.manage')) items.push({ label: 'Re-evaluations', href: route('admin.reevaluations.index'), active: route().current('admin.reevaluations.*') });
+        items.push({ heading: true, label: 'Administration' });
+    }
     if (can('roles.view')) {
         items.push({ label: 'Roles', href: route('admin.roles.index'), active: route().current('admin.roles.*') });
     }

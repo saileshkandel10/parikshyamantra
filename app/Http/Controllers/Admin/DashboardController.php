@@ -6,6 +6,7 @@ use App\Domain\Identity\Roles;
 use App\Http\Controllers\Controller;
 use App\Models\AuditLog;
 use App\Models\Examination;
+use App\Models\ExamTest;
 use App\Models\ExaminationCategory;
 use App\Models\InstitutionApplication;
 use App\Models\Organization;
@@ -42,9 +43,9 @@ class DashboardController extends Controller
                     : null,
                 'institutions' => $user->can('organizations.view') ? Organization::count() : null,
                 'examinations' => $canDirectory ? Examination::count() : null,
-                // LMS/Finance phases not built yet: honest zeros.
+                // Courses/revenue not built yet: honest zeros. Tests real since Phase 5.
                 'courses' => 0,
-                'tests' => 0,
+                'tests' => $user->can('tests.view') ? ExamTest::count() : null,
                 'revenue' => $canFinance ? 0 : null,
                 'pending_approvals' => [
                     'teacher' => $pendingTeacher,

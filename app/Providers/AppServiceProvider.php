@@ -11,6 +11,10 @@ use App\Models\User;
 use App\Models\Question;
 use App\Policies\DirectoryPolicy;
 use App\Policies\QuestionPolicy;
+use App\Models\ExamAttempt;
+use App\Models\ExamTest;
+use App\Policies\ExamAttemptPolicy;
+use App\Policies\ExamTestPolicy;
 use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\URL;
@@ -47,6 +51,8 @@ class AppServiceProvider extends ServiceProvider
         ]);
 
         Gate::policy(Question::class, QuestionPolicy::class);
+        Gate::policy(ExamTest::class, ExamTestPolicy::class);
+        Gate::policy(ExamAttempt::class, ExamAttemptPolicy::class);
 
         // One DirectoryPolicy authorizes all 10 directory modules.
         foreach (DirectoryModules::all() as $spec) {

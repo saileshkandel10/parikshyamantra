@@ -58,6 +58,8 @@ final class PermissionMatrix
             'support.manage',
             'analytics.view',
             'marketplace.manage',
+            // Examination engine (Phase 5).
+            'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.attempt','tests.results.view','tests.reevaluate.manage',
         ];
     }
 
@@ -81,31 +83,33 @@ final class PermissionMatrix
                 'examinations.view', 'examinations.manage', 'directory.view', 'directory.manage',
                 'directory.delete', 'questions.view', 'questions.create', 'questions.update', 'questions.delete',
                 'questions.review', 'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer',
-                'courses.manage', 'content.manage', 'analytics.view',
+                'courses.manage', 'content.manage', 'analytics.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
             ],
             Roles::EXAMINATION_MANAGER => [
                 'profile.manage', 'users.view', 'examinations.view', 'examinations.manage',
                 'directory.view', 'directory.manage', 'directory.delete',
                 'questions.view', 'questions.create', 'questions.update', 'questions.delete', 'questions.review',
-                'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer', 'analytics.view',
+                'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer', 'analytics.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
             ],
             Roles::QUESTION_REVIEWER => [
-                'profile.manage', 'examinations.view', 'directory.view', 'questions.review',
+                'profile.manage', 'examinations.view', 'directory.view', 'questions.review', 'tests.review',
             ],
             Roles::INTERNAL_TEACHER => [
                 'profile.manage', 'examinations.view', 'questions.create', 'questions.update', 'questions.delete',
-                'questions.import', 'questions.export', 'courses.manage',
+                'questions.import', 'questions.export', 'courses.manage', 'tests.create','tests.update','tests.delete','tests.publish','tests.results.view',
             ],
             Roles::EXTERNAL_TEACHER => [
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
                 'questions.import', 'questions.export', 'courses.manage',
+                'tests.create','tests.update','tests.delete','tests.publish','tests.results.view',
             ],
             Roles::ASSISTANT_TEACHER => [
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
                 'questions.import', 'questions.export', 'courses.manage',
+                'tests.create','tests.update','tests.delete','tests.results.view',
             ],
             Roles::STUDENT => [
-                'profile.manage',
+                'profile.manage', 'tests.attempt', 'tests.results.view',
             ],
             Roles::INSTITUTION_OWNER => [
                 'profile.manage', 'organizations.view', 'organizations.manage', 'analytics.view',

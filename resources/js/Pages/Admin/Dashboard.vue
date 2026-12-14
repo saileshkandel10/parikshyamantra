@@ -26,7 +26,7 @@ const cards = computed(() => [
     { label: 'Total institutions', value: props.stats.institutions, href: route('admin.organizations.index'), action: 'View organizations' },
     { label: 'Total examinations', value: props.stats.examinations, href: route('admin.examinations.index'), action: 'Examination directory' },
     { label: 'Total courses', value: props.stats.courses, note: 'Not yet available — courses arrive in the LMS phase.' },
-    { label: 'Total tests', value: props.stats.tests, note: 'Not yet available — tests arrive in the examination phase.' },
+    { label: 'Total tests', value: props.stats.tests, note: 'Examination engine tests (all statuses).' },
     {
         label: 'Revenue',
         value: props.stats.revenue === null || props.stats.revenue === undefined
