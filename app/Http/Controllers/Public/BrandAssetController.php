@@ -23,13 +23,15 @@ class BrandAssetController extends Controller
     public function image(string $file): Response
     {
         abort_unless(in_array($file, self::FILES, true), 404);
-        $binary = public_path('images/'.$file);
-        if (is_file($binary)) {
-            return response(file_get_contents($binary), 200, $this->headers());
-        }
+        // Base64 copy is canonical (snapshot pushes are UTF-8 only, so a stale
+        // binary in public/images must never shadow the current artwork).
         $encoded = resource_path('brand/'.$file.'.b64');
-        abort_unless(is_file($encoded), 404);
-        return response(base64_decode(trim(file_get_contents($encoded))), 200, $this->headers());
+        if (is_file($encoded)) {
+            return response(base64_decode(trim(file_get_contents($encoded))), 200, $this->headers());
+        }
+        $binary = public_path('images/'.$file);
+        abort_unless(is_file($binary), 404);
+        return response(file_get_contents($binary), 200, $this->headers());
     }
 
     /** Ganess hero-headline font (user-supplied, legacy Preeti-mapped).
