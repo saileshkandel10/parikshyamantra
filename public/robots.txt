@@ -1,2 +1,7 @@
 User-agent: *
-Disallow:
+Allow: /
+Disallow: /admin
+Disallow: /student
+Disallow: /teacher
+Disallow: /institution
+Sitemap: https://parikshyamantra.vercel.app/sitemap.xml
