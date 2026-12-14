@@ -20,7 +20,7 @@ const remaining = ref(0);
 const localKey = `pm-attempt-${props.attempt.id}-queue`;
 
 const state = ref(props.questions.map(q => ({
-    ...q, answer: q.answer ?? null, marked: !!q.is_marked_for_review, revision: q.client_revision ?? 0, dirty: false,
+    ...q, answer: q.answer ?? null, marked: !!q.is_marked_for_review, revision: q.client_revision ?? 0, dirty: false, timeSpent: q.time_spent_seconds ?? 0,
 })));
 // Restore offline-queued answers (newer local edits) after refresh/reconnect.
 try {
@@ -39,6 +39,8 @@ const timerText = computed(() => {
     return `${h ? h + ':' : ''}${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
 });
 function tick() {
+    const row = state.value[current.value];
+    if (row && document.visibilityState === 'visible') row.timeSpent = (row.timeSpent || 0) + 1;
     remaining.value = Math.floor((new Date(props.attempt.expires_at).getTime() - (Date.now() + serverOffset)) / 1000);
     if (remaining.value <= 0) submit(true);
 }
@@ -63,7 +65,7 @@ async function save(row) {
         const res = await fetch(route('student.attempts.save', [props.attempt.id, row.id]), {
             method: 'POST', credentials: 'same-origin',
             headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-XSRF-TOKEN': xsrf() },
-            body: JSON.stringify({ answer: row.answer, is_marked_for_review: row.marked, revision: row.revision }),
+            body: JSON.stringify({ answer: row.answer, is_marked_for_review: row.marked, revision: row.revision, time_spent_seconds: Math.round(row.timeSpent || 0) }),
         });
         if (res.status === 401 || res.status === 419) { sessionExpired.value = true; saveState.value = 'Session expired — queued'; persistQueue(); return; }
         if (res.status === 409) {
@@ -78,7 +80,7 @@ async function save(row) {
         saveState.value = state.value.some(q => q.dirty) ? 'Saving…' : 'Saved';
     } catch { saveState.value = 'Connection lost — queued'; persistQueue(); }
 }
-async function flushQueue() { for (const row of state.value.filter(q => q.dirty)) await save(row); }
+async function flushQueue() { const cur = state.value[current.value]; if (cur) cur.dirty = true; for (const row of state.value.filter(q => q.dirty)) await save(row); }
 async function sync() {
     try {
         const res = await fetch(route('student.attempts.sync', props.attempt.id), { credentials: 'same-origin', headers: { 'Accept': 'application/json' } });

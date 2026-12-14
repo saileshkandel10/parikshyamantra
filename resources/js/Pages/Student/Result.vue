@@ -14,6 +14,19 @@ const props = defineProps({ attempt: Object, test: Object, released: Boolean, ke
 const route = inject('route');
 const language = ref(props.test.language_mode || 'bilingual');
 const form = useForm({ reason: '' });
+const explanations = ref({});
+async function explain(q) {
+    explanations.value[q.id] = 'Loading…';
+    try {
+        const m = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
+        const res = await fetch(route('student.attempt-questions.explain', q.id), {
+            method: 'POST', credentials: 'same-origin',
+            headers: { 'Accept': 'application/json', 'X-XSRF-TOKEN': m ? decodeURIComponent(m[1]) : '' },
+        });
+        const data = await res.json();
+        explanations.value[q.id] = data.explanation ? `${data.explanation}\n\n${data.disclaimer ?? ''}` : (data.error ?? 'Explanation unavailable.');
+    } catch { explanations.value[q.id] = 'Explanation unavailable right now.'; }
+}
 const bars = computed(() => props.subjectAnalysis.map(s => ({ label: s.subject_en, value: Math.max(0, Number(s.obtained)), max: Number(s.total) })));
 </script>
 <template>
@@ -45,6 +58,10 @@ const bars = computed(() => props.subjectAnalysis.map(s => ({ label: s.subject_e
 <AppBadge v-else variant="neutral">Unattempted</AppBadge></p>
 <QuestionRenderer :snapshot="q.snapshot" :answer="q.answer" readonly :language="language" :answer-key="q.answer_key"
 :attempt-id="attempt.id" :attempt-question-id="q.id" />
+<div v-if="keysReleased" class="mt-4">
+<AppButton size="sm" variant="outline" @click="explain(q)">Explain this</AppButton>
+<p v-if="explanations[q.id]" class="mt-3 whitespace-pre-wrap rounded-xl bg-surface p-3 text-sm">{{ explanations[q.id] }}</p>
+</div>
 </AppCard>
 <AppCard><h2 class="mb-3 text-lg">Re-evaluation</h2>
 <div v-for="r in reevaluations" :key="r.id" class="mb-3 rounded-xl bg-[var(--surface)] p-3 text-sm">

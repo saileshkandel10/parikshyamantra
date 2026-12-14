@@ -79,7 +79,7 @@ class StudentTestController extends Controller
             'questions'=>$attempt->questions->map(fn($aq)=>[
                 'id'=>$aq->id,'sort_order'=>$aq->sort_order,'marks'=>$aq->marks,'negative_marks'=>$aq->negative_marks,
                 'section_id'=>$aq->section_id,'snapshot'=>$aq->snapshot,'answer'=>$aq->answer,
-                'is_marked_for_review'=>$aq->is_marked_for_review,'client_revision'=>$aq->client_revision]),
+                'is_marked_for_review'=>$aq->is_marked_for_review,'client_revision'=>$aq->client_revision,'time_spent_seconds'=>$aq->time_spent_seconds ?? 0]),
         ]);
     }
     public function sync(Request $r, ExamAttempt $attempt){
@@ -93,9 +93,9 @@ class StudentTestController extends Controller
     public function save(Request $r, ExamAttempt $attempt, AttemptQuestion $attemptQuestion){
         $this->ownAttempt($r,$attempt);
         abort_unless($attemptQuestion->exam_attempt_id===$attempt->id,404);
-        $data=$r->validate(['answer'=>'nullable|array','is_marked_for_review'=>'boolean','revision'=>'required|integer|min:0']);
+        $data=$r->validate(['answer'=>'nullable|array','is_marked_for_review'=>'boolean','revision'=>'required|integer|min:0','time_spent_seconds'=>'nullable|integer|min:0']);
         try {
-            $row=$this->attempts->saveAnswer($attempt,$attemptQuestion,$data['answer']??null,(bool)($data['is_marked_for_review']??false),(int)$data['revision'],$r);
+            $row=$this->attempts->saveAnswer($attempt,$attemptQuestion,$data['answer']??null,(bool)($data['is_marked_for_review']??false),(int)$data['revision'],$r,(int)($data['time_spent_seconds']??0));
         } catch (\Symfony\Component\HttpKernel\Exception\HttpException $e) {
             if ($e->getStatusCode()===409 && str_starts_with($e->getMessage(),'{'))
                 return response()->json(json_decode($e->getMessage(),true),409);

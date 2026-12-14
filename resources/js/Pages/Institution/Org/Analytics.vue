@@ -15,6 +15,7 @@ const props = defineProps({
     byTest: { type: Array, default: () => [] },
     weakTopics: { type: Array, default: () => [] },
     canExport: { type: Boolean, default: false },
+    comparative: { type: Object, default: () => ({}) },
 });
 const route = inject('route');
 const slug = props.organization.slug;
@@ -93,5 +94,42 @@ const pct = (v) => (v === null || v === undefined ? 'No data yet' : `${v}%`);
             </div>
             <div v-else class="p-5"><AppEmptyState title="No institution tests yet" description="Create and assign a test to see results here." /></div>
         </AppCard>
+
+        <div v-if="comparative.participation" class="mt-6 grid gap-6 lg:grid-cols-2">
+            <AppCard>
+                <template #header><h3>Student participation &amp; comparative progress</h3></template>
+                <ul class="space-y-2 text-sm">
+                    <li class="flex justify-between"><span>Active students (30 days)</span>
+                        <strong>{{ comparative.participation.active_students_30d }} / {{ comparative.participation.students }}
+                        ({{ pct(comparative.participation.active_percent) }})</strong></li>
+                    <li class="flex justify-between"><span>Attempts (30 days)</span><strong>{{ comparative.participation.attempts_30d }}</strong></li>
+                    <li class="flex justify-between"><span>Attendance (30 days)</span><strong>{{ pct(comparative.participation.attendance_percent_30d) }}</strong></li>
+                    <li class="flex justify-between"><span>Average score — current 30d vs previous 30d</span>
+                        <strong>{{ pct(comparative.period_comparison.current_avg) }} vs {{ pct(comparative.period_comparison.previous_avg) }}
+                        <span v-if="comparative.period_comparison.change !== null"
+                            :class="comparative.period_comparison.change >= 0 ? 'text-green-600' : 'text-red-600'">
+                            ({{ comparative.period_comparison.change > 0 ? '+' : '' }}{{ comparative.period_comparison.change }}%)</span></strong></li>
+                </ul>
+                <h4 class="mb-2 mt-5 font-semibold text-heading">Examination result distribution</h4>
+                <BarBreakdown title="Score bands"
+                    :items="comparative.score_bands.map(b => ({ label: `${b.band}%`, value: b.count }))" />
+            </AppCard>
+            <AppCard :padded="false">
+                <template #header><h3>Batch ranking (within this institution)</h3></template>
+                <div v-if="comparative.group_ranking?.length" class="overflow-x-auto">
+                    <table class="w-full min-w-[420px] text-left text-sm">
+                        <thead><tr class="border-b border-line"><th class="px-5 py-3">Rank</th><th>Batch</th><th>Avg score</th><th>Attendance</th></tr></thead>
+                        <tbody>
+                            <tr v-for="g in comparative.group_ranking" :key="g.id" class="border-b border-line last:border-0">
+                                <td class="px-5 py-3 font-bold">#{{ g.rank }}</td>
+                                <td class="font-medium text-heading">{{ g.name_en }}</td>
+                                <td>{{ pct(g.avg_score) }}</td><td>{{ pct(g.attendance_percent) }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div v-else class="p-5"><AppEmptyState title="No batch results yet" description="Ranking appears once batches have submitted attempts." /></div>
+            </AppCard>
+        </div>
     </InstitutionLayout>
 </template>

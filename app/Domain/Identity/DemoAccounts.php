@@ -108,7 +108,7 @@ class DemoAccounts
         }
 
         $password = (string) config('identity.demo.password');
-        $marker = sys_get_temp_dir().'/pm-demo-p10-'.hash('sha256', $password.'|'.config('database.default').'|'.(string) config('database.connections.'.config('database.default').'.database'));
+        $marker = sys_get_temp_dir().'/pm-demo-p11-'.hash('sha256', $password.'|'.config('database.default').'|'.(string) config('database.connections.'.config('database.default').'.database'));
 
         if (! $force) {
             if (self::$doneThisProcess) {
@@ -439,9 +439,35 @@ class DemoAccounts
             ['type' => 'percent', 'value' => 10, 'applies_to' => 'all', 'is_active' => true,
              'per_user_limit' => 5]);
 
+        $this->ensureDemoAttempt($student, $test->fresh());
         $this->ensurePhase10Content($teacher, $manager);
     }
 
+
+
+    /** Phase 11: one submitted demo attempt with time data so analytics show real numbers. */
+    private function ensureDemoAttempt(User $student, ExamTest $test): void
+    {
+        $exists = \App\Models\ExamAttempt::where('user_id', $student->id)
+            ->where('exam_test_id', $test->id)->whereIn('status', ['submitted', 'auto_submitted'])->exists();
+        if ($exists || $test->status !== 'published') {
+            return;
+        }
+        $request = \Illuminate\Http\Request::create('/');
+        $service = app(\App\Domain\Examination\AttemptService::class);
+        $attempt = $service->start($student, $test, $request);
+        foreach ($attempt->questions()->orderBy('sort_order')->get() as $i => $aq) {
+            $correct = $aq->answer_key['correct_keys'] ?? [];
+            $options = array_keys($aq->snapshot['options'] ?? []);
+            // Answer first two correctly, rest incorrectly (demo analytics mix).
+            $selected = $i < 2 ? array_values((array) $correct)
+                : array_values(array_diff($options, (array) $correct));
+            $selected = $selected ? [($selected[0] ?? null)] : [];
+            $service->saveAnswer($attempt, $aq, ['selected' => array_filter($selected)], false,
+                (int) $aq->client_revision, $request, 35 + $i * 20);
+        }
+        $service->submit($attempt->fresh(), 'demo-attempt-' . $attempt->id, $request);
+    }
 
     /** Phase 10 demo content: banners, blog, current affairs, notice, resource. */
     private function ensurePhase10Content(User $teacher, User $manager): void

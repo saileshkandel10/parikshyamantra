@@ -118,7 +118,7 @@ class AttemptService
         return $attempt->isTerminal();
     }
 
-    public function saveAnswer(ExamAttempt $attempt, AttemptQuestion $aq, ?array $answer, bool $marked, int $revision, Request $request): AttemptQuestion
+    public function saveAnswer(ExamAttempt $attempt, AttemptQuestion $aq, ?array $answer, bool $marked, int $revision, Request $request, int $timeSpentSeconds = 0): AttemptQuestion
     {
         // Expiry finalization must commit, so it happens before the save
         // transaction (throwing inside would roll the auto-submit back).
@@ -128,14 +128,19 @@ class AttemptService
             $this->finalize($fresh,'auto_submitted',$request);
             throw new HttpException(410,'Time expired. Attempt auto-submitted.');
         }
-        return DB::transaction(function() use ($attempt,$aq,$answer,$marked,$revision,$request){
+        return DB::transaction(function() use ($attempt,$aq,$answer,$marked,$revision,$request,$timeSpentSeconds){
             $locked=ExamAttempt::lockForUpdate()->findOrFail($attempt->id);
             if ($locked->isTerminal()) throw new HttpException(409,'Attempt already submitted.');
             $row=AttemptQuestion::lockForUpdate()->findOrFail($aq->id);
             if ($revision < (int)$row->client_revision) {
                 throw new HttpException(409, json_encode(['message'=>'Stale revision','server_revision'=>$row->client_revision,'server_answer'=>$row->answer,'is_marked_for_review'=>$row->is_marked_for_review]));
             }
+            // Time-per-question: client-reported active seconds, sanity
+            // clamped to the attempt duration and never decreasing.
+            $durationCap = max(0, (int) $locked->started_at->diffInSeconds($locked->expires_at));
+            $timeSpent = max((int) $row->time_spent_seconds, min($timeSpentSeconds, $durationCap));
             $row->forceFill(['answer'=>$answer,'is_marked_for_review'=>$marked,
+                'time_spent_seconds'=>$timeSpent,
                 'answered_at'=>$answer?now():null,'client_revision'=>$revision+1])->save();
             $locked->forceFill(['last_activity_at'=>now()])->save();
             $this->checkSuspicious($locked,$request);

@@ -1188,8 +1188,47 @@ class PortalController extends Controller
                         ? round((float) $v, 1) : null,
                 ]),
             'weakTopics' => $weakTopics,
+            'comparative' => $this->comparativeAnalytics($org, $byGroup),
             'canExport' => $r->user()->hasOrgPermission($org, 'reports.export'),
         ]);
+    }
+
+
+    /** Phase 11: participation, score bands, period comparison, group ranking (org-scoped). */
+    private function comparativeAnalytics(Organization $org, $byGroup): array
+    {
+        $studentIds = $org->studentMembers()->pluck('users.id');
+        $orgTestIds = ExamTest::where('organization_id', $org->id)->pluck('id');
+        $attempts = ExamAttempt::whereIn('exam_test_id', $orgTestIds)
+            ->whereIn('status', ['submitted', 'auto_submitted']);
+        $activeStudents = (clone $attempts)->where('submitted_at', '>=', now()->subDays(30))
+            ->distinct('user_id')->count('user_id');
+        $bands = ['0-39' => 0, '40-59' => 0, '60-79' => 0, '80-100' => 0];
+        foreach ((clone $attempts)->pluck('percentage') as $pct) {
+            if ($pct === null) continue;
+            $bands[$pct < 40 ? '0-39' : ($pct < 60 ? '40-59' : ($pct < 80 ? '60-79' : '80-100'))]++;
+        }
+        $currentAvg = (clone $attempts)->where('submitted_at', '>=', now()->subDays(30))->avg('percentage');
+        $previousAvg = (clone $attempts)->whereBetween('submitted_at', [now()->subDays(60), now()->subDays(30)])->avg('percentage');
+        $ranking = collect($byGroup)->filter(fn ($g) => $g['avg_score'] !== null)
+            ->sortByDesc('avg_score')->values()
+            ->map(fn ($g, $i) => [...$g, 'rank' => $i + 1])->all();
+        return [
+            'participation' => [
+                'students' => $studentIds->count(),
+                'active_students_30d' => $activeStudents,
+                'active_percent' => $studentIds->count() ? round($activeStudents / $studentIds->count() * 100, 1) : null,
+                'attempts_30d' => (clone $attempts)->where('submitted_at', '>=', now()->subDays(30))->count(),
+                'attendance_percent_30d' => $this->attendancePercent($org),
+            ],
+            'score_bands' => collect($bands)->map(fn ($c, $label) => ['band' => $label, 'count' => $c])->values()->all(),
+            'period_comparison' => [
+                'current_avg' => $currentAvg !== null ? round((float) $currentAvg, 1) : null,
+                'previous_avg' => $previousAvg !== null ? round((float) $previousAvg, 1) : null,
+                'change' => ($currentAvg !== null && $previousAvg !== null) ? round((float) $currentAvg - (float) $previousAvg, 1) : null,
+            ],
+            'group_ranking' => $ranking,
+        ];
     }
 
     public function reports(Request $r, Organization $organization): Response

@@ -95,6 +95,14 @@ on. Disable before real users/data:** set `DEMO_ACCOUNTS_ENABLED=false`
 (or remove both variables) and redeploy. Demo data created in a
 permanent database must then be deleted manually.
 
+## AI learning (Phase 11)
+
+Optional. Set `AI_API_KEY` (+ `AI_BASE_URL`/`AI_MODEL` for
+OpenAI-compatible providers) to enable full AI; without it the
+assistant/summarizer run in clearly-labeled basic mode. See
+`docs/ANALYTICS-AI.md`. `planner:daily-reminders` is scheduled
+daily 07:00 and needs a permanent host/cron in production.
+
 ## Local development
 
 See `README.md` and `docs/ENVIRONMENT.md`. Locally the Vercel

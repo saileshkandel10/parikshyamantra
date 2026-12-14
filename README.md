@@ -8,8 +8,8 @@ Hybrid marketplace: platform-owned internal teachers, external verified
 teachers, individual students, educational institutions/consultancies,
 and centralized platform administration.
 
-**Status: Phase 10 — Content Management & Communication complete. Live: https://parikshyamantra.vercel.app**
-Registration, login, email/mobile verification, 17 roles / 75 permissions,
+**Status: Phase 11 — Analytics & AI Learning complete. Live: https://parikshyamantra.vercel.app**
+Registration, login, email/mobile verification, 17 roles / 78 permissions,
 teacher/institution applications, organization isolation, admin dashboard
 with real counts, database-driven examination directory, bilingual question
 bank with approval workflow and immutable snapshots, complete examination
@@ -33,8 +33,13 @@ reports), and content management & communication (shared editorial
 workflow with revisions/scheduling, CMS pages, DB navigation menus,
 homepage banners, blog + current affairs, targeted notices, private
 study-resource library, SEO/sitemap, branded email, Sparrow/Aakash
-SMS, notification preferences/dispatcher/broadcast). See
-`docs/CONTENT-COMMUNICATION.md` and `docs/PHASE-10-REPORT.md`.
+SMS, notification preferences/dispatcher/broadcast), and analytics &
+AI learning (student/teacher/institution/admin analytics with
+time-per-question tracking and consistency heatmaps, OpenAI-compatible
+AI layer with clearly-labeled basic mode, study assistant with
+active-exam refusal, draft question generation requiring human review,
+explanation drafts, notes summarization, personalized study planner).
+See `docs/ANALYTICS-AI.md` and `docs/PHASE-11-REPORT.md`.
 
 ## Stack
 

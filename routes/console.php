@@ -90,3 +90,22 @@ Artisan::command('content:publish-scheduled', function (ContentWorkflowService $
     $this->info("Published {$count} scheduled item(s).");
 })->purpose('Publish approved content whose publish_at is due');
 Schedule::command('content:publish-scheduled')->hourly();
+
+use App\Models\StudyPlan;
+Artisan::command('planner:daily-reminders', function () {
+    $sent = 0;
+    $today = now('Asia/Kathmandu')->toDateString();
+    StudyPlan::where('status', 'active')->with(['user', 'tasks' => fn ($q) => $q
+        ->whereDate('scheduled_on', $today)->where('status', 'pending')])
+        ->chunkById(100, function ($plans) use (&$sent) {
+            foreach ($plans as $plan) {
+                if ($plan->tasks->isEmpty() || !$plan->user) continue;
+                $titles = $plan->tasks->pluck('title')->implode('; ');
+                $plan->user->notify(new MarketplaceNotification('Today\'s study plan',
+                    $titles, '/student/planner'));
+                $sent++;
+            }
+        });
+    $this->info("Study plan reminders sent: {$sent}");
+})->purpose('Notify students of today\'s study plan tasks');
+Schedule::command('planner:daily-reminders')->dailyAt('07:00');

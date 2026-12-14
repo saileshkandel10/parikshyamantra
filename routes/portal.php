@@ -32,7 +32,7 @@ Route::prefix('student')->name('student.')
         Route::post('/bookmarks/toggle',[PortalController::class,'toggleBookmark'])->name('bookmarks.toggle');
         Route::get('/history',[PortalController::class,'history'])->name('history');
         Route::get('/results',[PortalController::class,'results'])->name('results');
-        Route::get('/analytics',[PortalController::class,'analytics'])->name('analytics');
+        Route::get('/analytics',[\App\Http\Controllers\AI\AnalyticsAiController::class,'studentAnalytics'])->name('analytics');
         Route::get('/weak-topics',[PortalController::class,'weakTopics'])->name('weak-topics');
         Route::get('/certificates',[PortalController::class,'certificates'])->name('certificates');
         Route::get('/orders',[PortalController::class,'orders'])->name('orders');

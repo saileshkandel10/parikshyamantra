@@ -13,6 +13,9 @@ const can = (permission) => permissions.value.includes(permission);
 const navItems = computed(() => {
     const items = [
         { label: 'Dashboard', href: route('admin.dashboard'), active: route().current('admin.dashboard') },
+        ...(can('analytics.view') ? [{ label: 'Platform analytics', href: route('admin.analytics'), active: route().current('admin.analytics*') }] : []),
+        ...(can('ai.manage') ? [{ label: 'AI settings', href: route('admin.ai-settings'), active: route().current('admin.ai-settings*') }] : []),
+        ...(can('ai.generate-questions') ? [{ label: 'AI draft questions', href: route('admin.ai-questions.index'), active: route().current('admin.ai-questions.*') }] : []),
     ];
 
     if (can('users.view')) {

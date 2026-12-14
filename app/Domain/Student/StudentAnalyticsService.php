@@ -182,4 +182,203 @@ class StudentAnalyticsService
         if ($qs->isEmpty()) return null;
         return round($qs->where('is_correct',true)->count()/$qs->count()*100,1);
     }
+
+    // ------------------------------------------------------------ Phase 11
+    /** Attempt questions in an optional date window (submitted attempts). */
+    private function rangedQuestions(User $user, ?int $days, int $offsetDays = 0): Collection
+    {
+        $q = AttemptQuestion::whereHas('attempt', function ($a) use ($user, $days, $offsetDays) {
+            $a->where('user_id', $user->id)->whereIn('status', ['submitted', 'auto_submitted']);
+            if ($days) {
+                $end = now()->subDays($offsetDays);
+                $a->where('submitted_at', '>=', $end->copy()->subDays($days))->where('submitted_at', '<=', $end);
+            }
+        });
+        return $q->with('attempt:id,submitted_at')->get();
+    }
+
+    private function accuracyRows(Collection $qs, callable $keyOf, callable $labelOf): array
+    {
+        $groups = [];
+        foreach ($qs as $aq) {
+            $key = $keyOf($aq);
+            if ($key === null) continue;
+            $groups[$key] ??= ['key' => $key, 'label' => $labelOf($key), 'attempted' => 0, 'correct' => 0,
+                'incorrect' => 0, 'unattempted' => 0, 'marks' => 0.0, 'obtained' => 0.0,
+                'time_seconds' => 0, 'timed' => 0, 'negative_loss' => 0.0];
+            $groups[$key]['marks'] += (float) $aq->marks;
+            $groups[$key]['obtained'] += (float) ($aq->marks_awarded ?? 0);
+            if ((float) ($aq->marks_awarded ?? 0) < 0) $groups[$key]['negative_loss'] += abs((float) $aq->marks_awarded);
+            if (($aq->time_spent_seconds ?? 0) > 0) {
+                $groups[$key]['time_seconds'] += (int) $aq->time_spent_seconds;
+                $groups[$key]['timed']++;
+            }
+            if ($aq->answer === null || $aq->answer === []) { $groups[$key]['unattempted']++; continue; }
+            $groups[$key]['attempted']++;
+            if ($aq->is_correct) $groups[$key]['correct']++; else $groups[$key]['incorrect']++;
+        }
+        foreach ($groups as &$g) {
+            $g['accuracy'] = $g['attempted'] > 0 ? round($g['correct'] / $g['attempted'] * 100, 1) : null;
+            $g['marks'] = round($g['marks'], 2); $g['obtained'] = round($g['obtained'], 2);
+            $g['negative_loss'] = round($g['negative_loss'], 2);
+            $g['avg_time_seconds'] = $g['timed'] > 0 ? round($g['time_seconds'] / $g['timed'], 1) : null;
+        }
+        return array_values($groups);
+    }
+
+    /** Full Phase-11 student analytics for a 7/30/90/all-day window. */
+    public function detailed(User $user, ?int $days = null): array
+    {
+        $qs = $this->rangedQuestions($user, $days);
+        $prevQs = $days ? $this->rangedQuestions($user, $days, $days) : collect();
+        $subjectNames = Subject::pluck('name_en', 'id');
+        $topics = Topic::with('subject:id,name_en')->get()->keyBy('id');
+        $topicOf = fn ($aq) => $aq->topic_id ?? ($aq->snapshot['mapping']['topic_id'] ?? null);
+
+        $subjects = $this->accuracyRows($qs, fn ($aq) => $aq->subject_id, fn ($id) => $subjectNames[$id] ?? 'Subject');
+        $prevSubjects = collect($this->accuracyRows($prevQs, fn ($aq) => $aq->subject_id, fn ($id) => $subjectNames[$id] ?? 'Subject'))->keyBy('key');
+        foreach ($subjects as &$s) {
+            $prev = $prevSubjects[$s['key']]['accuracy'] ?? null;
+            $s['trend'] = ($prev === null || $s['accuracy'] === null) ? null : round($s['accuracy'] - $prev, 1);
+        }
+        usort($subjects, fn ($a, $b) => ($b['accuracy'] ?? -1) <=> ($a['accuracy'] ?? -1));
+
+        $topicRows = $this->accuracyRows($qs, $topicOf, fn ($id) => $topics[$id]?->name_en ?? 'Topic');
+        $prevTopics = collect($this->accuracyRows($prevQs, $topicOf, fn ($id) => $topics[$id]?->name_en ?? 'Topic'))->keyBy('key');
+        foreach ($topicRows as &$t) {
+            $t['topic_id'] = (int) $t['key'];
+            $t['subject_id'] = $topics[$t['key']]?->subject_id;
+            $t['subject'] = $topics[$t['key']]?->subject?->name_en;
+            $prev = $prevTopics[$t['key']]['accuracy'] ?? null;
+            $t['trend'] = ($prev === null || $t['accuracy'] === null) ? null : round($t['accuracy'] - $prev, 1);
+            $t['severity'] = $t['accuracy'] === null ? null
+                : ($t['accuracy'] < 40 ? 'critical' : ($t['accuracy'] < 60 ? 'weak' : ($t['accuracy'] < 75 ? 'improving' : 'strong')));
+        }
+        $weak = array_values(array_filter($topicRows, fn ($t) => $t['attempted'] >= 3 && ($t['accuracy'] ?? 101) < 75));
+        usort($weak, fn ($a, $b) => ($a['accuracy'] ?? 101) <=> ($b['accuracy'] ?? 101));
+        usort($topicRows, fn ($a, $b) => ($a['accuracy'] ?? 101) <=> ($b['accuracy'] ?? 101));
+
+        $difficulty = $this->accuracyRows($qs, fn ($aq) => $aq->snapshot['difficulty'] ?? null, fn ($k) => ucfirst((string) $k));
+        $order = ['easy' => 0, 'medium' => 1, 'hard' => 2, 'expert' => 3];
+        usort($difficulty, fn ($a, $b) => ($order[$a['key']] ?? 9) <=> ($order[$b['key']] ?? 9));
+
+        // Time analysis
+        $timed = $qs->filter(fn ($aq) => ($aq->time_spent_seconds ?? 0) > 0);
+        $correctTimed = $timed->where('is_correct', true);
+        $incorrectTimed = $timed->filter(fn ($aq) => $aq->answer && !$aq->is_correct);
+        $time = [
+            'avg_seconds' => $timed->isNotEmpty() ? round($timed->avg('time_spent_seconds'), 1) : null,
+            'avg_correct_seconds' => $correctTimed->isNotEmpty() ? round($correctTimed->avg('time_spent_seconds'), 1) : null,
+            'avg_incorrect_seconds' => $incorrectTimed->isNotEmpty() ? round($incorrectTimed->avg('time_spent_seconds'), 1) : null,
+            'fastest_seconds' => $timed->isNotEmpty() ? (int) $timed->min('time_spent_seconds') : null,
+            'slowest_seconds' => $timed->isNotEmpty() ? (int) $timed->max('time_spent_seconds') : null,
+            'timed_questions' => $timed->count(),
+            'insight' => null,
+        ];
+        if ($time['avg_correct_seconds'] !== null && $time['avg_incorrect_seconds'] !== null) {
+            $time['insight'] = $time['avg_incorrect_seconds'] > $time['avg_correct_seconds'] * 1.5
+                ? 'You spend much longer on questions you get wrong — consider skipping and returning later.'
+                : ($time['avg_incorrect_seconds'] < $time['avg_correct_seconds'] * 0.6
+                    ? 'Incorrect answers come quickly — slow down and re-read before answering.'
+                    : 'Your pacing on correct and incorrect answers is balanced.');
+        }
+
+        // Trends: score % over time + rolling average + first vs recent
+        $attempts = $this->submittedAttempts($user)
+            ->when($days, fn ($q) => $q->where('submitted_at', '>=', now()->subDays($days)))
+            ->with('test:id,title_en')->orderBy('submitted_at')->get();
+        $trend = [];
+        $window = [];
+        foreach ($attempts as $a) {
+            $window[] = (float) $a->percentage;
+            if (count($window) > 5) array_shift($window);
+            $trend[] = ['attempt_id' => $a->id, 'test' => $a->test?->title_en,
+                'percentage' => (float) $a->percentage,
+                'rolling_avg' => round(array_sum($window) / count($window), 1),
+                'submitted_at' => $a->submitted_at?->toIso8601String()];
+        }
+        $first = $attempts->take(3)->avg('percentage');
+        $recent = $attempts->slice(-3)->avg('percentage');
+
+        // Consistency: 12-week heatmap + active days/week + score
+        $active = array_flip($this->activeDates($user));
+        $today = CarbonImmutable::now('Asia/Kathmandu')->startOfDay();
+        $heatmap = [];
+        for ($i = 83; $i >= 0; $i--) {
+            $d = $today->subDays($i);
+            $heatmap[] = ['date' => $d->format('Y-m-d'), 'active' => isset($active[$d->format('Y-m-d')])];
+        }
+        $activeLast28 = collect($heatmap)->slice(-28)->where('active', true)->count();
+        $consistency = [
+            'heatmap' => $heatmap,
+            'active_days_last_28' => $activeLast28,
+            'active_days_per_week' => round($activeLast28 / 4, 1),
+            'consistency_score' => round($activeLast28 / 28 * 100, 1),
+            'streak' => $this->streak($user),
+        ];
+
+        $negativeLoss = round($qs->sum(fn ($aq) => (float) ($aq->marks_awarded ?? 0) < 0 ? abs((float) $aq->marks_awarded) : 0), 2);
+        $history = LearningActivity::where('user_id', $user->id)
+            ->when($days, fn ($q) => $q->where('occurred_at', '>=', now()->subDays($days)))
+            ->latest('occurred_at')->limit(30)->get()
+            ->map(fn ($h) => ['type' => $h->activity_type, 'meta' => $h->meta,
+                'occurred_at' => $h->occurred_at?->toIso8601String()])->all();
+
+        return [
+            'range_days' => $days,
+            'subjects' => $subjects,
+            'topics' => $topicRows,
+            'weak_topics' => array_slice($weak, 0, 10),
+            'difficulty' => $difficulty,
+            'time' => $time,
+            'trend' => $trend,
+            'improvement' => [
+                'first_avg' => $first !== null ? round((float) $first, 1) : null,
+                'recent_avg' => $recent !== null ? round((float) $recent, 1) : null,
+                'change' => ($first !== null && $recent !== null && $attempts->count() > 3)
+                    ? round((float) $recent - (float) $first, 1) : null,
+            ],
+            'consistency' => $consistency,
+            'negative_mark_loss' => $negativeLoss,
+            'history' => $history,
+            'totals' => [
+                'attempts' => $attempts->count(),
+                'questions_attempted' => $qs->filter(fn ($aq) => $aq->answer)->count(),
+                'accuracy' => ($att = $qs->filter(fn ($aq) => $aq->answer))->isNotEmpty()
+                    ? round($att->where('is_correct', true)->count() / $att->count() * 100, 1) : null,
+            ],
+        ];
+    }
+
+    /** Topics due for spaced revision: last seen + accuracy based interval. */
+    public function revisionDue(User $user): array
+    {
+        $qs = $this->rangedQuestions($user, null);
+        $topics = Topic::with('subject:id,name_en')->get()->keyBy('id');
+        $byTopic = [];
+        foreach ($qs as $aq) {
+            $tid = $aq->topic_id ?? ($aq->snapshot['mapping']['topic_id'] ?? null);
+            if (!$tid || !$aq->answer) continue;
+            $byTopic[$tid] ??= ['attempted' => 0, 'correct' => 0, 'last' => null];
+            $byTopic[$tid]['attempted']++;
+            if ($aq->is_correct) $byTopic[$tid]['correct']++;
+            $when = $aq->attempt?->submitted_at;
+            if ($when && (!$byTopic[$tid]['last'] || $when->gt($byTopic[$tid]['last']))) $byTopic[$tid]['last'] = $when;
+        }
+        $due = [];
+        foreach ($byTopic as $tid => $row) {
+            $accuracy = $row['attempted'] ? $row['correct'] / $row['attempted'] * 100 : 0;
+            $interval = $accuracy < 50 ? 2 : ($accuracy < 75 ? 5 : 12); // days
+            $dueAt = $row['last']?->copy()->addDays($interval);
+            if ($dueAt && $dueAt->isPast()) {
+                $due[] = ['topic_id' => (int) $tid, 'topic' => $topics[$tid]?->name_en ?? 'Topic',
+                    'subject' => $topics[$tid]?->subject?->name_en,
+                    'accuracy' => round($accuracy, 1), 'attempted' => $row['attempted'],
+                    'last_attempted_at' => $row['last']->toIso8601String(),
+                    'days_overdue' => (int) $dueAt->diffInDays(now())];
+            }
+        }
+        usort($due, fn ($a, $b) => $b['days_overdue'] <=> $a['days_overdue']);
+        return $due;
+    }
 }

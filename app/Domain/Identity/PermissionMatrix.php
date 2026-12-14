@@ -61,11 +61,13 @@ final class PermissionMatrix
             // Examination engine (Phase 5).
             'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.attempt','tests.results.view','tests.reevaluate.manage',
             // Marketplace / LMS (Phase 7). finance.manage already exists above.
-            'courses.review','courses.publish','live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request','payouts.manage','commission.manage',
+            'courses.review','courses.publish','live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request','ai.use','ai.generate-questions','payouts.manage','commission.manage',
             // Multi-institution management (Phase 8).
             'institutions.view','institutions.manage','institutions.verify','subscriptions.manage','invoices.manage',
             // Commerce & finance (Phase 9). finance.view/manage exist above.
             'finance.verify','finance.refund','finance.settings','finance.reports',
+            // Analytics & AI learning (Phase 11). analytics.view exists above.
+            'ai.use','ai.generate-questions','ai.manage',
         ];
     }
 
@@ -91,33 +93,33 @@ final class PermissionMatrix
                 'questions.review', 'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer',
                 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit','content.review','content.publish','communication.manage','certificates.view','certificates.manage','orders.view', 'analytics.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
                 'courses.review','courses.publish','live-classes.manage','assignments.manage','assignments.grade','earnings.view',
-                'institutions.view','institutions.verify',
+                'institutions.view','institutions.verify','ai.use','ai.generate-questions',
             ],
             Roles::EXAMINATION_MANAGER => [
                 'profile.manage', 'users.view', 'examinations.view', 'examinations.manage',
                 'directory.view', 'directory.manage', 'directory.delete',
                 'questions.view', 'questions.create', 'questions.update', 'questions.delete', 'questions.review',
-                'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer', 'analytics.view','courses.view','materials.view','certificates.view','content.view','content.create','content.edit', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage','courses.review',
+                'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer', 'analytics.view','courses.view','materials.view','certificates.view','content.view','content.create','content.edit', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage','courses.review','ai.use','ai.generate-questions',
             ],
             Roles::QUESTION_REVIEWER => [
                 'profile.manage', 'examinations.view', 'directory.view', 'questions.review', 'tests.review',
             ],
             Roles::INTERNAL_TEACHER => [
                 'profile.manage', 'examinations.view', 'questions.create', 'questions.update', 'questions.delete',
-                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit', 'tests.create','tests.update','tests.delete','tests.publish','tests.results.view', 'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request',
+                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit', 'tests.create','tests.update','tests.delete','tests.publish','tests.results.view', 'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request','ai.use','ai.generate-questions',
             ],
             Roles::EXTERNAL_TEACHER => [
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
                 'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit',
-                'tests.create','tests.update','tests.delete','tests.publish','tests.results.view', 'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request',
+                'tests.create','tests.update','tests.delete','tests.publish','tests.results.view', 'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request','ai.use','ai.generate-questions',
             ],
             Roles::ASSISTANT_TEACHER => [
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
                 'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit',
-                'tests.create','tests.update','tests.delete','tests.results.view','assignments.grade','earnings.view','payouts.request',
+                'tests.create','tests.update','tests.delete','tests.results.view','assignments.grade','earnings.view','payouts.request','ai.use','ai.generate-questions',
             ],
             Roles::STUDENT => [
-                'profile.manage', 'tests.attempt', 'tests.results.view','courses.view','materials.view','certificates.view',
+                'profile.manage', 'tests.attempt', 'tests.results.view','courses.view','materials.view','certificates.view','ai.use',
             ],
             // Institution managers build organization tests via the
             // shared builder (Phase 8); org permission tests.manage
@@ -150,14 +152,14 @@ final class PermissionMatrix
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
                 'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit',
                 'tests.create','tests.update','tests.delete','tests.results.view',
-                'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request',
+                'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request','ai.use','ai.generate-questions',
             ],
             // Academic reviewer: appointed by admin; reviews courses,
             // questions and tests. No earnings/finance access.
             Roles::ACADEMIC_REVIEWER => [
                 'profile.manage', 'directory.view', 'examinations.view',
                 'questions.view','questions.review','tests.view','tests.review',
-                'courses.view','courses.review','courses.publish','materials.view','certificates.view','content.view','content.review',
+                'courses.view','courses.review','courses.publish','materials.view','certificates.view','content.view','content.review','ai.use',
             ],
         ];
     }

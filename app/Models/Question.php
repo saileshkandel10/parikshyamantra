@@ -27,7 +27,7 @@ class Question extends Model
         'visibility', 'language_mode', 'numeric_answer', 'numeric_tolerance',
         'numeric_unit_en', 'numeric_unit_ne', 'source_title', 'source_url',
         'source_year_bs', 'source_year_ad', 'examination_reference_id',
-        'duplicate_hash', 'current_version', 'published_version_id',
+        'duplicate_hash', 'source', 'ai_review_required', 'current_version', 'published_version_id',
         'submitted_at', 'approved_at', 'published_at',
     ];
 
@@ -42,6 +42,7 @@ class Question extends Model
             'submitted_at' => 'datetime',
             'approved_at' => 'datetime',
             'published_at' => 'datetime',
+            'ai_review_required' => 'boolean',
         ];
     }
 
