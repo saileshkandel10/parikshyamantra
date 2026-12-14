@@ -176,6 +176,19 @@ class HomepageCatalogueTest extends TestCase
         $this->assertDatabaseHas('app_waitlist', ['email' => 'student@example.com']);
     }
 
+    public function test_brand_logo_assets_are_served(): void
+    {
+        foreach (['logo.png','logo-white.png','favicon-32.png','icon-192.png',
+                  'icon-512.png','apple-touch-icon.png','og-image.png'] as $file) {
+            $response = $this->get('/images/'.$file);
+            $response->assertOk()->assertHeader('Content-Type', 'image/png');
+            $this->assertStringStartsWith("\x89PNG", $response->getContent());
+        }
+        $this->get('/images/not-a-logo.png')->assertNotFound();
+        $this->get('/site.webmanifest')->assertOk()
+            ->assertJsonPath('name', 'ParikshyaMantra');
+    }
+
     public function test_guest_and_authenticated_header_states(): void
     {
         $this->get('/')->assertOk()

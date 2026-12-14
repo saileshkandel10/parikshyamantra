@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Public\AboutController;
+use App\Http\Controllers\Public\BrandAssetController;
 use App\Http\Controllers\Public\CatalogueController;
 use App\Http\Controllers\Public\ExaminationDirectoryController;
 use App\Http\Controllers\Public\HomeController;
@@ -34,4 +35,9 @@ Route::name('public.')->group(function () {
     Route::get('/search', [CatalogueController::class, 'search'])->name('search');
     Route::post('/app-waitlist', [CatalogueController::class, 'waitlist'])
         ->middleware('throttle:10,60')->name('app-waitlist');
+
+    // Brand logo assets (see BrandAssetController).
+    Route::get('/images/{file}', [BrandAssetController::class, 'image'])
+        ->where('file', '[A-Za-z0-9._-]+')->name('brand.image');
+    Route::get('/site.webmanifest', [BrandAssetController::class, 'manifest'])->name('brand.manifest');
 });

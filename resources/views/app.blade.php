@@ -5,6 +5,11 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="theme-color" content="#0B2545">
         <meta name="description" content="ParikshyaMantra — Nepal's online examination and learning platform for Loksewa, banking, teaching, health, entrance and professional exams. परीक्षा मन्त्र">
+        <link rel="icon" type="image/png" sizes="32x32" href="/images/favicon-32.png">
+        <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png">
+        <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        <link rel="manifest" href="/site.webmanifest">
+        <meta property="og:image" content="{{ url('/images/og-image.png') }}">
 
         <title inertia>{{ config('app.name', 'ParikshyaMantra') }}</title>
 

@@ -18,8 +18,14 @@ ParikshyaMantra work; no Physics Wallah assets were used.
 | Hero headline | अब तयारी स्मार्ट, सफलता निश्चित! |
 
 Palette lives in CSS variables in `resources/css/app.css`; dashboards inherit
-the same variables. Logo is an original open-book + flame SVG mark
-(`resources/js/Components/AppLogo.vue`).
+the same variables. Logo is the user-supplied dark-navy minimalist "P"
+(`public/images/logo.png`, auto-trimmed with transparent background;
+`logo-white.png` for the navy footer, favicon/icon sizes 32/192/512,
+apple-touch icon and `og-image.png`). Because the GitHub snapshot deployment
+is UTF-8 text only, identical base64 copies live in `resources/brand/*.b64`
+and are served by `BrandAssetController` at `/images/{file}` when the binary
+is absent on the host; header, footer, auth and dashboard layouts all use
+`AppLogo.vue`.
 
 ## Header / footer
 
