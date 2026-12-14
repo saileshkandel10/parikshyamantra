@@ -1,0 +1,337 @@
+<?php
+namespace App\Http\Controllers\LMS;
+
+use App\Domain\LMS\CourseProgressService;
+use App\Http\Controllers\Controller;
+use App\Models\Certificate;
+use App\Models\Course;
+use App\Models\CourseLesson;
+use App\Models\Enrollment;
+use App\Models\ExamTest;
+use App\Models\Examination;
+use App\Models\ExaminationCategory;
+use App\Models\Order;
+use App\Models\StudyMaterial;
+use App\Models\Subject;
+use App\Models\Topic;
+use App\Models\User;
+use App\Notifications\CertificateIssuedNotification;
+use App\Services\AuditLogger;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
+
+/**
+ * Minimal course/lesson/material/certificate management (Phase 6).
+ * Full LMS authoring and marketplace arrive in later phases.
+ * Shared by admin and teacher portals; teachers manage only their own.
+ */
+class ManageController extends Controller
+{
+    public function __construct(private AuditLogger $audit, private CourseProgressService $progress) {}
+
+    private function portal(Request $r): string
+    {
+        return str_starts_with($r->route()->getName() ?? '', 'teacher.') ? 'teacher' : 'admin';
+    }
+
+    private function ownCourses(Request $r)
+    {
+        $q = Course::query();
+        if (!$r->user()->isCentralAdmin() && !$r->user()->hasAnyRole(['Academic Manager','Examination Manager'])) {
+            $q->where('teacher_id',$r->user()->id);
+        }
+        return $q;
+    }
+
+    private function formOptions(): array
+    {
+        return [
+            'examinations'=>Examination::where('is_active',true)->orderBy('name_en')->get(['id','name_en']),
+            'categories'=>ExaminationCategory::where('is_active',true)->orderBy('sort_order')->get(['id','name_en']),
+            'subjects'=>Subject::where('is_active',true)->orderBy('name_en')->get(['id','name_en']),
+            'topics'=>Topic::where('is_active',true)->orderBy('name_en')->get(['id','name_en','subject_id']),
+        ];
+    }
+
+    // ---------- courses ----------
+    public function courses(Request $r)
+    {
+        $this->authorize('viewAny',Course::class);
+        $courses = $this->ownCourses($r)
+            ->when($r->filled('search'),fn($q)=>$q->where('title_en','like','%'.$r->search.'%'))
+            ->when($r->filled('status'),fn($q)=>$q->where('status',$r->status))
+            ->withCount(['lessons','enrollments'])->latest()->paginate(15)->withQueryString();
+        return Inertia::render('LMS/Courses',[
+            'portal'=>$this->portal($r),'courses'=>$courses,
+            'filters'=>$r->only(['search','status']),
+        ]);
+    }
+
+    public function createCourse(Request $r)
+    {
+        $this->authorize('create',Course::class);
+        return Inertia::render('LMS/CourseForm',['portal'=>$this->portal($r),'course'=>null,...$this->formOptions()]);
+    }
+
+    private function validatedCourse(Request $r, ?Course $course=null): array
+    {
+        return $r->validate([
+            'title_en'=>'required|string|max:255','title_ne'=>'required|string|max:255',
+            'slug'=>['nullable','string','max:255','alpha_dash',Rule::unique('courses','slug')->ignore($course?->id)],
+            'description_en'=>'nullable|string','description_ne'=>'nullable|string',
+            'examination_id'=>'nullable|exists:examinations,id',
+            'examination_category_id'=>'nullable|exists:examination_categories,id',
+            'subject_id'=>'nullable|exists:subjects,id',
+            'level'=>'required|in:beginner,intermediate,advanced,all',
+            'language_mode'=>'required|in:en,ne,bilingual',
+            'access_type'=>'required|in:free,paid','price'=>'nullable|numeric|min:0',
+            'status'=>'required|in:draft,published,archived',
+            'certificate_enabled'=>'boolean','sort_order'=>'nullable|integer',
+        ]);
+    }
+
+    public function storeCourse(Request $r)
+    {
+        $this->authorize('create',Course::class);
+        $data = $this->validatedCourse($r);
+        $data['slug'] = ($data['slug'] ?? null) ?: Str::slug($data['title_en']).'-'.Str::lower(Str::random(6));
+        $data['teacher_id'] = $r->user()->id;
+        $course = Course::create($data);
+        $this->audit->log('courses.created',$r->user(),$course);
+        return redirect()->route($this->portal($r).'.courses.show',$course)->with('success','Course created. Add lessons.');
+    }
+
+    public function showCourse(Request $r, Course $course)
+    {
+        $this->authorize('view',$course);
+        abort_unless($this->ownCourses($r)->whereKey($course->id)->exists() || $r->user()->isCentralAdmin(),403);
+        $course->load(['lessons','materials','examination:id,name_en','subject:id,name_en','teacher:id,name']);
+        return Inertia::render('LMS/CourseShow',[
+            'portal'=>$this->portal($r),'course'=>$course,
+            'enrollmentsCount'=>$course->enrollments()->count(),
+            ...$this->formOptions(),
+        ]);
+    }
+
+    public function editCourse(Request $r, Course $course)
+    {
+        $this->authorize('update',$course);
+        return Inertia::render('LMS/CourseForm',['portal'=>$this->portal($r),'course'=>$course,...$this->formOptions()]);
+    }
+
+    public function updateCourse(Request $r, Course $course)
+    {
+        $this->authorize('update',$course);
+        $data = $this->validatedCourse($r,$course);
+        $data['slug'] = ($data['slug'] ?? null) ?: $course->slug;
+        $course->update($data);
+        $this->audit->log('courses.updated',$r->user(),$course);
+        return back()->with('success','Course saved.');
+    }
+
+    public function destroyCourse(Request $r, Course $course)
+    {
+        $this->authorize('delete',$course);
+        $course->delete();
+        $this->audit->log('courses.deleted',$r->user(),$course);
+        return redirect()->route($this->portal($r).'.courses.index')->with('success','Course deleted.');
+    }
+
+    public function enrollStudent(Request $r, Course $course)
+    {
+        $this->authorize('update',$course);
+        $data = $r->validate(['email'=>'required|email']);
+        $student = User::where('email',$data['email'])->first();
+        abort_unless($student,422,'No user with that email exists.');
+        abort_if(Enrollment::where('user_id',$student->id)->where('course_id',$course->id)->exists(),
+            422,'Student is already enrolled.');
+        $this->progress->enroll($student,$course,'admin');
+        $this->audit->log('courses.student_enrolled',$r->user(),$course,['student_id'=>$student->id]);
+        return back()->with('success','Student enrolled.');
+    }
+
+    // ---------- lessons ----------
+    private function validatedLesson(Request $r): array
+    {
+        $data = $r->validate([
+            'title_en'=>'required|string|max:255','title_ne'=>'required|string|max:255',
+            'description_en'=>'nullable|string','description_ne'=>'nullable|string',
+            'lesson_type'=>'required|in:video,text',
+            'video_url'=>'nullable|url|max:1024',
+            'body_en'=>'nullable|string','body_ne'=>'nullable|string',
+            'duration_minutes'=>'nullable|integer|min:0|max:10000',
+            'sort_order'=>'nullable|integer','is_free_preview'=>'boolean',
+            'status'=>'required|in:published,draft',
+        ]);
+        abort_if(!CourseLesson::isAllowedVideoUrl($data['video_url'] ?? null),
+            422,'Only YouTube or Vimeo video URLs are allowed.');
+        return $data;
+    }
+
+    public function storeLesson(Request $r, Course $course)
+    {
+        $this->authorize('update',$course);
+        $lesson = $course->lessons()->create($this->validatedLesson($r));
+        $this->audit->log('courses.lesson_created',$r->user(),$course,['lesson_id'=>$lesson->id]);
+        return back()->with('success','Lesson added.');
+    }
+
+    public function updateLesson(Request $r, Course $course, CourseLesson $lesson)
+    {
+        $this->authorize('update',$course);
+        abort_unless($lesson->course_id===$course->id,404);
+        $lesson->update($this->validatedLesson($r));
+        return back()->with('success','Lesson saved.');
+    }
+
+    public function destroyLesson(Request $r, Course $course, CourseLesson $lesson)
+    {
+        $this->authorize('update',$course);
+        abort_unless($lesson->course_id===$course->id,404);
+        $lesson->delete();
+        return back()->with('success','Lesson deleted.');
+    }
+
+    // ---------- materials ----------
+    private function ownMaterials(Request $r)
+    {
+        $q = StudyMaterial::query();
+        if (!$r->user()->isCentralAdmin() && !$r->user()->hasAnyRole(['Academic Manager','Examination Manager','Content Editor'])) {
+            $q->where('uploaded_by',$r->user()->id);
+        }
+        return $q;
+    }
+
+    public function materials(Request $r)
+    {
+        $this->authorize('viewAny',StudyMaterial::class);
+        $materials = $this->ownMaterials($r)
+            ->when($r->filled('search'),fn($q)=>$q->where('title_en','like','%'.$r->search.'%'))
+            ->with(['subject:id,name_en','course:id,title_en'])->latest()->paginate(15)->withQueryString();
+        return Inertia::render('LMS/Materials',[
+            'portal'=>$this->portal($r),'materials'=>$materials,
+            'courses'=>$this->ownCourses($r)->orderBy('title_en')->get(['id','title_en']),
+            ...$this->formOptions(),
+        ]);
+    }
+
+    private function validatedMaterial(Request $r): array
+    {
+        $data = $r->validate([
+            'title_en'=>'required|string|max:255','title_ne'=>'required|string|max:255',
+            'description_en'=>'nullable|string','description_ne'=>'nullable|string',
+            'material_type'=>'required|in:pdf,note,slides,other',
+            'external_url'=>'nullable|url|max:1024',
+            'file'=>'nullable|file|max:20480|mimes:pdf,doc,docx,ppt,pptx,txt,zip,jpg,jpeg,png',
+            'examination_id'=>'nullable|exists:examinations,id',
+            'examination_category_id'=>'nullable|exists:examination_categories,id',
+            'subject_id'=>'nullable|exists:subjects,id','topic_id'=>'nullable|exists:topics,id',
+            'course_id'=>'nullable|exists:courses,id',
+            'access'=>'required|in:free,enrolled,paid',
+            'status'=>'required|in:published,draft',
+        ]);
+        abort_if(empty($data['file']) && empty($data['external_url']),
+            422,'Attach a file or provide an external URL.');
+        if (($data['access'] ?? null)==='enrolled') {
+            abort_if(empty($data['course_id']),422,'Enrolled-only materials must be linked to a course.');
+        }
+        return $data;
+    }
+
+    public function storeMaterial(Request $r)
+    {
+        $this->authorize('create',StudyMaterial::class);
+        $data = $this->validatedMaterial($r);
+        if ($r->hasFile('file')) {
+            $data['file_path'] = $r->file('file')->store('materials','private');
+        }
+        unset($data['file']);
+        $data['uploaded_by'] = $r->user()->id;
+        $material = StudyMaterial::create($data);
+        $this->audit->log('materials.created',$r->user(),$material);
+        return back()->with('success','Study material added.');
+    }
+
+    public function updateMaterial(Request $r, StudyMaterial $material)
+    {
+        $this->authorize('update',$material);
+        $data = $this->validatedMaterial($r);
+        if ($r->hasFile('file')) {
+            if ($material->file_path) Storage::disk('private')->delete($material->file_path);
+            $data['file_path'] = $r->file('file')->store('materials','private');
+        }
+        unset($data['file']);
+        $material->update($data);
+        return back()->with('success','Material saved.');
+    }
+
+    public function destroyMaterial(Request $r, StudyMaterial $material)
+    {
+        $this->authorize('delete',$material);
+        $material->delete();
+        return back()->with('success','Material deleted.');
+    }
+
+    // ---------- certificates (admin) ----------
+    public function certificates(Request $r)
+    {
+        abort_unless($r->user()->can('certificates.view') || $r->user()->can('certificates.manage'),403);
+        $certificates = Certificate::with(['user:id,name,email','course:id,title_en','examTest:id,title_en'])
+            ->when($r->filled('search'),fn($q)=>$q->where('certificate_number','like','%'.$r->search.'%')
+                ->orWhereHas('user',fn($u)=>$u->where('name','like','%'.$r->search.'%')))
+            ->latest('issued_at')->paginate(15)->withQueryString();
+        return Inertia::render('LMS/Certificates',[
+            'portal'=>'admin','certificates'=>$certificates,
+            'courses'=>Course::orderBy('title_en')->get(['id','title_en']),
+            'tests'=>ExamTest::orderBy('title_en')->get(['id','title_en']),
+        ]);
+    }
+
+    public function issueCertificate(Request $r)
+    {
+        $this->authorize('create',Certificate::class);
+        $data = $r->validate([
+            'email'=>'required|email','title_en'=>'required|string|max:255','title_ne'=>'required|string|max:255',
+            'course_id'=>'nullable|exists:courses,id','exam_test_id'=>'nullable|exists:exam_tests,id',
+        ]);
+        $student = User::where('email',$data['email'])->first();
+        abort_unless($student,422,'No user with that email exists.');
+        unset($data['email']);
+        $cert = Certificate::create([...$data,'user_id'=>$student->id,'issued_by'=>$r->user()->id,
+            'issued_at'=>now(),'status'=>'issued']);
+        $student->notify(new CertificateIssuedNotification($cert->title_en,$cert->id));
+        $this->audit->log('certificates.issued',$r->user(),$cert);
+        return back()->with('success','Certificate issued: '.$cert->certificate_number);
+    }
+
+    public function revokeCertificate(Request $r, Certificate $certificate)
+    {
+        $this->authorize('update',$certificate);
+        $certificate->update(['status'=>'revoked']);
+        $this->audit->log('certificates.revoked',$r->user(),$certificate);
+        return back()->with('success','Certificate revoked.');
+    }
+
+    // ---------- orders (admin, read-only) ----------
+    public function orders(Request $r)
+    {
+        abort_unless($r->user()->can('orders.view') || $r->user()->can('finance.view'),403);
+        $orders = Order::with('user:id,name,email')
+            ->when($r->filled('status'),fn($q)=>$q->where('status',$r->status))
+            ->latest()->paginate(15)->withQueryString();
+        $orders->getCollection()->transform(fn($o)=>[
+            'id'=>$o->id,'order_number'=>$o->order_number,'user'=>$o->user?->only(['id','name','email']),
+            'item_type'=>$o->item_type,'item_title'=>$o->itemTitle(),'amount'=>$o->amount,
+            'currency'=>$o->currency,'status'=>$o->status,'payment_method'=>$o->payment_method,
+            'paid_at'=>$o->paid_at?->toIso8601String(),'created_at'=>$o->created_at?->toIso8601String(),
+        ]);
+        return Inertia::render('LMS/Orders',[
+            'portal'=>'admin','orders'=>$orders,
+            'paidTotal'=>(float)Order::where('status','paid')->sum('amount'),
+            'filters'=>$r->only(['status']),
+        ]);
+    }
+}

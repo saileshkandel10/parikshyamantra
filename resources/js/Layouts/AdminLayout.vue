@@ -68,6 +68,14 @@ const navItems = computed(() => {
         if (can('tests.reevaluate.manage')) items.push({ label: 'Re-evaluations', href: route('admin.reevaluations.index'), active: route().current('admin.reevaluations.*') });
         items.push({ heading: true, label: 'Administration' });
     }
+    if (can('courses.view') || can('courses.manage') || can('materials.view') || can('certificates.view') || can('orders.view') || can('finance.view')) {
+        items.push({ heading: true, label: 'Learning' });
+        if (can('courses.view') || can('courses.manage')) items.push({ label: 'Courses', href: route('admin.courses.index'), active: route().current('admin.courses.*') });
+        if (can('materials.view') || can('materials.manage')) items.push({ label: 'Study materials', href: route('admin.materials.index'), active: route().current('admin.materials.*') });
+        if (can('certificates.view') || can('certificates.manage')) items.push({ label: 'Certificates', href: route('admin.certificates.index'), active: route().current('admin.certificates.*') });
+        if (can('orders.view') || can('finance.view')) items.push({ label: 'Orders', href: route('admin.orders.index'), active: route().current('admin.orders.*') });
+        items.push({ heading: true, label: 'Administration' });
+    }
     if (can('roles.view')) {
         items.push({ label: 'Roles', href: route('admin.roles.index'), active: route().current('admin.roles.*') });
     }

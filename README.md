@@ -8,17 +8,17 @@ Hybrid marketplace: platform-owned internal teachers, external verified
 teachers, individual students, educational institutions/consultancies,
 and centralized platform administration.
 
-**Status: Phase 4 — Question Bank complete. Live: https://parikshyamantra.vercel.app**
-Registration, login, email/mobile verification, 15 roles with permission
-matrix, teacher/institution applications, organization isolation, login
-history, session management, audit logs, an admin dashboard with real
-counts, and a database-driven examination directory (categories, exam
-organizations, examinations, levels/positions, syllabus versions, subjects,
-topics, subtopics, syllabus items, references) with a public SEO directory
-at `/examinations`, and a bilingual question bank (5 question types,
-passages/images, academic approval workflow, immutable version snapshots,
-duplicate detection, CSV/XLSX import, bulk export). Courses, exam-taking
-and payments arrive in later phases. See `docs/QUESTION-BANK.md`.
+**Status: Phase 6 — Student Portal complete. Live: https://parikshyamantra.vercel.app**
+Registration, login, email/mobile verification, 15 roles / 51 permissions,
+teacher/institution applications, organization isolation, admin dashboard
+with real counts, database-driven examination directory, bilingual question
+bank with approval workflow and immutable snapshots, complete examination
+engine (test builder, server-authoritative timer/scoring, autosave/offline
+queue, idempotent submission, rank/percentile, re-evaluation), and a
+student portal (exam goals, recommendations, courses/lessons/materials,
+bookmarks, analytics, weak-topic analysis, certificates, notifications —
+all statistics from real records). Paid items stay locked until the
+payments phase. See `docs/STUDENT-PORTAL.md` and `docs/PHASE-6-REPORT.md`.
 
 ## Stack
 

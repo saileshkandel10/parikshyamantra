@@ -24,7 +24,7 @@ const form = useForm({
     passing_marks: t.passing_marks ?? '', passing_percentage: t.passing_percentage ?? '',
     negative_marking_mode: t.negative_marking_mode ?? 'per_question', negative_marks_global: t.negative_marks_global ?? '',
     question_count_target: t.question_count_target ?? '', max_attempts: t.max_attempts ?? '',
-    access_type: t.access_type ?? 'free', price: t.price ?? '',
+    test_type: t.test_type ?? 'mock', access_type: t.access_type ?? 'free', price: t.price ?? '',
     starts_at: dt(t.starts_at), ends_at: dt(t.ends_at),
     result_visibility: t.result_visibility ?? 'immediate', answer_key_release: t.answer_key_release ?? 'after_result',
     answer_key_release_at: dt(t.answer_key_release_at),
@@ -71,6 +71,7 @@ const opt = (arr) => arr.map(v => ({ value: v, label: v.replaceAll('_', ' ') }))
 <label class="flex items-center gap-2 pt-7"><input v-model="form.shuffle_options" type="checkbox" class="h-5 w-5 accent-[var(--primary)]" /> Shuffle options</label>
 </div></AppCard>
 <AppCard><h2 class="mb-4 text-lg">Access, availability & results</h2><div class="grid gap-4 md:grid-cols-3">
+<AppSelect v-model="form.test_type" label="Test type" :options="opt(['practice','mock','examination'])" />
 <AppSelect v-model="form.access_type" label="Access" :options="opt(['free','paid'])" />
 <AppInput v-if="form.access_type==='paid'" v-model="form.price" type="number" step="any" label="Price (NPR)" hint="Paid tests stay locked until the payments phase." />
 <AppInput v-model="form.starts_at" type="datetime-local" label="Starts at" />

@@ -12,6 +12,8 @@ use App\Models\InstitutionApplication;
 use App\Models\Organization;
 use App\Models\TeacherApplication;
 use App\Models\User;
+use App\Models\Course;
+use App\Models\Order;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -43,10 +45,10 @@ class DashboardController extends Controller
                     : null,
                 'institutions' => $user->can('organizations.view') ? Organization::count() : null,
                 'examinations' => $canDirectory ? Examination::count() : null,
-                // Courses/revenue not built yet: honest zeros. Tests real since Phase 5.
-                'courses' => 0,
+                // Courses real since Phase 6; revenue = paid orders sum.
+                'courses' => $user->can('courses.view') ? Course::count() : null,
                 'tests' => $user->can('tests.view') ? ExamTest::count() : null,
-                'revenue' => $canFinance ? 0 : null,
+                'revenue' => $canFinance ? (float) Order::where('status','paid')->sum('amount') : null,
                 'pending_approvals' => [
                     'teacher' => $pendingTeacher,
                     'institution' => $pendingInstitution,

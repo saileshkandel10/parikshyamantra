@@ -58,6 +58,10 @@ class ReevaluationController extends Controller
             }
         });
         $this->audit->log('attempts.reevaluation_'.$data['action'],$r->user(),$reevaluation->attempt);
+        if (in_array($data['action'],['resolve','reject'],true)) {
+            $reevaluation->user->notify(new \App\Notifications\ReevaluationResolvedNotification(
+                $data['action']==='resolve' ? 'resolved' : 'rejected', $reevaluation->exam_attempt_id));
+        }
         return back()->with('success','Re-evaluation updated.');
     }
 }

@@ -31,10 +31,10 @@ class TestBuilderController extends Controller
         $this->authorize('viewAny', ExamTest::class);
         $q=ExamTest::visibleTo($r->user())->with(['examination:id,name_en','creator:id,name'])->withCount(['testQuestions','attempts']);
         if ($r->filled('search')) $q->where(fn($x)=>$x->where('title_en','like','%'.$r->search.'%')->orWhere('title_ne','like','%'.$r->search.'%')->orWhere('slug','like','%'.$r->search.'%'));
-        foreach (['status','access_type','examination_id'] as $f) if ($r->filled($f)) $q->where($f,$r->input($f));
+        foreach (['status','access_type','examination_id','test_type'] as $f) if ($r->filled($f)) $q->where($f,$r->input($f));
         return Inertia::render('Tests/Index',['portal'=>$this->portal($r),
             'tests'=>$q->latest()->paginate(15)->withQueryString(),
-            'filters'=>$r->only(['search','status','access_type','examination_id']),
+            'filters'=>$r->only(['search','status','access_type','examination_id','test_type']),
             'examinations'=>Examination::where('is_active',true)->orderBy('name_en')->get(['id','name_en','name_ne'])]);
     }
 
@@ -63,7 +63,7 @@ class TestBuilderController extends Controller
             'passing_marks'=>'nullable|numeric|min:0','passing_percentage'=>'nullable|numeric|min:0|max:100',
             'negative_marking_mode'=>'required|in:none,per_question,global','negative_marks_global'=>'nullable|numeric|min:0',
             'question_count_target'=>'nullable|integer|min:1','max_attempts'=>'nullable|integer|min:1',
-            'access_type'=>'required|in:free,paid','price'=>'nullable|numeric|min:0',
+            'test_type'=>'nullable|in:practice,mock,examination','access_type'=>'required|in:free,paid','price'=>'nullable|numeric|min:0',
             'starts_at'=>'nullable|date','ends_at'=>'nullable|date|after:starts_at',
             'result_visibility'=>'required|in:immediate,after_end,manual,hidden',
             'answer_key_release'=>'required|in:immediate,after_result,never,on_date','answer_key_release_at'=>'nullable|date',
@@ -230,6 +230,15 @@ class TestBuilderController extends Controller
             if (!empty($data['comment'])) TestReviewComment::create(['exam_test_id'=>$test->id,'user_id'=>$user->id,'body'=>$data['comment']]);
         });
         $this->audit->log('tests.'.$action,$user,$test);
+        if ($action==='publish') {
+            $test->refresh();
+            $studentIds=\App\Models\StudentExamGoal::query()
+                ->where(fn($q)=>$q->where('examination_id',$test->examination_id)
+                    ->orWhere('examination_category_id',$test->examination_category_id))
+                ->pluck('user_id')->unique();
+            \App\Models\User::whereIn('id',$studentIds)->each(fn($s)=>$s->notify(
+                new \App\Notifications\TestPublishedForGoalNotification($test->title_en,$test->id)));
+        }
         return back()->with('success','Test '.str_replace('_',' ',$action).' done.');
     }
     public function comment(Request $r, ExamTest $test){

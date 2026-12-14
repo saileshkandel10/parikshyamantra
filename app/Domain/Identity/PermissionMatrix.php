@@ -51,7 +51,7 @@ final class PermissionMatrix
             'questions.import',
             'questions.export',
             'questions.assign-reviewer',
-            'courses.manage',
+            'courses.view','courses.manage','materials.view','materials.manage','certificates.view','certificates.manage','orders.view',
             'content.manage',
             'finance.view',
             'finance.manage',
@@ -83,33 +83,33 @@ final class PermissionMatrix
                 'examinations.view', 'examinations.manage', 'directory.view', 'directory.manage',
                 'directory.delete', 'questions.view', 'questions.create', 'questions.update', 'questions.delete',
                 'questions.review', 'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer',
-                'courses.manage', 'content.manage', 'analytics.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
+                'courses.view','courses.manage','materials.view','materials.manage','certificates.view','certificates.manage','orders.view', 'content.manage', 'analytics.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
             ],
             Roles::EXAMINATION_MANAGER => [
                 'profile.manage', 'users.view', 'examinations.view', 'examinations.manage',
                 'directory.view', 'directory.manage', 'directory.delete',
                 'questions.view', 'questions.create', 'questions.update', 'questions.delete', 'questions.review',
-                'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer', 'analytics.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
+                'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer', 'analytics.view','courses.view','materials.view','certificates.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
             ],
             Roles::QUESTION_REVIEWER => [
                 'profile.manage', 'examinations.view', 'directory.view', 'questions.review', 'tests.review',
             ],
             Roles::INTERNAL_TEACHER => [
                 'profile.manage', 'examinations.view', 'questions.create', 'questions.update', 'questions.delete',
-                'questions.import', 'questions.export', 'courses.manage', 'tests.create','tests.update','tests.delete','tests.publish','tests.results.view',
+                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage', 'tests.create','tests.update','tests.delete','tests.publish','tests.results.view',
             ],
             Roles::EXTERNAL_TEACHER => [
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
-                'questions.import', 'questions.export', 'courses.manage',
+                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage',
                 'tests.create','tests.update','tests.delete','tests.publish','tests.results.view',
             ],
             Roles::ASSISTANT_TEACHER => [
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
-                'questions.import', 'questions.export', 'courses.manage',
+                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage',
                 'tests.create','tests.update','tests.delete','tests.results.view',
             ],
             Roles::STUDENT => [
-                'profile.manage', 'tests.attempt', 'tests.results.view',
+                'profile.manage', 'tests.attempt', 'tests.results.view','courses.view','materials.view','certificates.view',
             ],
             Roles::INSTITUTION_OWNER => [
                 'profile.manage', 'organizations.view', 'organizations.manage', 'analytics.view',
@@ -121,13 +121,13 @@ final class PermissionMatrix
                 'profile.manage', 'organizations.view',
             ],
             Roles::ACCOUNTANT => [
-                'profile.manage', 'users.view', 'organizations.view', 'finance.view', 'finance.manage',
+                'profile.manage', 'users.view', 'organizations.view', 'finance.view', 'finance.manage','orders.view',
             ],
             Roles::SUPPORT_AGENT => [
                 'profile.manage', 'users.view', 'organizations.view', 'support.manage',
             ],
             Roles::CONTENT_EDITOR => [
-                'profile.manage', 'directory.view', 'content.manage', 'questions.create', 'questions.update',
+                'profile.manage', 'directory.view', 'content.manage','courses.view','materials.view','materials.manage', 'questions.create', 'questions.update',
                 'questions.delete', 'questions.import', 'questions.export',
             ],
         ];

@@ -42,6 +42,7 @@ class HandleInertiaRequests extends Middleware
                     'roles' => $user->getRoleNames()->values()->all(),
                     'permissions' => $user->getAllPermissions()->pluck('name')->values()->all(),
                     'portals' => app(PortalResolver::class)->portalsFor($user),
+                    'unread_notifications' => $user->unreadNotifications()->count(),
                 ] : null,
             ],
             'flash' => [

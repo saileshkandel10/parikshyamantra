@@ -13,6 +13,12 @@ use App\Policies\DirectoryPolicy;
 use App\Policies\QuestionPolicy;
 use App\Models\ExamAttempt;
 use App\Models\ExamTest;
+use App\Models\Course;
+use App\Models\StudyMaterial;
+use App\Models\Certificate;
+use App\Policies\CoursePolicy;
+use App\Policies\StudyMaterialPolicy;
+use App\Policies\CertificatePolicy;
 use App\Policies\ExamAttemptPolicy;
 use App\Policies\ExamTestPolicy;
 use Illuminate\Database\Eloquent\Relations\Relation;
@@ -48,10 +54,21 @@ class AppServiceProvider extends ServiceProvider
             'examination' => Examination::class,
             'syllabus_version' => SyllabusVersion::class,
             'subject' => Subject::class,
+            // Phase 6 bookmarks / learning activities.
+            'exam_test' => ExamTest::class,
+            'course' => Course::class,
+            'study_material' => StudyMaterial::class,
+            'question' => Question::class,
+            'course_lesson' => \App\Models\CourseLesson::class,
+            'certificate' => Certificate::class,
+            'student_exam_goal' => \App\Models\StudentExamGoal::class,
         ]);
 
         Gate::policy(Question::class, QuestionPolicy::class);
         Gate::policy(ExamTest::class, ExamTestPolicy::class);
+        Gate::policy(Course::class, CoursePolicy::class);
+        Gate::policy(StudyMaterial::class, StudyMaterialPolicy::class);
+        Gate::policy(Certificate::class, CertificatePolicy::class);
         Gate::policy(ExamAttempt::class, ExamAttemptPolicy::class);
 
         // One DirectoryPolicy authorizes all 10 directory modules.

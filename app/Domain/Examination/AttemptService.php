@@ -72,7 +72,7 @@ class AttemptService
                 AttemptQuestion::create([
                     'exam_attempt_id'=>$attempt->id,'question_id'=>$item['question_id'],
                     'question_version_id'=>$item['question_version_id'],'section_id'=>$item['section_id']??null,
-                    'subject_id'=>$item['subject_id']??null,'sort_order'=>$i,
+                    'subject_id'=>$item['subject_id']??null,'topic_id'=>$item['snapshot']['mapping']['topic_id']??null,'sort_order'=>$i,
                     'snapshot'=>TestBuilderService::studentSafeSnapshot($item['snapshot'], (bool)($snapshot['shuffle_options']??false), $attempt->id*1000+$i),
                     'answer_key'=>TestBuilderService::answerKeyFromSnapshot($item['snapshot']),
                     'marks'=>$item['marks'],'negative_marks'=>$item['negative_marks']??0,
@@ -148,6 +148,13 @@ class AttemptService
         $attempt->forceFill(['status'=>$status,'submitted_at'=>now(),'last_activity_at'=>now()])->save();
         $attempt=$this->evaluation->evaluate($attempt->fresh());
         $this->results->maybeRelease($attempt);
+        $attempt->refresh();
+        \App\Models\LearningActivity::record($attempt->user,'test_submitted',$attempt->test,
+            ['attempt_id'=>$attempt->id,'score'=>(string)$attempt->score]);
+        if ($attempt->result_released_at) {
+            $attempt->user->notify(new \App\Notifications\ResultReleasedNotification(
+                $attempt->test?->title_en ?? 'Test', $attempt->id));
+        }
         $this->logEvent($attempt,$status,$request,['score'=>(string)$attempt->score]);
         return $attempt->fresh();
     }

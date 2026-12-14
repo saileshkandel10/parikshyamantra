@@ -30,6 +30,7 @@ class StudentTestController extends Controller
             $inProgress=ExamAttempt::where('user_id',$r->user()->id)->where('exam_test_id',$t->id)->where('status','in_progress')->first();
             $t->attempts_used=$used; $t->attempts_remaining=$t->max_attempts===null?null:max(0,$t->max_attempts-$used);
             $t->in_progress_attempt_id=$inProgress?->id; $t->available=$t->isAvailableNow();
+            $t->bookmarked=\App\Models\Bookmark::where('user_id',$r->user()->id)->where('bookmarkable_type','exam_test')->where('bookmarkable_id',$t->id)->exists();
             return $t;
         });
         return Inertia::render('Student/Tests',['tests'=>$tests]);
