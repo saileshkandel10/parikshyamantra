@@ -18,7 +18,7 @@ const flashStatus = computed(() => page.props.flash?.status);
 <template>
     <div class="flex min-h-screen flex-col bg-surface">
         <header class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-            <AppLogo href="/" />
+            <AppLogo href="/" img-class="h-20 sm:h-24" />
             <a href="/" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary hover:text-primary-dark">
                 ← Back to website
             </a>

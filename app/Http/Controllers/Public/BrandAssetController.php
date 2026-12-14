@@ -6,7 +6,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Response;
 
 /**
- * Brand images (user-supplied ParikshyaMantra "P" logo).
+ * Brand images (user-supplied ParikshyaMantra book/flame logo).
  *
  * The PNGs live in public/images/ for normal hosting. Because the GitHub
  * snapshot push used for deployment is UTF-8 text only, identical copies are
@@ -16,7 +16,7 @@ use Illuminate\Http\Response;
 class BrandAssetController extends Controller
 {
     private const FILES = [
-        'logo.png', 'logo-white.png', 'favicon-32.png', 'icon-192.png',
+        'logo.png', 'logo-white.png', 'logo-icon.png', 'favicon-32.png', 'icon-192.png',
         'icon-512.png', 'apple-touch-icon.png', 'og-image.png',
     ];
 

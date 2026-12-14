@@ -454,7 +454,7 @@ const linkHref = (link) => Array.isArray(link) ? link[1] : link.href;
             <div class="accent-line" aria-hidden="true" />
             <div class="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
                 <div>
-                    <AppLogo href="/" light />
+                    <AppLogo href="/" light img-class="h-16 sm:h-[72px]" />
                     <p class="mt-4 max-w-sm text-sm leading-relaxed text-primary-light/90">
                         Nepal's online learning platform for Loksewa, banking, teaching, security,
                         health and entrance examinations — in Nepali and English.

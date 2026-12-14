@@ -178,7 +178,7 @@ class HomepageCatalogueTest extends TestCase
 
     public function test_brand_logo_assets_are_served(): void
     {
-        foreach (['logo.png','logo-white.png','favicon-32.png','icon-192.png',
+        foreach (['logo.png','logo-white.png','logo-icon.png','favicon-32.png','icon-192.png',
                   'icon-512.png','apple-touch-icon.png','og-image.png'] as $file) {
             $response = $this->get('/images/'.$file);
             $response->assertOk()->assertHeader('Content-Type', 'image/png');
