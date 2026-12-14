@@ -56,6 +56,22 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Android App (APK) Download
+    |--------------------------------------------------------------------------
+    |
+    | Direct APK download for the Flutter student app. Download buttons
+    | (login page, homepage app section, footer) render only when
+    | ANDROID_APK_URL is set; until then the homepage shows the
+    | waitlist form. Version/size are optional display labels.
+    |
+    */
+
+    'android_apk_url' => env('ANDROID_APK_URL'),
+    'android_apk_version' => env('ANDROID_APK_VERSION'),
+    'android_apk_size' => env('ANDROID_APK_SIZE'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

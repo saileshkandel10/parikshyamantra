@@ -4,6 +4,7 @@ import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AuthLayout from '@/Layouts/AuthLayout.vue';
 import AppInput from '@/Components/AppInput.vue';
 import AppButton from '@/Components/AppButton.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 
 const route = inject('route');
 
@@ -22,6 +23,13 @@ function submit() {
 // Demo accounts panel — present only when the server enables demo
 // mode (DEMO_ACCOUNTS_ENABLED); data comes from shared props.
 const demo = computed(() => usePage().props.demo_accounts ?? null);
+// Android APK download — shown only when ANDROID_APK_URL is configured.
+const androidApkUrl = computed(() => usePage().props.androidApkUrl ?? null);
+const androidApkMeta = computed(() => {
+    const version = usePage().props.androidApkVersion;
+    const size = usePage().props.androidApkSize;
+    return [version ? `v${version}` : null, size].filter(Boolean).join(' · ');
+});
 const copied = ref(false);
 
 function fillDemo(account) {
@@ -77,6 +85,17 @@ async function copyDemoPassword() {
                 Log in
             </AppButton>
         </form>
+
+        <a
+            v-if="androidApkUrl"
+            :href="androidApkUrl"
+            class="mt-4 flex min-h-[52px] w-full items-center justify-center gap-2.5 rounded-xl border-[1.5px] border-primary/40 bg-primary-light/30 px-4 text-sm font-bold text-primary-dark transition hover:border-primary hover:bg-primary-light/60 focus:outline-none focus:ring-2 focus:ring-primary/40"
+            download
+        >
+            <AppIcon name="android" class="h-5 w-5 shrink-0" />
+            Download Android App (APK)
+            <span v-if="androidApkMeta" class="text-xs font-semibold text-body">{{ androidApkMeta }}</span>
+        </a>
 
         <section
             v-if="demo"

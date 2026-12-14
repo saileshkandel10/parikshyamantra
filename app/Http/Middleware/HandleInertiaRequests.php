@@ -31,6 +31,11 @@ class HandleInertiaRequests extends Middleware
                 'name' => config('app.name'),
                 'locale' => app()->getLocale(),
             ],
+            // Android APK download (null until ANDROID_APK_URL is set;
+            // download buttons render only when present).
+            'androidApkUrl' => config('app.android_apk_url') ?: null,
+            'androidApkVersion' => config('app.android_apk_version') ?: null,
+            'androidApkSize' => config('app.android_apk_size') ?: null,
             // Only non-sensitive identity data is shared with the frontend.
             'auth' => [
                 'user' => $user ? [

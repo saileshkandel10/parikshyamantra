@@ -19,6 +19,7 @@ const scrolled = ref(false);
 const flashSuccess = computed(() => page.props.flash?.success);
 const flashError = computed(() => page.props.flash?.error);
 const authUser = computed(() => page.props.auth?.user);
+const androidApkUrl = computed(() => page.props.androidApkUrl ?? null);
 const dashboardHref = computed(() => authUser.value?.portals?.[0]?.href ?? '/profile');
 const initials = computed(() => (authUser.value?.name || 'U').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase());
 
@@ -470,6 +471,11 @@ const linkHref = (link) => Array.isArray(link) ? link[1] : link.href;
                             <svg v-else class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.5 3c.4 2.2 1.8 3.7 4 4v3c-1.6 0-3-.5-4-1.3v6.6a5.9 5.9 0 1 1-5.9-5.9c.3 0 .7 0 1 .1v3.1a2.9 2.9 0 1 0 2 2.7V3Z" /></svg>
                         </Link>
                     </div>
+                    <a v-if="androidApkUrl" :href="androidApkUrl" download
+                        class="btn-lift mt-5 inline-flex min-h-[48px] items-center gap-2.5 rounded-xl bg-white/10 px-4 text-sm font-bold text-white hover:bg-accent hover:text-navy">
+                        <AppIcon name="android" class="h-5 w-5 shrink-0" />
+                        Download Android App (APK)
+                    </a>
                 </div>
                 <nav v-for="col in footerColumns" :key="col.heading" :aria-label="col.heading">
                     <h3 class="mb-3 text-[13px] font-bold uppercase tracking-[0.14em] text-accent">{{ col.heading }}</h3>

@@ -9,6 +9,7 @@ import CourseCard from '@/Components/Home/CourseCard.vue';
 import TestCard from '@/Components/Home/TestCard.vue';
 import CategoryIcon from '@/Components/Home/CategoryIcon.vue';
 import HeroIllustration from '@/Components/Home/HeroIllustration.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 
 const props = defineProps({
     banners: { type: Array, default: () => [] },
@@ -67,6 +68,14 @@ function fmtDate(iso) {
 // Latest updates tabs
 const updateTab = ref('notices');
 const noticeLabel = (t) => ({ vacancy: 'Vacancy', result: 'Result', admit_card: 'Admit Card', announcement: 'Announcement', notice: 'Notice' }[t] || 'Notice');
+
+// Android APK download — set via ANDROID_APK_URL; waitlist until then.
+const androidApkUrl = computed(() => page.props.androidApkUrl ?? null);
+const androidApkMeta = computed(() => {
+    const version = page.props.androidApkVersion;
+    const size = page.props.androidApkSize;
+    return [version ? `Version ${version}` : null, size].filter(Boolean).join(' · ');
+});
 
 // App waitlist
 const waitlist = useForm({ email: '' });
@@ -538,11 +547,17 @@ const demoStories = [
         <section class="bg-white">
             <div class="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:py-20 lg:grid-cols-2 lg:px-8">
                 <Reveal>
-                    <p class="flex items-center gap-2.5 text-[12.5px] font-extrabold uppercase tracking-[0.16em] text-accent-dark"><span class="h-[3px] w-7 rounded-full bg-accent" aria-hidden="true" />Mobile App — Coming Soon</p>
+                    <p class="flex items-center gap-2.5 text-[12.5px] font-extrabold uppercase tracking-[0.16em] text-accent-dark"><span class="h-[3px] w-7 rounded-full bg-accent" aria-hidden="true" />{{ androidApkUrl ? 'Mobile App — Android' : 'Mobile App — Coming Soon' }}</p>
                     <h2 class="mt-2">ParikshyaMantra in Your Pocket</h2>
                     <p class="mt-3 max-w-lg text-[15.5px] leading-relaxed">
-                        Our mobile app is in development: daily quizzes, offline notes, mock tests and
-                        study reminders wherever you are. Join the waitlist and we will email you at launch.
+                        <template v-if="androidApkUrl">
+                            Download the ParikshyaMantra Android app: daily quizzes, offline notes, mock tests and
+                            study reminders wherever you are.
+                        </template>
+                        <template v-else>
+                            Our mobile app is in development: daily quizzes, offline notes, mock tests and
+                            study reminders wherever you are. Join the waitlist and we will email you at launch.
+                        </template>
                     </p>
                     <ul class="mt-5 grid max-w-lg gap-2.5 text-[15px] font-medium text-heading sm:grid-cols-2">
                         <li v-for="f in ['Daily free quiz', 'Offline study notes', 'Mock tests on mobile', 'Exam-date reminders']" :key="f" class="flex items-center gap-2">
@@ -551,7 +566,15 @@ const demoStories = [
                             </span>{{ f }}
                         </li>
                     </ul>
-                    <form class="mt-6 flex max-w-lg items-start gap-2" @submit.prevent="submitWaitlist">
+                    <div v-if="androidApkUrl" class="mt-6">
+                        <a :href="androidApkUrl" download
+                            class="btn-lift inline-flex min-h-[56px] items-center gap-3 rounded-xl bg-gradient-to-r from-primary to-navy px-6 text-[15px] font-bold text-white shadow-lg shadow-primary/25">
+                            <AppIcon name="android" class="h-6 w-6 shrink-0" />
+                            Download Android App (APK)
+                        </a>
+                        <p v-if="androidApkMeta" class="mt-2 text-[13px] font-medium text-body">{{ androidApkMeta }}</p>
+                    </div>
+                    <form v-else class="mt-6 flex max-w-lg items-start gap-2" @submit.prevent="submitWaitlist">
                         <div class="min-w-0 flex-1">
                             <label class="sr-only" for="waitlist-email">Email address for app launch notification</label>
                             <input id="waitlist-email" v-model="waitlist.email" type="email" required placeholder="Your email address"
@@ -577,7 +600,7 @@ const demoStories = [
                                 <p class="mt-1.5 text-[11px] text-primary-light">Study plan progress</p>
                             </div>
                         </div>
-                        <span class="absolute -right-4 top-6 rotate-6 rounded-full bg-accent px-3 py-1.5 text-[12px] font-extrabold uppercase tracking-wide text-navy shadow-lg">Coming Soon</span>
+                        <span class="absolute -right-4 top-6 rotate-6 rounded-full bg-accent px-3 py-1.5 text-[12px] font-extrabold uppercase tracking-wide text-navy shadow-lg">{{ androidApkUrl ? 'Android App' : 'Coming Soon' }}</span>
                     </div>
                 </Reveal>
             </div>

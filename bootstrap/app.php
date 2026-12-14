@@ -30,6 +30,11 @@ return Application::configure(basePath: dirname(__DIR__))
             EnsureUserIsActive::class,
             HandleInertiaRequests::class,
         ]);
+        // API too: on a fresh Vercel instance the first request may be
+        // a Flutter login, and demo accounts must exist before it.
+        $middleware->api(append: [
+            EnsureDemoAccounts::class,
+        ]);
 
         // Spatie Laravel Permission middleware aliases + account-status guard.
         $middleware->alias([

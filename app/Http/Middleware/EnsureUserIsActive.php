@@ -18,14 +18,15 @@ class EnsureUserIsActive
         $user = $request->user();
 
         if ($user && $user->isSuspended()) {
-            Auth::logout();
-
+            // Session guard only: Sanctum's RequestGuard has no logout()
+            // (API tokens are simply blocked here on every request).
             if ($request->hasSession()) {
+                Auth::guard('web')->logout();
                 $request->session()->invalidate();
                 $request->session()->regenerateToken();
             }
 
-            if ($request->expectsJson()) {
+            if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json(['message' => 'Your account has been suspended.'], 403);
             }
 
@@ -36,7 +37,7 @@ class EnsureUserIsActive
         // Bulk-imported students must replace their temporary password.
         if ($user && $user->must_change_password
             && ! $request->routeIs('profile.*', 'logout', 'login')) {
-            if ($request->expectsJson()) {
+            if ($request->expectsJson() || $request->is('api/*')) {
                 return response()->json(['message' => 'Please change your temporary password first.'], 403);
             }
 
