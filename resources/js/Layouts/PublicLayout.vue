@@ -3,6 +3,7 @@ import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref } from 'vue
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AppLogo from '@/Components/AppLogo.vue';
 import AppAlert from '@/Components/AppAlert.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 
 const page = usePage();
 const route = inject('route');
@@ -131,8 +132,20 @@ const navItems = [
             ['Free Mock Tests', '/mock-tests?free=1'],
         ]},
     ]},
-    { label: 'Mock Tests', href: '/mock-tests' },
-    { label: 'Study Materials', href: '/resources' },
+    { label: 'Mock Tests', href: '/mock-tests', activePaths: ['/mock-tests', '/resources'], mega: [
+        { heading: 'Practice Tests', links: [
+            { label: 'All Mock Tests', href: '/mock-tests', icon: 'clipboard-check', desc: 'Full-length tests with instant results' },
+            { label: 'Free Mock Tests', href: '/mock-tests?free=1', icon: 'play-circle', desc: 'Start practicing at no cost' },
+            { label: 'Daily Free Quiz', href: '/mock-tests?type=daily', icon: 'calendar-check', desc: 'A short quiz every day' },
+            { label: 'Previous-Year Questions', href: '/mock-tests?type=previous_year', icon: 'file-text', desc: 'Real past-paper practice' },
+        ]},
+        { heading: 'Study Resources', links: [
+            { label: 'Study Materials', href: '/resources', icon: 'book-open', desc: 'Notes, PDFs and previous-year sets' },
+            { label: 'Current Affairs', href: '/current-affairs', icon: 'newspaper', desc: 'Daily updates for every exam' },
+            { label: 'Test Packages', href: '/packages', icon: 'package', desc: 'Bundled tests and materials' },
+            { label: 'Blog & Guidance', href: '/blog', icon: 'file-text', desc: 'Preparation tips and strategies' },
+        ]},
+    ]},
 ];
 
 // Footer keeps the admin-managed DB menu (Phase 10) with a spec fallback.
@@ -172,9 +185,12 @@ const footerColumns = [
 
 const currentPath = computed(() => (page.url || '/').split('?')[0]);
 function isActive(item) {
-    const base = item.href.split('?')[0];
-    return currentPath.value === base || (base !== '/' && currentPath.value.startsWith(base + '/'));
+    const bases = item.activePaths ?? [item.href.split('?')[0]];
+    return bases.some(base => currentPath.value === base || (base !== '/' && currentPath.value.startsWith(base + '/')));
 }
+// Mega links are [label, href] tuples, or objects with icon/description.
+const linkLabel = (link) => Array.isArray(link) ? link[0] : link.label;
+const linkHref = (link) => Array.isArray(link) ? link[1] : link.href;
 </script>
 
 <template>
@@ -206,11 +222,11 @@ function isActive(item) {
             <div class="mx-auto flex min-h-[72px] w-full max-w-[1480px] items-center gap-2 px-3 sm:gap-2.5 sm:px-5">
                 <AppLogo href="/" hide-text-on-mobile class="shrink-0" />
 
-                <nav class="ml-1 hidden flex-1 items-center justify-center gap-0 min-[1400px]:flex 2xl:gap-0.5" aria-label="Main navigation">
+                <nav class="ml-1 hidden flex-1 items-center justify-center gap-0 min-[1280px]:flex 2xl:gap-0.5" aria-label="Main navigation">
                     <div v-for="item in navItems" :key="item.label" class="relative"
                         @mouseenter="openMega = item.mega ? item.label : null">
                         <Link :href="item.href"
-                            class="nav-pill flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-[13px] font-semibold min-[1400px]:px-2.5 min-[1400px]:text-[13.5px] 2xl:px-3.5 2xl:text-[14.5px]"
+                            class="nav-pill flex min-h-[44px] items-center gap-1 whitespace-nowrap rounded-full px-2 text-[13px] font-semibold min-[1280px]:px-2.5 min-[1280px]:text-[13.5px] 2xl:px-3.5 2xl:text-[14.5px]"
                             :class="[
                                 isActive(item) || openMega === item.label ? 'text-primary' : 'text-heading hover:text-primary',
                                 openMega === item.label ? 'is-open bg-primary-light/60' : 'hover:bg-surface',
@@ -231,7 +247,7 @@ function isActive(item) {
                     </div>
                 </nav>
 
-                <div class="ml-auto flex items-center gap-1.5 sm:gap-2 min-[1400px]:ml-0">
+                <div class="ml-auto flex items-center gap-1.5 sm:gap-2 min-[1280px]:ml-0">
                     <!-- Expanding search pill (wide screens) -->
                     <form class="search-pill hidden items-center gap-2 rounded-full border border-line bg-surface py-1 pl-3.5 pr-1.5 2xl:flex"
                         role="search" @submit.prevent="submitSearch">
@@ -288,7 +304,7 @@ function isActive(item) {
                         </Link>
                     </template>
                     <button type="button"
-                        class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-heading transition hover:bg-surface hover:text-primary min-[1400px]:hidden"
+                        class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full text-heading transition hover:bg-surface hover:text-primary min-[1280px]:hidden"
                         :aria-expanded="mobileOpen" aria-label="Toggle menu" @click="mobileOpen = !mobileOpen">
                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path v-if="!mobileOpen" d="M4 7h16M4 12h16M4 17h16" stroke-linecap="round" />
@@ -316,7 +332,7 @@ function isActive(item) {
 
             <!-- Mega menu panel: link columns + featured Free Mock Test card -->
             <div v-for="item in navItems.filter(i => i.mega)" :key="'mega-' + item.label">
-                <div v-if="openMega === item.label" class="absolute inset-x-0 top-full hidden min-[1400px]:block"
+                <div v-if="openMega === item.label" class="absolute inset-x-0 top-full hidden min-[1280px]:block"
                     @mouseenter="openMega = item.label">
                     <div class="menu-in mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
                         <div class="grid gap-2 overflow-hidden rounded-b-[28px] border border-t-0 border-line bg-white p-6 shadow-[0_32px_56px_-20px_rgba(11,37,69,0.35)]"
@@ -326,10 +342,16 @@ function isActive(item) {
                                     <span class="h-4 w-1 rounded-full bg-accent" aria-hidden="true" />{{ col.heading }}
                                 </h3>
                                 <ul class="space-y-0.5">
-                                    <li v-for="[label, href] in col.links" :key="label">
-                                        <Link :href="href" class="group flex min-h-[44px] items-center justify-between gap-2 rounded-xl px-3 text-[15px] font-medium text-heading transition hover:bg-surface hover:text-primary"
+                                    <li v-for="link in col.links" :key="linkLabel(link)">
+                                        <Link :href="linkHref(link)" class="group flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-1.5 text-[15px] font-medium text-heading transition hover:bg-surface hover:text-primary"
                                             @click="openMega = null">
-                                            <span>{{ label }}</span>
+                                            <span v-if="!Array.isArray(link) && link.icon" class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary-light/50 text-primary-dark transition group-hover:bg-accent group-hover:text-navy">
+                                                <AppIcon :name="link.icon" class="h-[18px] w-[18px]" />
+                                            </span>
+                                            <span class="min-w-0 flex-1">
+                                                <span class="block leading-snug">{{ linkLabel(link) }}</span>
+                                                <span v-if="!Array.isArray(link) && link.desc" class="block text-[12.5px] font-normal leading-snug text-body">{{ link.desc }}</span>
+                                            </span>
                                             <svg class="arrow-reveal h-4 w-4 shrink-0 text-accent-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                                         </Link>
                                     </li>
@@ -359,7 +381,7 @@ function isActive(item) {
             </div>
 
             <!-- Mobile drawer -->
-            <nav v-if="mobileOpen" class="drawer-in max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line/80 bg-white px-4 pb-5 pt-3 shadow-[0_24px_40px_-20px_rgba(11,37,69,0.35)] min-[1400px]:hidden" aria-label="Mobile navigation">
+            <nav v-if="mobileOpen" class="drawer-in max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line/80 bg-white px-4 pb-5 pt-3 shadow-[0_24px_40px_-20px_rgba(11,37,69,0.35)] min-[1280px]:hidden" aria-label="Mobile navigation">
                 <form class="search-pill mb-3 flex items-center gap-1.5 rounded-full border border-line bg-surface py-1 pl-3 pr-1" role="search" @submit.prevent="submitSearch">
                     <label class="sr-only" for="mobile-search">Search</label>
                     <svg class="h-5 w-5 shrink-0 text-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
@@ -386,10 +408,11 @@ function isActive(item) {
                     <div v-if="item.mega && mobileSection === item.label" class="accordion-in mb-2 ml-3 border-l-2 border-accent/60 pl-3">
                         <div v-for="col in item.mega" :key="col.heading" class="py-1.5">
                             <p class="px-2 text-[11.5px] font-extrabold uppercase tracking-[0.13em] text-accent-dark">{{ col.heading }}</p>
-                            <Link v-for="[label, href] in col.links" :key="label" :href="href"
-                                class="group flex min-h-[44px] items-center justify-between rounded-lg px-2 text-[15px] font-medium text-heading transition hover:bg-surface hover:text-primary"
+                            <Link v-for="link in col.links" :key="linkLabel(link)" :href="linkHref(link)"
+                                class="group flex min-h-[44px] items-center gap-2.5 rounded-lg px-2 text-[15px] font-medium text-heading transition hover:bg-surface hover:text-primary"
                                 @click="mobileOpen = false">
-                                {{ label }}
+                                <AppIcon v-if="!Array.isArray(link) && link.icon" :name="link.icon" class="h-[18px] w-[18px] shrink-0 text-primary" />
+                                <span class="min-w-0 flex-1">{{ linkLabel(link) }}</span>
                                 <svg class="arrow-reveal h-3.5 w-3.5 text-accent-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </Link>
                         </div>
