@@ -371,7 +371,8 @@ class QuestionBankTest extends TestCase
     public function test_permissions_seeded_and_reviewer_cannot_create(): void
     {
         $this->seedRoles();
-        $this->assertSame(60, \Spatie\Permission\Models\Permission::count());
+        // 60 through Phase 7 + 5 institution permissions in Phase 8.
+        $this->assertSame(65, \Spatie\Permission\Models\Permission::count());
 
         $reviewer = $this->makeUser(Roles::QUESTION_REVIEWER);
         $this->actingAs($reviewer)->post(route('admin.questions.store'), $this->payload())->assertForbidden();

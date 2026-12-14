@@ -33,6 +33,17 @@ class EnsureUserIsActive
                 ->with('error', 'Your account has been suspended. Please contact support.');
         }
 
+        // Bulk-imported students must replace their temporary password.
+        if ($user && $user->must_change_password
+            && ! $request->routeIs('profile.*', 'logout', 'login')) {
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Please change your temporary password first.'], 403);
+            }
+
+            return redirect()->route('profile.show')
+                ->with('error', 'Please change your temporary password to continue.');
+        }
+
         return $next($request);
     }
 }

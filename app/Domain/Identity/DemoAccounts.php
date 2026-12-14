@@ -15,6 +15,9 @@ use App\Models\Question;
 use App\Models\Subject;
 use App\Models\TeacherProfile;
 use App\Models\TestQuestion;
+use App\Domain\Institution\InstitutionService;
+use App\Models\ExaminationSchedule;
+use App\Models\StudentGroup;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -43,6 +46,7 @@ class DemoAccounts
     public const TEST_SLUG = 'demo-practice-test';
     public const SUBJECT_SLUG = 'demo-general-knowledge';
     public const ORG_SLUG = 'demo-institute';
+    public const GROUP_CODE = 'DEMO-BATCH-1';
 
     /** @return list<array{label:string,email:string,name:string,roles:list<string>,teacher_type:?string}> */
     public static function definitions(): array
@@ -101,7 +105,7 @@ class DemoAccounts
         }
 
         $password = (string) config('identity.demo.password');
-        $marker = sys_get_temp_dir().'/pm-demo-'.hash('sha256', $password.'|'.config('database.default').'|'.(string) config('database.connections.'.config('database.default').'.database'));
+        $marker = sys_get_temp_dir().'/pm-demo-p8-'.hash('sha256', $password.'|'.config('database.default').'|'.(string) config('database.connections.'.config('database.default').'.database'));
 
         if (! $force) {
             if (self::$doneThisProcess) {
@@ -109,7 +113,8 @@ class DemoAccounts
             }
             if (is_file($marker)
                 && User::where('email', 'student@demo.parikshyamantra.local')->exists()
-                && ExamTest::where('slug', self::TEST_SLUG)->where('status', 'published')->exists()) {
+                && ExamTest::where('slug', self::TEST_SLUG)->where('status', 'published')->exists()
+                && StudentGroup::where('code', self::GROUP_CODE)->exists()) {
                 self::$doneThisProcess = true;
 
                 return true;
@@ -122,7 +127,11 @@ class DemoAccounts
                 $users[$def['email']] = $this->ensureUser($def, $password);
             }
 
-            $this->ensureOrganization($users['institution@demo.parikshyamantra.local']);
+            $this->ensureOrganization(
+                $users['institution@demo.parikshyamantra.local'],
+                $users['student@demo.parikshyamantra.local'],
+                $users['teacher@demo.parikshyamantra.local'],
+            );
             $this->ensureContent(
                 $users['teacher@demo.parikshyamantra.local'],
                 $users['reviewer@demo.parikshyamantra.local'],
@@ -179,7 +188,7 @@ class DemoAccounts
         return $user->fresh();
     }
 
-    private function ensureOrganization(User $owner): Organization
+    private function ensureOrganization(User $owner, User $student, User $teacher): Organization
     {
         $org = Organization::updateOrCreate(
             ['slug' => self::ORG_SLUG],
@@ -190,14 +199,65 @@ class DemoAccounts
                 'owner_user_id' => $owner->id,
                 'email' => 'institution@demo.parikshyamantra.local',
                 'district' => 'Kathmandu',
+                'province' => 'Bagmati',
                 'description' => 'Demo institution for testing only.',
+                'description_en' => 'Demo institution for testing only. Not a real institute.',
+                'description_ne' => 'परीक्षणका लागि मात्र डेमो संस्था।',
+                'verification_status' => 'verified',
+                'verified_at' => now(),
+                'is_public' => true,
             ]
         );
 
-        DB::table('organization_user')->updateOrInsert(
-            ['organization_id' => $org->id, 'user_id' => $owner->id],
-            ['membership_role' => 'owner', 'status' => 'active', 'created_at' => now(), 'updated_at' => now()]
+        // Phase 8: system roles, members, demo batch, schedule, Free plan.
+        $service = app(InstitutionService::class);
+        $service->ensureSystemRoles($org);
+        $service->attachMember($org, $owner, 'owner');
+        $service->attachMember($org, $student, 'student');
+        $service->attachMember($org, $teacher, 'teacher');
+        $service->assignFreeTrial($org);
+
+        $group = StudentGroup::withTrashed()->updateOrCreate(
+            ['organization_id' => $org->id, 'code' => self::GROUP_CODE],
+            [
+                'name_en' => 'Demo Batch 1',
+                'name_ne' => 'डेमो ब्याच १',
+                'description' => 'Demo batch for testing only.',
+                'starts_on' => now()->subDays(7)->toDateString(),
+                'ends_on' => now()->addDays(60)->toDateString(),
+                'status' => 'active',
+                'deleted_at' => null,
+            ]
         );
+        DB::table('group_students')->updateOrInsert(
+            ['student_group_id' => $group->id, 'user_id' => $student->id],
+            ['joined_at' => now(), 'created_at' => now(), 'updated_at' => now()]
+        );
+        DB::table('group_teachers')->updateOrInsert(
+            ['student_group_id' => $group->id, 'user_id' => $teacher->id],
+            ['is_lead' => true, 'created_at' => now(), 'updated_at' => now()]
+        );
+
+        $schedule = ExaminationSchedule::where('organization_id', $org->id)
+            ->where('title', 'Demo Batch Mock Examination')->first();
+        $startsAt = now()->addDays(7)->setTime(10, 0);
+        if (! $schedule) {
+            ExaminationSchedule::create([
+                'organization_id' => $org->id,
+                'student_group_id' => $group->id,
+                'title' => 'Demo Batch Mock Examination',
+                'starts_at' => $startsAt,
+                'ends_at' => $startsAt->copy()->addHours(2),
+                'venue' => 'Demo Institute, Kathmandu',
+                'mode' => 'offline',
+                'instructions' => 'Demo schedule for testing only. Bring your admit card.',
+                'status' => 'scheduled',
+                'created_by' => $owner->id,
+            ]);
+        } elseif ($schedule->starts_at->isPast()) {
+            $schedule->update(['starts_at' => $startsAt, 'ends_at' => $startsAt->copy()->addHours(2),
+                'status' => 'scheduled']);
+        }
 
         return $org;
     }

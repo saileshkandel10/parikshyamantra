@@ -8,8 +8,8 @@ Hybrid marketplace: platform-owned internal teachers, external verified
 teachers, individual students, educational institutions/consultancies,
 and centralized platform administration.
 
-**Status: Phase 7 — Multi-Teacher LMS and Marketplace complete. Live: https://parikshyamantra.vercel.app**
-Registration, login, email/mobile verification, 17 roles / 60 permissions,
+**Status: Phase 8 — Multi-Institution Management complete. Live: https://parikshyamantra.vercel.app**
+Registration, login, email/mobile verification, 17 roles / 65 permissions,
 teacher/institution applications, organization isolation, admin dashboard
 with real counts, database-driven examination directory, bilingual question
 bank with approval workflow and immutable snapshots, complete examination
@@ -20,9 +20,14 @@ analytics, weak-topic analysis, certificates, notifications), and a
 multi-teacher marketplace (internal/external/guest/assistant teachers,
 academic reviewers, co-instructor teams, curriculum builder with
 assignments/quizzes/live classes, course review workflow, commission
-rules, immutable earnings ledger and payout requests). No payment gateway
-yet: paid courses sell through manual admin-verified orders. See
-`docs/MARKETPLACE.md` and `docs/PHASE-7-REPORT.md`.
+rules, immutable earnings ledger and payout requests), and
+multi-institution management (verification, institution roles and
+invitations, students with bulk import, groups/batches, teacher and
+course assignment, institution tests and schedules, attendance,
+analytics/exports, subscriptions and invoices — one account across
+institutions). No payment gateway yet: paid courses and institution
+subscriptions settle through manual admin-confirmed payment. See
+`docs/INSTITUTIONS.md` and `docs/PHASE-8-REPORT.md`.
 
 ## Stack
 

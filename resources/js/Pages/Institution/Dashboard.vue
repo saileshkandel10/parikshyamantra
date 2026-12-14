@@ -57,8 +57,8 @@ const user = computed(() => page.props.auth?.user);
                     <div><dt class="font-medium">Your role</dt><dd class="capitalize text-heading">{{ org.membership_role }}</dd></div>
                     <div><dt class="font-medium">Members</dt><dd class="text-heading">{{ org.members_count }}</dd></div>
                 </dl>
-                <AppButton class="mt-5" :href="route('institution.organizations.show', org.id)">
-                    Open organization
+                <AppButton class="mt-5" :href="route('institution.org.dashboard', org.slug)">
+                    Open institution portal
                 </AppButton>
             </AppCard>
         </div>

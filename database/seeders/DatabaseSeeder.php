@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             RolePermissionSeeder::class,
             ExaminationCategorySeeder::class,
             CommissionRuleSeeder::class,
+            SubscriptionPlanSeeder::class,
         ]);
     }
 }

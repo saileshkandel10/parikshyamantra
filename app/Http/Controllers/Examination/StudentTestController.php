@@ -19,9 +19,16 @@ class StudentTestController extends Controller
 
     private function visibleTests(Request $r){
         $orgs=$r->user()->activeOrganizations()->pluck('organizations.id');
+        $groupIds=$r->user()->studentGroups()->pluck('student_groups.id');
         return ExamTest::where('status','published')->whereNotNull('published_version_id')
             ->where(fn($q)=>$q->where('visibility','platform')
-                ->orWhere(fn($o)=>$o->where('visibility','organization')->whereIn('organization_id',$orgs)));
+                ->orWhere(fn($o)=>$o->where('visibility','organization')->whereIn('organization_id',$orgs)))
+            // Phase 8: assigned tests are only visible to covered students.
+            ->where(fn($q)=>$q->where('visibility','platform')->orWhereDoesntHave('assignments')
+                ->orWhereHas('assignments',fn($a)=>$a->whereIn('organization_id',$orgs)
+                    ->where(fn($x)=>$x->where(fn($w)=>$w->whereNull('user_id')->whereNull('student_group_id'))
+                        ->orWhere('user_id',$r->user()->id)
+                        ->orWhereIn('student_group_id',$groupIds))));
     }
     public function index(Request $r){
         $tests=$this->visibleTests($r)->with('examination:id,name_en')->withCount('testQuestions')->latest('published_at')->paginate(15);

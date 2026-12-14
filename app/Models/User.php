@@ -47,6 +47,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'suspended_at',
         'suspension_reason',
         'last_login_at',
+        'must_change_password',
     ];
 
     protected $hidden = [
@@ -64,6 +65,7 @@ class User extends Authenticatable implements MustVerifyEmail
             'suspended_at' => 'datetime',
             'last_login_at' => 'datetime',
             'password' => 'hashed',
+            'must_change_password' => 'boolean',
         ];
     }
 
@@ -111,7 +113,7 @@ class User extends Authenticatable implements MustVerifyEmail
     public function organizations(): BelongsToMany
     {
         return $this->belongsToMany(Organization::class, 'organization_user')
-            ->withPivot(['membership_role', 'status'])
+            ->withPivot(['membership_role', 'status', 'organization_role_id'])
             ->withTimestamps();
     }
 
@@ -144,6 +146,77 @@ class User extends Authenticatable implements MustVerifyEmail
             ->first();
 
         return $membership?->pivot->membership_role;
+    }
+
+    /** Active membership pivot row for an organization, or null. */
+    public function organizationMembership(Organization|int $organization): ?object
+    {
+        $id = $organization instanceof Organization ? $organization->id : $organization;
+        $membership = $this->activeOrganizations()->where('organizations.id', $id)->first();
+
+        return $membership?->pivot;
+    }
+
+    /** OrganizationRole assigned to this user's membership, if any. */
+    public function organizationRoleModel(Organization|int $organization): ?OrganizationRole
+    {
+        $pivot = $this->organizationMembership($organization);
+        if (! $pivot) {
+            return null;
+        }
+        if (! empty($pivot->organization_role_id)) {
+            return OrganizationRole::find($pivot->organization_role_id);
+        }
+        // Legacy memberships without a role row fall back to the
+        // system role matching their membership_role slug.
+        $orgId = $organization instanceof Organization ? $organization->id : $organization;
+
+        return OrganizationRole::where('organization_id', $orgId)
+            ->where('slug', $pivot->membership_role)->first();
+    }
+
+    /** @return list<string> Org permission keys held in this organization. */
+    public function orgPermissions(Organization|int $organization): array
+    {
+        if ($this->isCentralAdmin()) {
+            return \App\Domain\Institution\OrgPermissions::all();
+        }
+        $role = $this->organizationRoleModel($organization);
+        if ($role) {
+            return $role->permissions ?? [];
+        }
+        // No role row yet (pre-Phase-8 membership): derive from the
+        // membership-role system template so access never widens.
+        $membershipRole = $this->organizationRole($organization);
+        $template = \App\Domain\Institution\OrgPermissions::systemRoles()[$membershipRole] ?? null;
+
+        return $template ? $template[1] : [];
+    }
+
+    /**
+     * Phase 8 organization permission check. Central Super Admin/Admin
+     * bypass (platform oversight, documented); everyone else must be an
+     * active member of THIS organization holding the key on their
+     * organization role. Membership in another org grants nothing.
+     */
+    public function hasOrgPermission(Organization|int $organization, string $key): bool
+    {
+        if ($this->isCentralAdmin()) {
+            return true;
+        }
+
+        return in_array($key, $this->orgPermissions($organization), true);
+    }
+
+    public function studentGroups()
+    {
+        return $this->belongsToMany(StudentGroup::class, 'group_students')->withTimestamps();
+    }
+
+    public function teacherGroups()
+    {
+        return $this->belongsToMany(StudentGroup::class, 'group_teachers')
+            ->withPivot('is_lead')->withTimestamps();
     }
 
     /**

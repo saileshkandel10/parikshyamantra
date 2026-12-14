@@ -3,6 +3,7 @@
 use App\Http\Controllers\Public\AboutController;
 use App\Http\Controllers\Public\ExaminationDirectoryController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\InstitutionProfileController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -20,4 +21,8 @@ Route::name('public.')->group(function () {
     Route::get('/examinations', [ExaminationDirectoryController::class, 'index'])->name('examinations.index');
     Route::get('/examinations/category/{slug}', [ExaminationDirectoryController::class, 'category'])->name('examinations.category');
     Route::get('/examinations/{slug}', [ExaminationDirectoryController::class, 'show'])->name('examinations.show');
+
+    // Public institution profile: verified + public institutions only,
+    // no member data (see InstitutionProfileController).
+    Route::get('/institutions/{slug}', InstitutionProfileController::class)->name('institutions.show');
 });

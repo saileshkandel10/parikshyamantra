@@ -26,6 +26,7 @@ class Course extends Model {
  public function reviewComments(): HasMany { return $this->hasMany(CourseReviewComment::class)->latest('id'); }
  public function materials(): HasMany { return $this->hasMany(StudyMaterial::class); }
  public function enrollments(): HasMany { return $this->hasMany(Enrollment::class); }
+ public function organizationAssignments(): HasMany { return $this->hasMany(OrganizationCourseAssignment::class); }
  public function instructorFor(User|int $user): ?CourseInstructor {
    $id = $user instanceof User ? $user->id : $user;
    if ($this->relationLoaded('instructors')) {

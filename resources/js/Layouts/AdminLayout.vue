@@ -27,6 +27,12 @@ const navItems = computed(() => {
     if (can('organizations.view')) {
         items.push({ label: 'Organizations', href: route('admin.organizations.index'), active: route().current('admin.organizations.*') });
     }
+    if (can('institutions.view')) {
+        items.push({ heading: true, label: 'Institutions' });
+        items.push({ label: 'Institutions & verification', href: route('admin.institutions.index'), active: route().current('admin.institutions.*') });
+        if (can('subscriptions.manage')) items.push({ label: 'Subscription plans', href: route('admin.subscription-plans.index'), active: route().current('admin.subscription-plans.*') });
+        if (can('invoices.manage')) items.push({ label: 'Institution invoices', href: route('admin.institution-invoices.index'), active: route().current('admin.institution-invoices.*') });
+    }
     if (can('directory.view')) {
         items.push({ heading: true, label: 'Examination Directory' });
         const directoryItems = [

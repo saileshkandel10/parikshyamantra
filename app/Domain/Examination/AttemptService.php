@@ -33,6 +33,20 @@ class AttemptService
             throw new HttpException(403,'This test is not published.');
         if ($test->visibility==='organization' && (!$test->organization_id || !$user->belongsToOrganization($test->organization_id)))
             throw new HttpException(403,'This test belongs to another organization.');
+        // Phase 8: if this test has institution assignments, the student
+        // must be covered by one (org-wide, group, or direct).
+        $assignments=\App\Models\TestAssignment::where('exam_test_id',$test->id)->get();
+        if ($test->visibility==='organization' && $assignments->isNotEmpty() && $test->created_by!==$user->id) {
+            $groupIds=$user->studentGroups()->pluck('student_groups.id');
+            $covered=$assignments->contains(function($a) use ($user,$groupIds){
+                if (!$user->belongsToOrganization($a->organization_id)) return false;
+                if ($a->user_id) return $a->user_id===$user->id;
+                if ($a->student_group_id) return $groupIds->contains($a->student_group_id);
+                return true; // org-wide assignment for a member
+            });
+            if (!$covered)
+                throw new HttpException(403,'This test is assigned to specific students or groups.');
+        }
         if ($test->visibility==='private' && $test->created_by!==$user->id)
             throw new HttpException(403,'This test is private.');
         $now=now();

@@ -14,9 +14,10 @@ Every push to `main` triggers a production deployment.
 Vercel has no database of its own. Until an external database is
 configured, `api/index.php` seeds a throwaway SQLite database in
 `/tmp` from `database/vercel-seed.sql` on cold start. The seed
-contains only schema, the 17 roles / 60 permissions, the 10
-illustrative examination categories and the default 30% platform
-commission rule — **no users, courses or transactions**.
+contains only schema, the 17 roles / 65 permissions, the 10
+illustrative examination categories, the default 30% platform
+commission rule and the 3 subscription plans (Free/Starter/
+Professional) — **no users, courses, institutions or transactions**.
 
 This is **ephemeral**: `/tmp` resets on cold starts and differs per
 instance, so on Vercel today:
@@ -78,8 +79,10 @@ Off by default. Setting `DEMO_ACCOUNTS_ENABLED=true` and
 accounts — **demo Super Admin (full power!)**, student,
 internal/external/assistant teachers, academic reviewer,
 institution owner (Demo Institute) and academic/examination
-manager — plus a labeled demo course and demo practice test, and lists the accounts with
-click-to-fill on the login page. The password resets from env on cold
+manager — plus a labeled demo course, demo practice test, and a
+verified Demo Institute with Demo Batch 1 (demo student + demo
+teacher), an upcoming demo schedule and a Free subscription, and lists
+the accounts with click-to-fill on the login page. The password resets from env on cold
 start, like the Super Admin bootstrap.
 
 **WARNING: anyone can use the demo Super Admin while demo mode is

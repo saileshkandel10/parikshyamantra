@@ -7,6 +7,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\ReviewInstitutionApplicationRequest;
 use App\Models\InstitutionApplication;
 use App\Models\Organization;
+use App\Domain\Institution\InstitutionService;
+use App\Notifications\MarketplaceNotification;
 use App\Services\AuditLogger;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -86,6 +88,11 @@ class InstitutionApplicationController extends Controller
                     'address' => $institutionApplication->address,
                     'district' => $institutionApplication->district,
                     'description' => $institutionApplication->description,
+                    'description_en' => $institutionApplication->description,
+                    'verification_status' => 'verified',
+                    'verified_at' => now(),
+                    'verified_by' => $request->user()->id,
+                    'is_public' => true,
                 ]);
 
                 $organization->members()->attach($institutionApplication->user_id, [
@@ -94,6 +101,9 @@ class InstitutionApplicationController extends Controller
                 ]);
 
                 $institutionApplication->user->assignRole(Roles::INSTITUTION_OWNER);
+                $service = app(InstitutionService::class);
+                $service->ensureSystemRoles($organization);
+                $service->assignFreeTrial($organization);
             }
 
             $institutionApplication->forceFill([
@@ -104,6 +114,15 @@ class InstitutionApplicationController extends Controller
                 'reviewed_at' => now(),
             ])->save();
         });
+
+        $institutionApplication->user->notify(new MarketplaceNotification(
+            'Institution application update',
+            $decision === InstitutionApplication::STATUS_APPROVED
+                ? "{$institutionApplication->organization_name} was approved and verified. A Free trial subscription is active."
+                : "{$institutionApplication->organization_name} was not approved.",
+            $organization ? route('institution.org.dashboard', $organization->slug)
+                : route('institution.dashboard')
+        ));
 
         $audit->log(
             $decision === InstitutionApplication::STATUS_APPROVED

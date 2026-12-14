@@ -78,6 +78,11 @@ class TestBuilderController extends Controller
         $data['created_by']=$r->user()->id; $data['status']='draft';
         if ($data['visibility']==='organization' && empty($data['organization_id']))
             return back()->withErrors(['organization_id'=>'Select an organization for organization visibility.'])->withInput();
+        // Organization isolation: only members (or central admin) may
+        // create a test for an organization.
+        if (!empty($data['organization_id']) && !$r->user()->isCentralAdmin()
+            && !$r->user()->belongsToOrganization((int)$data['organization_id']))
+            return back()->withErrors(['organization_id'=>'You do not belong to that organization.'])->withInput();
         $test=ExamTest::create($data);
         $this->audit->log('tests.created',$r->user(),$test);
         return redirect()->route($this->portal($r).'.tests.questions',$test)->with('success','Test created. Add questions.');
@@ -85,6 +90,9 @@ class TestBuilderController extends Controller
     public function update(Request $r, ExamTest $test){
         $this->authorize('update',$test);
         $data=$this->validated($r,$test);
+        if (!empty($data['organization_id']) && !$r->user()->isCentralAdmin()
+            && !$r->user()->belongsToOrganization((int)$data['organization_id']))
+            return back()->withErrors(['organization_id'=>'You do not belong to that organization.'])->withInput();
         $data['slug']=($data['slug'] ?? null) ?: $test->slug;
         DB::transaction(function() use ($test,$data){
             $wasPublished=$test->status==='published';

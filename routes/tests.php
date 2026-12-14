@@ -35,7 +35,7 @@ $builder=function(string $portal, array $roles){
         });
 };
 $builder('admin', Roles::adminPortal());
-$builder('teacher', Roles::teacherPortal());
+$builder('teacher', array_merge(Roles::teacherPortal(), Roles::institutionPortal()));
 
 Route::prefix('admin')->name('admin.')->middleware(['auth','verified','role:'.implode('|',Roles::adminPortal())])->group(function(){
     Route::get('/reevaluations',[ReevaluationController::class,'index'])->name('reevaluations.index');

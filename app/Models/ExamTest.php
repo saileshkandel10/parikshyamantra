@@ -23,6 +23,8 @@ class ExamTest extends Model {
  public function versions(): HasMany { return $this->hasMany(TestVersion::class)->orderByDesc('version_number'); }
  public function publishedVersion(): BelongsTo { return $this->belongsTo(TestVersion::class,'published_version_id'); }
  public function attempts(): HasMany { return $this->hasMany(ExamAttempt::class); }
+ public function assignments(): HasMany { return $this->hasMany(TestAssignment::class); }
+ public function schedules(): HasMany { return $this->hasMany(ExaminationSchedule::class); }
  public function reviewComments(): HasMany { return $this->hasMany(TestReviewComment::class)->oldest(); }
  public function hasUnpublishedChanges(): bool { return $this->published_version_id && $this->publishedVersion && $this->publishedVersion->version_number < $this->current_version; }
  public function isAvailableNow(): bool { $n=now(); return $this->status==='published' && $this->published_version_id && (!$this->starts_at || $this->starts_at->lte($n)) && (!$this->ends_at || $this->ends_at->gte($n)); }

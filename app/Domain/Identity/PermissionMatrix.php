@@ -62,6 +62,8 @@ final class PermissionMatrix
             'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.attempt','tests.results.view','tests.reevaluate.manage',
             // Marketplace / LMS (Phase 7). finance.manage already exists above.
             'courses.review','courses.publish','live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request','payouts.manage','commission.manage',
+            // Multi-institution management (Phase 8).
+            'institutions.view','institutions.manage','institutions.verify','subscriptions.manage','invoices.manage',
         ];
     }
 
@@ -87,6 +89,7 @@ final class PermissionMatrix
                 'questions.review', 'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer',
                 'courses.view','courses.manage','materials.view','materials.manage','certificates.view','certificates.manage','orders.view', 'content.manage', 'analytics.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
                 'courses.review','courses.publish','live-classes.manage','assignments.manage','assignments.grade','earnings.view',
+                'institutions.view','institutions.verify',
             ],
             Roles::EXAMINATION_MANAGER => [
                 'profile.manage', 'users.view', 'examinations.view', 'examinations.manage',
@@ -114,17 +117,23 @@ final class PermissionMatrix
             Roles::STUDENT => [
                 'profile.manage', 'tests.attempt', 'tests.results.view','courses.view','materials.view','certificates.view',
             ],
+            // Institution managers build organization tests via the
+            // shared builder (Phase 8); org permission tests.manage
+            // additionally gates the institution portal.
             Roles::INSTITUTION_OWNER => [
-                'profile.manage', 'organizations.view', 'organizations.manage', 'analytics.view',
+                'profile.manage', 'organizations.view', 'organizations.manage', 'analytics.view','institutions.view',
+                'questions.create', 'questions.update', 'tests.create', 'tests.update', 'tests.delete', 'tests.results.view',
             ],
             Roles::INSTITUTION_ADMIN => [
                 'profile.manage', 'organizations.view', 'organizations.manage',
+                'questions.create', 'questions.update', 'tests.create', 'tests.update', 'tests.delete', 'tests.results.view',
             ],
             Roles::INSTITUTION_STAFF => [
                 'profile.manage', 'organizations.view',
             ],
             Roles::ACCOUNTANT => [
                 'profile.manage', 'users.view', 'organizations.view', 'finance.view', 'finance.manage','orders.view','payouts.manage','commission.manage','earnings.view',
+                'institutions.view','subscriptions.manage','invoices.manage',
             ],
             Roles::SUPPORT_AGENT => [
                 'profile.manage', 'users.view', 'organizations.view', 'support.manage',

@@ -3,6 +3,7 @@
 use App\Domain\Identity\Roles;
 use App\Http\Controllers\Admin\AuditLogController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InstitutionAdminController;
 use App\Http\Controllers\Admin\InstitutionApplicationController;
 use App\Http\Controllers\Admin\OrganizationController;
 use App\Http\Controllers\Admin\PermissionController;
@@ -141,4 +142,24 @@ Route::prefix('admin')
             ->whereNumber(['id', 'subjectId'])->name('syllabus-versions.subjects.update');
         Route::delete('/syllabus-versions/{id}/subjects/{subjectId}', [SyllabusVersionSubjectController::class, 'destroy'])
             ->whereNumber(['id', 'subjectId'])->name('syllabus-versions.subjects.destroy');
-    });
+    
+        // Phase 8: institution verification, subscription plans, invoices.
+        Route::get('/institutions', [InstitutionAdminController::class, 'institutions'])
+            ->middleware('permission:institutions.view')->name('institutions.index');
+        Route::post('/institutions/{organization}/verify', [InstitutionAdminController::class, 'verify'])
+            ->middleware('permission:institutions.verify')->name('institutions.verify');
+        Route::get('/subscription-plans', [InstitutionAdminController::class, 'plans'])
+            ->middleware('permission:subscriptions.manage')->name('subscription-plans.index');
+        Route::post('/subscription-plans', [InstitutionAdminController::class, 'storePlan'])
+            ->middleware('permission:subscriptions.manage')->name('subscription-plans.store');
+        Route::match(['put', 'patch'], '/subscription-plans/{plan}', [InstitutionAdminController::class, 'updatePlan'])
+            ->middleware('permission:subscriptions.manage')->name('subscription-plans.update');
+        Route::get('/institution-invoices', [InstitutionAdminController::class, 'invoices'])
+            ->middleware('permission:invoices.manage')->name('institution-invoices.index');
+        Route::post('/institution-invoices', [InstitutionAdminController::class, 'storeInvoice'])
+            ->middleware('permission:invoices.manage')->name('institution-invoices.store');
+        Route::post('/institution-invoices/{invoice}/mark-paid', [InstitutionAdminController::class, 'markInvoicePaid'])
+            ->middleware('permission:invoices.manage')->name('institution-invoices.mark-paid');
+        Route::post('/institution-invoices/{invoice}/cancel', [InstitutionAdminController::class, 'cancelInvoice'])
+            ->middleware('permission:invoices.manage')->name('institution-invoices.cancel');
+});
