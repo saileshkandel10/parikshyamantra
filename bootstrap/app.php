@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AuthenticateMobile;
 use App\Http\Middleware\EnsureDemoAccounts;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
@@ -42,6 +43,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => PermissionMiddleware::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'active' => EnsureUserIsActive::class,
+            'mobile.auth' => AuthenticateMobile::class,
         ]);
 
         $middleware->redirectGuestsTo(fn () => route('login'));

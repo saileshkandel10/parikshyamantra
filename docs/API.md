@@ -11,7 +11,7 @@ Base URL: `https://parikshyamantra.vercel.app/api/v1`
   `{ "message": "...", "errors": { "field": ["..."] } }` with 422 for
   validation, 401 invalid credentials / unauthenticated, 403
   suspended or locked paid content, 404 unknown slug/id.
-- Auth: `Authorization: Bearer <token>` (Sanctum). Everything except
+- Auth: `Authorization: Bearer <token>` — stateless HMAC-signed mobile token (`pm1.…`, 30-day expiry; survives ephemeral per-instance DB reseeds; Sanctum tokens still accepted as fallback). No server-side revocation until permanent DB/Redis: logout = client discards token. Everything except
   `auth/login`, `auth/register` and `/api/health` requires a token and
   an active (non-suspended) account. Suspended accounts get 403 on
   every request, even with a previously issued token.
@@ -33,9 +33,9 @@ Base URL: `https://parikshyamantra.vercel.app/api/v1`
 
 | Endpoint | Body | Response `data` |
 |---|---|---|
-| `POST /auth/login` | `{email, password, device_name}` | `{token, token_type:"Bearer", user}` — invalid credentials 401, suspended 403. Re-login with the same `device_name` replaces that device's old token. |
+| `POST /auth/login` | `{email, password, device_name}` | `{token, token_type:"Bearer", user}` — invalid credentials 401, suspended 403.  |
 | `POST /auth/register` | `{name, email, password, password_confirmation, phone?, device_name?}` | 201 `{token, token_type, user}`; always a Student account; phone normalized to `+977…` and must be a valid Nepali mobile. |
-| `POST /auth/logout` | — | `{logged_out:true}`; revokes the current token only. |
+| `POST /auth/logout` | — | `{logged_out:true}`; client discards the signed token (legacy Sanctum token revoked if present). |
 | `GET /me` | — | user fields at top level of `data` (`id,name,email,phone,roles,avatar_url,email_verified,phone_verified,status`) plus `stats` and `unread_notifications`. |
 
 `user`: `{id, name, email, phone, roles:[...], avatar_url,

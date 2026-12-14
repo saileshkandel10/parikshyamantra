@@ -70,7 +70,7 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->whereNumber(['attempt', 'attemptQuestion', 'key'])
         ->middleware(['signed', 'throttle:120,1'])->name('attempts.option-image');
 
-    Route::middleware(['auth:sanctum', 'active', 'throttle:120,1'])->group(function () {
+    Route::middleware(['mobile.auth', 'active', 'throttle:120,1'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::get('/me', [AuthController::class, 'me'])->name('me');
         Route::get('/dashboard', DashboardController::class)->name('dashboard');

@@ -143,7 +143,11 @@ class StudentApiTest extends TestCase
             ->assertJsonStructure(['data' => ['id', 'roles', 'stats' => ['enrolled_courses', 'tests_attempted', 'average_score', 'learning_progress', 'streak']]]);
         $this->withHeaders($headers)->postJson('/api/v1/auth/logout')->assertOk();
         $this->app['auth']->forgetGuards();
-        $this->withHeaders($headers)->getJson('/api/v1/me')->assertStatus(401);
+        // Signed mobile tokens are stateless (survive ephemeral DB
+        // reseeds): no server blacklist until permanent DB/Redis, so
+        // logout is client-side discard and the token stays valid
+        // until its 30-day expiry. See MobileTokenTest.
+        $this->withHeaders($headers)->getJson('/api/v1/me')->assertOk();
 
         // Duplicate email -> 422.
         $this->postJson('/api/v1/auth/register', [

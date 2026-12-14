@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Api\V1\ApiPresenter;
 use App\Models\LoginHistory;
 use App\Models\User;
+use App\Services\MobileToken;
 use App\Support\PhoneNumber;
 use Database\Seeders\RolePermissionSeeder;
 use Illuminate\Auth\Events\Registered;
@@ -19,7 +20,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
 /**
- * Sanctum token auth for the Flutter student app.
+ * Signed-token auth for the Flutter student app (Sanctum fallback).
  *
  * Email verification policy (documented in docs/API.md): registration
  * sends the verification email exactly like the web flow and does NOT
@@ -115,6 +116,9 @@ class AuthController extends Controller
 
     public function logout(Request $request): JsonResponse
     {
+        // Signed mobile tokens are stateless: no server blacklist until
+        // a permanent database/Redis exists — the client discards the
+        // token. Legacy Sanctum tokens are still revoked here.
         $token = $request->user()->currentAccessToken();
         if ($token && method_exists($token, 'delete')) {
             $token->delete();
@@ -133,12 +137,14 @@ class AuthController extends Controller
         ]));
     }
 
-    /** One live token per device name: re-login replaces the old one. */
+    /**
+     * Stateless signed token (see MobileToken): survives ephemeral
+     * per-instance database reseeds that invalidated Sanctum rows and
+     * auto-logged the app out right after login.
+     */
     private function issueToken(User $user, string $deviceName): string
     {
-        $user->tokens()->where('name', $deviceName)->delete();
-
-        return $user->createToken($deviceName)->plainTextToken;
+        return app(MobileToken::class)->issue($user, $deviceName);
     }
 
     private function recordHistory(Request $request, ?User $user, string $email, bool $successful): void
