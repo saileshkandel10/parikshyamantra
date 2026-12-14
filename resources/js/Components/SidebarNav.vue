@@ -92,39 +92,34 @@ function iconFor(item) {
 </script>
 
 <template>
-    <nav :aria-label="label" class="space-y-0.5">
+    <nav :aria-label="label" class="space-y-1">
         <template v-for="(item, index) in items" :key="item.href ?? `heading-${index}`">
-            <p
-                v-if="item.heading"
-                class="px-3 pb-1.5 pt-6 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45 first:pt-1"
-            >
-                {{ item.label }}
-            </p>
-            <Link
-                v-else
-                :href="item.href"
-                class="group relative flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-[14.5px] font-medium transition-all duration-200 hover:translate-x-0.5"
+        <p
+            v-if="item.heading"
+            class="px-3.5 pb-1.5 pt-5 text-[12px] font-bold uppercase tracking-wide text-body first:pt-1"
+        >
+            {{ item.label }}
+        </p>
+        <Link
+            v-else
+            :href="item.href"
+            class="group flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-[15px] font-medium transition"
+            :class="item.active
+                ? 'bg-primary text-white'
+                : 'text-heading hover:bg-primary-light/35 hover:text-primary-dark'"
+            :aria-current="item.active ? 'page' : undefined"
+            @click="$emit('navigate')"
+        >
+            <span
+                class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition"
                 :class="item.active
-                    ? 'bg-gradient-to-r from-primary to-primary-dark font-semibold text-white shadow-lg shadow-black/25'
-                    : 'text-white/75 hover:bg-white/[0.07] hover:text-white'"
-                :aria-current="item.active ? 'page' : undefined"
-                @click="$emit('navigate')"
+                    ? 'bg-white/20 text-white'
+                    : 'bg-primary-light/50 text-primary-dark group-hover:bg-primary-light'"
             >
-                <span
-                    v-if="item.active"
-                    class="absolute left-0 top-1/2 h-6 w-1 -translate-y-1/2 rounded-r-full bg-accent"
-                    aria-hidden="true"
-                />
-                <span
-                    class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg transition-all duration-200 group-hover:scale-110"
-                    :class="item.active
-                        ? 'bg-white/15 text-accent'
-                        : 'bg-white/[0.06] text-white/60 group-hover:bg-accent/15 group-hover:text-accent'"
-                >
-                    <AppIcon :name="iconFor(item)" class="h-[18px] w-[18px]" />
-                </span>
-                <span class="truncate">{{ item.label }}</span>
-            </Link>
+                <AppIcon :name="iconFor(item)" class="h-[18px] w-[18px]" />
+            </span>
+            <span class="truncate">{{ item.label }}</span>
+        </Link>
         </template>
     </nav>
 </template>
