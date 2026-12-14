@@ -20,8 +20,8 @@ return [
     |--------------------------------------------------------------------------
     | Demo accounts (testing only — OFF by default)
     |--------------------------------------------------------------------------
-    | When enabled, low-privilege demo accounts (student/teachers/
-    | reviewer/institution/manager — never Admin/Super Admin) plus
+    | When enabled, demo accounts (incl. a demo Super Admin with
+    | FULL power — anyone with the shared password can use it) plus
     | labeled demo course/test content are created idempotently and
     | listed on the login page. Disable before real users:
     | DEMO_ACCOUNTS_ENABLED=false and redeploy.

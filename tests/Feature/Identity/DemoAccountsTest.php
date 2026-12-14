@@ -49,14 +49,16 @@ class DemoAccountsTest extends TestCase
         $this->assertTrue(app(DemoAccounts::class)->ensure(force: true));
         $this->assertTrue(app(DemoAccounts::class)->ensure(force: true)); // idempotent
 
-        $this->assertDatabaseCount('users', 7);
+        $this->assertDatabaseCount('users', 8);
         foreach (DemoAccounts::definitions() as $def) {
             $user = User::where('email', $def['email'])->firstOrFail();
             $this->assertEqualsCanonicalizing($def['roles'], $user->getRoleNames()->all(), $def['email']);
             $this->assertNotNull($user->email_verified_at);
             $this->assertSame('active', $user->status);
-            $this->assertFalse($user->hasRole(Roles::SUPER_ADMIN));
-            $this->assertFalse($user->hasRole(Roles::ADMIN));
+            if ($def['email'] !== 'superadmin@demo.parikshyamantra.local') {
+                $this->assertFalse($user->hasRole(Roles::SUPER_ADMIN));
+                $this->assertFalse($user->hasRole(Roles::ADMIN));
+            }
         }
 
         $manager = User::where('email', 'manager@demo.parikshyamantra.local')->firstOrFail();
@@ -107,8 +109,9 @@ class DemoAccountsTest extends TestCase
             ->assertOk()
             ->assertInertia(fn (Assert $page) => $page
                 ->where('demo_accounts.password', 'Demo@Test2026!')
-                ->has('demo_accounts.accounts', 7)
-                ->where('demo_accounts.accounts.0.email', 'student@demo.parikshyamantra.local'));
+                ->has('demo_accounts.accounts', 8)
+                ->where('demo_accounts.accounts.0.email', 'superadmin@demo.parikshyamantra.local')
+                ->where('demo_accounts.accounts.1.email', 'student@demo.parikshyamantra.local'));
 
         // Demo login works with the shared password.
         $this->post(route('login'), [

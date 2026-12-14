@@ -29,7 +29,10 @@ use Illuminate\Support\Str;
  * api/index.php fallback seeds the DB + Super Admin first, then Laravel
  * boots and this runs on the first request of each instance).
  *
- * Demo accounts are low-privilege by design: no Admin / Super Admin.
+ * WARNING: includes a demo Super Admin with FULL power while demo
+ * mode is on — anyone with the shared demo password can use it.
+ * Disable demo mode before real users/data. The real SUPER_ADMIN_*
+ * env account is separate and unchanged.
  * Idempotent by email/slug/code; password is reset from env whenever
  * it changes (same rotation model as the Super Admin bootstrap).
  * Disable before real users: DEMO_ACCOUNTS_ENABLED=false + redeploy.
@@ -45,6 +48,11 @@ class DemoAccounts
     public static function definitions(): array
     {
         return [
+            // WARNING: demo Super Admin has full power while demo mode
+            // is on — anyone with the shared demo password can use it.
+            // Disable demo mode before real users/data. This is separate
+            // from the real SUPER_ADMIN_* env account, which is unchanged.
+            ['label' => 'Super Admin (Demo)', 'email' => 'superadmin@demo.parikshyamantra.local', 'name' => 'Demo Super Admin', 'roles' => [Roles::SUPER_ADMIN], 'teacher_type' => null],
             ['label' => 'Student', 'email' => 'student@demo.parikshyamantra.local', 'name' => 'Demo Student', 'roles' => [Roles::STUDENT], 'teacher_type' => null],
             ['label' => 'Internal Teacher', 'email' => 'teacher@demo.parikshyamantra.local', 'name' => 'Demo Internal Teacher', 'roles' => [Roles::INTERNAL_TEACHER], 'teacher_type' => TeacherProfile::TYPE_INTERNAL],
             ['label' => 'External Teacher', 'email' => 'external@demo.parikshyamantra.local', 'name' => 'Demo External Teacher', 'roles' => [Roles::EXTERNAL_TEACHER], 'teacher_type' => TeacherProfile::TYPE_EXTERNAL],
@@ -142,7 +150,7 @@ class DemoAccounts
         }
         $user->save();
 
-        // Exact demo roles only — never Admin / Super Admin.
+        // Exact demo roles only (incl. demo Super Admin — see warning above).
         $user->syncRoles($def['roles']);
 
         if ($def['teacher_type']) {
