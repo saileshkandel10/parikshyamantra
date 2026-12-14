@@ -222,23 +222,10 @@
     }
     .live-dot { animation: pm-dot-pulse 1.8s ease-out infinite; }
 
-    /* Dhaka-weave inspired strip: amber/navy diamond rhythm.
-       Used as a thin divider under the hero and above the footer. */
-    .dhaka-strip {
-        height: 10px;
-        background:
-            repeating-linear-gradient(45deg, var(--accent) 0 10px, transparent 10px 20px),
-            repeating-linear-gradient(-45deg, var(--accent-dark) 0 10px, transparent 10px 20px),
-            linear-gradient(var(--navy), var(--navy));
-        background-size: 20px 10px, 20px 10px, 100% 100%;
-        opacity: .95;
-    }
-    .dhaka-strip-soft {
-        height: 8px;
-        background:
-            repeating-linear-gradient(45deg, color-mix(in srgb, var(--accent) 55%, transparent) 0 8px, transparent 8px 16px),
-            repeating-linear-gradient(-45deg, color-mix(in srgb, var(--primary) 35%, transparent) 0 8px, transparent 8px 16px);
-        background-size: 16px 8px, 16px 8px;
+    /* Clean premium accent edge (replaces decorative pattern strips). */
+    .accent-line {
+        height: 3px;
+        background: linear-gradient(90deg, var(--primary), var(--accent) 55%, var(--primary));
     }
 
     /* Subtle scroll reveal (disabled for reduced motion).

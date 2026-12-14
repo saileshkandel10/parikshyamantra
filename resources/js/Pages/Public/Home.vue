@@ -187,7 +187,7 @@ const demoStories = [
                     <p class="mt-1 text-center text-[12px] text-primary-light/70">Illustrative artwork — live classes, mock tests and current affairs in one place.</p>
                 </div>
             </div>
-            <div class="dhaka-strip relative" aria-hidden="true" />
+            <div class="accent-line relative" aria-hidden="true" />
         </section>
 
         <!-- Promo banner slider (admin-managed) -->

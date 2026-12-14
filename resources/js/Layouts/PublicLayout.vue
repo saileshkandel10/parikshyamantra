@@ -351,7 +351,7 @@ function isActive(item) {
                                         <svg class="arrow-move h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                                     </Link>
                                 </div>
-                                <div class="dhaka-strip absolute inset-x-0 bottom-0" aria-hidden="true" />
+                                <div class="accent-line absolute inset-x-0 bottom-0" aria-hidden="true" />
                             </div>
                         </div>
                     </div>
@@ -428,7 +428,7 @@ function isActive(item) {
         </main>
 
         <footer class="bg-navy text-primary-light">
-            <div class="dhaka-strip" aria-hidden="true" />
+            <div class="accent-line" aria-hidden="true" />
             <div class="mx-auto grid w-full max-w-7xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr] lg:px-8">
                 <div>
                     <AppLogo href="/" light />

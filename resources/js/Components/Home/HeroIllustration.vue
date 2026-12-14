@@ -5,11 +5,6 @@
             <linearGradient id="pm-board" x1="0" y1="0" x2="1" y2="1">
                 <stop offset="0" stop-color="#12315C" /><stop offset="1" stop-color="#1557A6" />
             </linearGradient>
-            <pattern id="pm-dhaka" width="18" height="18" patternUnits="userSpaceOnUse">
-                <rect width="18" height="18" fill="#B45309" />
-                <path d="M9 2 16 9 9 16 2 9Z" fill="#F59E0B" />
-                <circle cx="9" cy="9" r="2" fill="#7C2D12" />
-            </pattern>
         </defs>
 
         <!-- backdrop shapes -->
@@ -19,7 +14,7 @@
 
         <!-- board -->
         <rect x="150" y="34" width="300" height="196" rx="16" fill="url(#pm-board)" stroke="#DCE9F7" stroke-width="3" />
-        <rect x="150" y="34" width="300" height="14" rx="7" fill="url(#pm-dhaka)" />
+        <rect x="166" y="34" width="268" height="3" rx="1.5" fill="#F59E0B" />
         <text x="300" y="92" text-anchor="middle" font-family="Mukta, sans-serif" font-size="25" font-weight="700" fill="#FFFFFF">लोकसेवा तयारी</text>
         <rect x="196" y="112" width="150" height="9" rx="4.5" fill="#DCE9F7" opacity="0.85" />
         <rect x="196" y="134" width="208" height="9" rx="4.5" fill="#DCE9F7" opacity="0.55" />
@@ -32,8 +27,8 @@
         <g>
             <circle cx="104" cy="150" r="24" fill="#C68642" />
             <path d="M82 138a24 24 0 0 1 44 0l-4-16a26 26 0 0 0-36 0Z" fill="#1F2937" />
-            <!-- dhaka topi -->
-            <path d="M84 132l6-20h28l6 20c-13-5-27-5-40 0Z" fill="url(#pm-dhaka)" />
+            <!-- topi -->
+            <path d="M84 132l6-20h28l6 20c-13-5-27-5-40 0Z" fill="#B45309" />
             <path d="M78 268v-66c0-16 12-26 26-26s26 10 26 26v66Z" fill="#F59E0B" />
             <path d="M104 176v92" stroke="#B45309" stroke-width="3" />
             <path d="M126 196l44-34" stroke="#C68642" stroke-width="13" stroke-linecap="round" />
