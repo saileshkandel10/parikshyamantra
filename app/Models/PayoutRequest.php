@@ -4,7 +4,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 class PayoutRequest extends Model {
- protected $guarded=['id'];
+ protected $guarded=[]; protected $fillable=['user_id','amount','currency','method','account_name','account_number','account_last4','status','reviewer_id','notes','requested_at','processed_at','created_at','updated_at'];
  protected $hidden=['account_number'];
  protected function casts(): array { return ['amount'=>'decimal:2','account_number'=>'encrypted','requested_at'=>'datetime','processed_at'=>'datetime']; }
  public function user(): BelongsTo { return $this->belongsTo(User::class); }

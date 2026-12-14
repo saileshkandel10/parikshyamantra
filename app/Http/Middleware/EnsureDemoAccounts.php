@@ -21,7 +21,7 @@ class EnsureDemoAccounts
             try {
                 app(DemoAccounts::class)->ensure();
             } catch (\Throwable $e) {
-                error_log('[pm-demo] '.$e->getMessage());
+                error_log('[pm-demo] '.$e->getMessage().' @ '.$e->getFile().':'.$e->getLine());
             }
         }
 

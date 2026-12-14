@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 class CourseLesson extends Model {
  use SoftDeletes;
- protected $guarded=['id'];
+ protected $guarded=[]; protected $fillable=['course_id','title_en','title_ne','description_en','description_ne','lesson_type','video_url','body_en','body_ne','duration_minutes','sort_order','is_free_preview','status','created_at','updated_at','deleted_at','course_section_id','content_en','content_ne','file_path','assignment_id','exam_test_id','live_class_id'];
  protected function casts(): array { return ['is_free_preview'=>'boolean']; }
  public function course(): BelongsTo { return $this->belongsTo(Course::class); }
  public function section(): BelongsTo { return $this->belongsTo(CourseSection::class,'course_section_id'); }

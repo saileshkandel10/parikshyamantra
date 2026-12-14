@@ -1,6 +1,6 @@
 <?php
 namespace App\Models; use Illuminate\Database\Eloquent\Model; use Illuminate\Database\Eloquent\Relations\BelongsTo;
-class TestQuestion extends Model { protected $guarded=['id'];
+class TestQuestion extends Model { protected $guarded=[]; protected $fillable=['exam_test_id','question_id','section_id','sort_order','source','marks_override','negative_marks_override','created_at','updated_at'];
  public function test(): BelongsTo { return $this->belongsTo(ExamTest::class,'exam_test_id'); }
  public function question(): BelongsTo { return $this->belongsTo(Question::class); }
  public function section(): BelongsTo { return $this->belongsTo(TestSection::class,'section_id'); }

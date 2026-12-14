@@ -4,7 +4,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 class Bookmark extends Model {
- protected $guarded=['id'];
+ protected $guarded=[]; protected $fillable=['user_id','bookmarkable_type','bookmarkable_id','created_at','updated_at'];
  public function user(): BelongsTo { return $this->belongsTo(User::class); }
  public function bookmarkable(): MorphTo { return $this->morphTo(); }
 }

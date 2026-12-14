@@ -10,7 +10,7 @@ use RuntimeException;
  * at read time, so no mutation is needed.
  */
 class FinancialTransaction extends Model {
- protected $guarded=['id'];
+ protected $guarded=[]; protected $fillable=['type','beneficiary_user_id','course_id','order_id','payout_request_id','gross_amount','amount','currency','status','available_at','reference','rule_snapshot','meta','created_at','updated_at'];
  protected function casts(): array { return ['gross_amount'=>'decimal:2','amount'=>'decimal:2','available_at'=>'datetime','rule_snapshot'=>'array','meta'=>'array']; }
  protected static function booted(): void {
    static::updating(fn() => throw new RuntimeException('Financial transactions are immutable.'));

@@ -4,7 +4,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Str;
 class Certificate extends Model {
- protected $guarded=['id'];
+ protected $guarded=[]; protected $fillable=['user_id','course_id','exam_test_id','title_en','title_ne','certificate_number','verification_code','issued_at','issued_by','status','created_at','updated_at'];
  protected function casts(): array { return ['issued_at'=>'datetime']; }
  protected static function booted(): void {
    static::creating(function($m){

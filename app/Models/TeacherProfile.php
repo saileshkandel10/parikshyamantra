@@ -19,7 +19,7 @@ class TeacherProfile extends Model
     public const APPLICABLE_TYPES = [self::TYPE_INTERNAL, self::TYPE_EXTERNAL, self::TYPE_GUEST, self::TYPE_ASSISTANT];
     public const ALL_TYPES = [self::TYPE_INTERNAL, self::TYPE_EXTERNAL, self::TYPE_GUEST, self::TYPE_ASSISTANT, self::TYPE_ACADEMIC_REVIEWER];
 
-    protected $guarded = ['id'];
+    protected $guarded = []; protected $fillable=['user_id','type','headline','bio','qualification','experience_years','subjects','is_verified','verified_at','created_at','updated_at','teacher_type','slug','headline_en','headline_ne','bio_en','bio_ne','intro_video_url','social_links','is_public','verification_status','verified_by'];
 
     protected function casts(): array
     {
