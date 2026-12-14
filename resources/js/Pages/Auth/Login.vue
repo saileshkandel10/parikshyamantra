@@ -1,6 +1,6 @@
 <script setup>
-import { inject } from 'vue';
-import { Head, Link, useForm } from '@inertiajs/vue3';
+import { computed, inject, ref } from 'vue';
+import { Head, Link, useForm, usePage } from '@inertiajs/vue3';
 import AuthLayout from '@/Layouts/AuthLayout.vue';
 import AppInput from '@/Components/AppInput.vue';
 import AppButton from '@/Components/AppButton.vue';
@@ -17,6 +17,27 @@ function submit() {
     form.post(route('login'), {
         onFinish: () => form.reset('password'),
     });
+}
+
+// Demo accounts panel — present only when the server enables demo
+// mode (DEMO_ACCOUNTS_ENABLED); data comes from shared props.
+const demo = computed(() => usePage().props.demo_accounts ?? null);
+const copied = ref(false);
+
+function fillDemo(account) {
+    form.email = account.email;
+    form.password = demo.value.password;
+    form.clearErrors();
+}
+
+async function copyDemoPassword() {
+    try {
+        await navigator.clipboard.writeText(demo.value.password);
+        copied.value = true;
+        setTimeout(() => (copied.value = false), 2000);
+    } catch {
+        form.password = demo.value.password;
+    }
 }
 </script>
 
@@ -56,6 +77,38 @@ function submit() {
                 Log in
             </AppButton>
         </form>
+
+        <section
+            v-if="demo"
+            class="mt-6 rounded-2xl border border-primary/25 bg-surface p-4"
+            aria-label="Demo accounts"
+        >
+            <h2 class="text-sm font-bold text-heading">Demo accounts — for testing only</h2>
+            <p class="mt-1 text-xs text-body">
+                Tap an account to fill the login form, then press Log in.
+                Shared demo password:
+                <button
+                    type="button"
+                    class="font-mono font-semibold text-primary hover:text-primary-dark"
+                    @click="copyDemoPassword"
+                >
+                    {{ demo.password }}
+                </button>
+                <span v-if="copied" class="font-semibold text-emerald-600">Copied</span>
+            </p>
+            <ul class="mt-3 space-y-1.5">
+                <li v-for="account in demo.accounts" :key="account.email">
+                    <button
+                        type="button"
+                        class="flex min-h-[44px] w-full flex-wrap items-center justify-between gap-x-3 gap-y-0.5 rounded-xl border border-line bg-white px-3 py-2 text-left transition hover:border-primary/50 hover:bg-primary-light/20 focus:outline-none focus:ring-2 focus:ring-primary/40"
+                        @click="fillDemo(account)"
+                    >
+                        <span class="text-sm font-semibold text-heading">{{ account.label }}</span>
+                        <span class="break-all text-xs text-body">{{ account.email }}</span>
+                    </button>
+                </li>
+            </ul>
+        </section>
 
         <p class="mt-6 text-center text-sm">
             New to ParikshyaMantra?

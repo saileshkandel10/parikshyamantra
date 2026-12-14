@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\EnsureDemoAccounts;
 use App\Http\Middleware\EnsureUserIsActive;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // URLs use https and the real client IP is seen.
         $middleware->trustProxies(at: '*');
         $middleware->web(append: [
+            EnsureDemoAccounts::class,
             EnsureUserIsActive::class,
             HandleInertiaRequests::class,
         ]);

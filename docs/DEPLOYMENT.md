@@ -71,6 +71,21 @@ The new password takes effect on the next cold start. Once a
 permanent database is connected, manage the account normally and
 remove `SUPER_ADMIN_PASSWORD` from the environment.
 
+## Demo accounts (testing only)
+
+Off by default. Setting `DEMO_ACCOUNTS_ENABLED=true` and
+`DEMO_ACCOUNT_PASSWORD` (min 10 chars) in Vercel creates low-privilege
+demo accounts — student, internal/external/assistant teachers,
+academic reviewer, institution owner (Demo Institute) and academic/
+examination manager; **never Admin or Super Admin** — plus a labeled
+demo course and demo practice test, and lists the accounts with
+click-to-fill on the login page. The password resets from env on cold
+start, like the Super Admin bootstrap.
+
+**Disable before real users:** set `DEMO_ACCOUNTS_ENABLED=false`
+(or remove both variables) and redeploy. Demo data created in a
+permanent database must then be deleted manually.
+
 ## Local development
 
 See `README.md` and `docs/ENVIRONMENT.md`. Locally the Vercel

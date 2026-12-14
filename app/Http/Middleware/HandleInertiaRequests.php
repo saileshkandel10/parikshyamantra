@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Domain\Identity\DemoAccounts;
 use App\Services\PortalResolver;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
@@ -45,6 +46,9 @@ class HandleInertiaRequests extends Middleware
                     'unread_notifications' => $user->unreadNotifications()->count(),
                 ] : null,
             ],
+            // Demo accounts panel data — login page only, and only
+            // when demo mode is explicitly enabled via env.
+            'demo_accounts' => $request->routeIs('login') ? DemoAccounts::panelData() : null,
             'flash' => [
                 'success' => fn () => $request->session()->get('success'),
                 'error' => fn () => $request->session()->get('error'),
