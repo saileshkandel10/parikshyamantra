@@ -12,6 +12,7 @@ const props = defineProps({
     hideTextOnMobile: { type: Boolean, default: false },
     // Tailwind height classes for the logo image.
     imgClass: { type: String, default: 'h-11 sm:h-[52px]' },
+    maxWidthClass: { type: String, default: 'max-w-[150px] sm:max-w-[170px]' },
 });
 
 const src = computed(() => (props.compact
@@ -26,7 +27,7 @@ const src = computed(() => (props.compact
         <!-- User-supplied ParikshyaMantra logo: open book, flame, check, परीक्षा मन्त्र -->
         <img :src="src" alt="ParikshyaMantra — परीक्षा मन्त्र"
             :width="compact ? 512 : 720" :height="compact ? 279 : 447"
-            class="w-auto max-w-[150px] shrink-0 object-contain transition-transform duration-300 group-hover:scale-[1.03] sm:max-w-[170px]"
-            :class="imgClass" />
+            class="w-auto shrink-0 object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+            :class="[imgClass, maxWidthClass]" />
     </Link>
 </template>

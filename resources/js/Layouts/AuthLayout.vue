@@ -17,8 +17,7 @@ const flashStatus = computed(() => page.props.flash?.status);
 
 <template>
     <div class="flex min-h-screen flex-col bg-surface">
-        <header class="mx-auto flex w-full max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
-            <AppLogo href="/" img-class="h-20 sm:h-24" />
+        <header class="mx-auto flex w-full max-w-7xl items-center justify-end px-4 py-4 sm:px-6 lg:px-8">
             <a href="/" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary hover:text-primary-dark">
                 ← Back to website
             </a>
@@ -26,6 +25,10 @@ const flashStatus = computed(() => page.props.flash?.status);
 
         <main class="flex flex-1 items-start justify-center px-4 pb-14 pt-4 sm:pt-8">
             <div class="w-full max-w-md">
+                <div class="mb-6 flex flex-col items-center text-center">
+                    <AppLogo href="/" img-class="h-auto w-[190px] sm:w-[210px]" max-width-class="max-w-[220px]" />
+                    <p class="mt-2 text-[11px] font-bold uppercase tracking-[0.18em] text-body">Learn. Practice. Achieve.</p>
+                </div>
                 <AppAlert v-if="flashSuccess" variant="success" dismissible class="mb-4">{{ flashSuccess }}</AppAlert>
                 <AppAlert v-if="flashError" variant="error" dismissible class="mb-4">{{ flashError }}</AppAlert>
                 <AppAlert v-if="flashStatus" variant="info" dismissible class="mb-4">{{ flashStatus }}</AppAlert>
