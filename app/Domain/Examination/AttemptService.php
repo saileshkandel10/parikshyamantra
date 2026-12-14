@@ -167,6 +167,8 @@ class AttemptService
         \App\Models\LearningActivity::record($attempt->user,'test_submitted',$attempt->test,
             ['attempt_id'=>$attempt->id,'score'=>(string)$attempt->score]);
         if ($attempt->result_released_at) {
+            app(\App\Domain\Communication\NotificationDispatcher::class)->send($attempt->user,'results',null,
+                \App\Mail\BrandedMail::resultReleased($attempt->user->name,$attempt->test?->title_en ?? 'Test',url('/student/results')));
             $attempt->user->notify(new \App\Notifications\ResultReleasedNotification(
                 $attempt->test?->title_en ?? 'Test', $attempt->id));
         }

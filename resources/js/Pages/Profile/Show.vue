@@ -14,6 +14,7 @@ const props = defineProps({
     profile: { type: Object, required: true },
     sessions: { type: Array, default: () => [] },
     loginHistory: { type: Object, required: true },
+    notificationPreferences: { type: Object, default: () => ({}) },
 });
 
 const route = inject('route');
@@ -54,6 +55,10 @@ function submitPassword() {
     });
 }
 
+const prefForm = useForm({ preferences: JSON.parse(JSON.stringify(props.notificationPreferences || {})) });
+function submitPreferences() {
+    prefForm.put(route('profile.notification-preferences'), { preserveScroll: true });
+}
 function revokeSession(session) {
     router.delete(route('profile.sessions.destroy', session.id), { preserveScroll: true });
 }
@@ -218,6 +223,29 @@ function formatDate(value) {
         </AppCard>
 
         <!-- Login history -->
+        <AppCard class="mt-6">
+            <template #header><h3>Notification preferences</h3></template>
+            <p class="mb-4 text-sm">Choose how we notify you. System messages always arrive in-app and by email.</p>
+            <form @submit.prevent="submitPreferences">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-sm">
+                        <thead><tr class="border-b border-line">
+                            <th class="py-2 pr-4">Category</th><th class="px-3 py-2">In-app</th>
+                            <th class="px-3 py-2">Email</th><th class="px-3 py-2">SMS</th></tr></thead>
+                        <tbody>
+                            <tr v-for="(pref, category) in prefForm.preferences" :key="category" class="border-b border-line capitalize">
+                                <td class="py-2.5 pr-4 font-semibold text-heading">{{ category }}</td>
+                                <td class="px-3 py-2.5"><input v-model="pref.in_app" type="checkbox" class="h-5 w-5 accent-[#5A4BDA]" :aria-label="`${category} in-app`" /></td>
+                                <td class="px-3 py-2.5"><input v-model="pref.email" type="checkbox" class="h-5 w-5 accent-[#5A4BDA]" :aria-label="`${category} email`" /></td>
+                                <td class="px-3 py-2.5"><input v-model="pref.sms" type="checkbox" class="h-5 w-5 accent-[#5A4BDA]" :aria-label="`${category} SMS`" /></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <AppButton type="submit" class="mt-4" :loading="prefForm.processing">Save preferences</AppButton>
+            </form>
+        </AppCard>
+
         <AppCard class="mt-6">
             <template #header><h3>Login history</h3></template>
 

@@ -108,7 +108,7 @@ class DemoAccounts
         }
 
         $password = (string) config('identity.demo.password');
-        $marker = sys_get_temp_dir().'/pm-demo-p8-'.hash('sha256', $password.'|'.config('database.default').'|'.(string) config('database.connections.'.config('database.default').'.database'));
+        $marker = sys_get_temp_dir().'/pm-demo-p10-'.hash('sha256', $password.'|'.config('database.default').'|'.(string) config('database.connections.'.config('database.default').'.database'));
 
         if (! $force) {
             if (self::$doneThisProcess) {
@@ -438,6 +438,92 @@ class DemoAccounts
         Coupon::updateOrCreate(['code' => 'DEMO10'],
             ['type' => 'percent', 'value' => 10, 'applies_to' => 'all', 'is_active' => true,
              'per_user_limit' => 5]);
+
+        $this->ensurePhase10Content($teacher, $manager);
+    }
+
+
+    /** Phase 10 demo content: banners, blog, current affairs, notice, resource. */
+    private function ensurePhase10Content(User $teacher, User $manager): void
+    {
+        foreach ([
+            ['Demo: Prepare with purpose','डेमो: उद्देश्यसहित तयारी गर्नुहोस्',
+             'Demo banner — practice tests, courses and resources for examinations across Nepal.','/examinations','Explore examinations',1],
+            ['Demo: New study resources','डेमो: नयाँ अध्ययन स्रोतहरू',
+             'Demo banner — browse free notes and past papers in the resource library.','/resources','Browse resources',2],
+        ] as [$en,$ne,$sub,$link,$btn,$sort]) {
+            \App\Models\HomepageBanner::withTrashed()->updateOrCreate(
+                ['title_en'=>$en],
+                ['title_ne'=>$ne,'subtitle_en'=>$sub,'subtitle_ne'=>'परीक्षणका लागि डेमो ब्यानर।',
+                 'link_url'=>$link,'button_label_en'=>$btn,'button_label_ne'=>'हेर्नुहोस्',
+                 'sort_order'=>$sort,'is_active'=>true,'status'=>'published',
+                 'author_id'=>$manager->id,'deleted_at'=>null]);
+        }
+        $cat = \App\Models\ArticleCategory::firstOrCreate(['slug'=>'exam-preparation'],
+            ['name_en'=>'Exam Preparation','name_ne'=>'परीक्षा तयारी','is_active'=>true]);
+        \App\Models\Article::withTrashed()->updateOrCreate(['slug'=>'demo-how-to-prepare'],
+            ['type'=>'blog','title_en'=>'Demo: How to prepare for your examination',
+             'title_ne'=>'डेमो: परीक्षाको तयारी कसरी गर्ने','article_category_id'=>$cat->id,
+             'excerpt_en'=>'Demo article with a simple weekly study plan for testing the blog.',
+             'body_en'=>'<p>This is demo content for testing only.</p><p>Make a weekly plan, practise past papers under timed conditions, and review your mistakes after every mock test.</p>',
+             'tags'=>['demo','study-tips'],'is_featured'=>true,'status'=>'published',
+             'author_id'=>$teacher->id,'reviewer_id'=>$manager->id,
+             'publish_at'=>now()->subDay(),'published_at'=>now()->subDay(),'deleted_at'=>null]);
+        \App\Models\Article::withTrashed()->updateOrCreate(['slug'=>'demo-current-affairs'],
+            ['type'=>'current_affairs','title_en'=>'Demo: Current affairs roundup',
+             'title_ne'=>'डेमो: समसामयिक सारांश','article_category_id'=>$cat->id,
+             'excerpt_en'=>'Demo current-affairs entry for testing only — not real news.',
+             'body_en'=>'<p>Demo current affairs for testing only. Replace with verified daily updates before launch.</p>',
+             'tags'=>['demo'],'affairs_date'=>now()->toDateString(),'status'=>'published',
+             'author_id'=>$teacher->id,'reviewer_id'=>$manager->id,
+             'publish_at'=>now()->subDay(),'published_at'=>now()->subDay(),'deleted_at'=>null]);
+        \App\Models\Notice::withTrashed()->updateOrCreate(['slug'=>'demo-welcome-notice'],
+            ['title_en'=>'Demo notice: Welcome to ParikshyaMantra','title_ne'=>'डेमो सूचना: स्वागत छ',
+             'body_en'=>'<p>This is a demo notice for testing only. Official notices will appear here.</p>',
+             'type'=>'announcement','audience'=>'all','is_pinned'=>true,'notify_on_publish'=>false,
+             'status'=>'published','author_id'=>$manager->id,'reviewer_id'=>$manager->id,
+             'publish_at'=>now()->subDay(),'published_at'=>now()->subDay(),'deleted_at'=>null]);
+        $rcat = \App\Models\ResourceCategory::firstOrCreate(['slug'=>'notes'],
+            ['name_en'=>'Notes','name_ne'=>'नोटहरू','is_active'=>true]);
+        $path = 'materials/demo-study-resource.pdf';
+        self::ensureDemoPdf($path);
+        \App\Models\StudyMaterial::withTrashed()->updateOrCreate(['slug'=>'demo-study-resource'],
+            ['title_en'=>'Demo Study Resource (Free PDF)','title_ne'=>'डेमो अध्ययन स्रोत (निःशुल्क PDF)',
+             'description_en'=>'Demo free PDF for testing the resource library and private download.',
+             'description_ne'=>'परीक्षणका लागि डेमो PDF।','material_type'=>'pdf','file_path'=>$path,
+             'resource_category_id'=>$rcat->id,'access'=>'free','access_level'=>'free','price'=>0,
+             'language'=>'bilingual','mime_type'=>'application/pdf','pages'=>1,
+             'file_size'=>\Illuminate\Support\Facades\Storage::disk('private')->exists($path)
+                ? \Illuminate\Support\Facades\Storage::disk('private')->size($path) : null,
+             'status'=>'published','uploaded_by'=>$teacher->id,'reviewer_id'=>$manager->id,
+             'publish_at'=>now()->subDay(),'published_at'=>now()->subDay(),'deleted_at'=>null]);
+    }
+
+    /** Minimal valid 1-page PDF on the private disk (regenerated if missing,
+     *  e.g. ephemeral Vercel storage). */
+    public static function ensureDemoPdf(string $path): void
+    {
+        $disk = \Illuminate\Support\Facades\Storage::disk('private');
+        if ($disk->exists($path)) return;
+        $text = 'ParikshyaMantra Demo Study Resource - demo content for testing only.';
+        $stream = "BT /F1 14 Tf 56 760 Td (".str_replace(['(',')'],['\\(','\\)'],$text).") Tj ET";
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            '<< /Length '.strlen($stream).' >>'."\nstream\n".$stream."\nendstream",
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>',
+        ];
+        $pdf = "%PDF-1.4\n"; $offsets = [];
+        foreach ($objects as $i=>$body) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($i+1)." 0 obj\n".$body."\nendobj\n";
+        }
+        $xref = strlen($pdf);
+        $pdf .= "xref\n0 ".(count($objects)+1)."\n0000000000 65535 f \n";
+        foreach ($offsets as $o) $pdf .= sprintf("%010d 00000 n \n", $o);
+        $pdf .= "trailer\n<< /Size ".(count($objects)+1)." /Root 1 0 R >>\nstartxref\n".$xref."\n%%EOF";
+        $disk->put($path, $pdf);
     }
 
     /** @return list<Question> published demo questions (workflow via QuestionService) */
@@ -498,3 +584,4 @@ class DemoAccounts
         return $questions;
     }
 }
+

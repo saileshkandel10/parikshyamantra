@@ -34,7 +34,7 @@ class EntitlementService
     }
     public function hasMaterialAccess(User $user, StudyMaterial $m): bool
     {
-        if ($m->access!=='paid') return false; // free/enrolled handled by policy
+        if ($m->effectiveAccessLevel()!=='paid') return false; // free/enrolled handled by policy
         if ($m->uploaded_by===$user->id || $user->isCentralAdmin()) return true;
         if ($this->subscriptionFeature($user,'all_materials')) return true;
         return UserMaterialAccess::where('user_id',$user->id)->where('study_material_id',$m->id)

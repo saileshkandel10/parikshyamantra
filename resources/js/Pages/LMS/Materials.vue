@@ -13,7 +13,7 @@ import AppInput from '@/Components/AppInput.vue';
 import AppSelect from '@/Components/AppSelect.vue';
 import AppTextarea from '@/Components/AppTextarea.vue';
 
-const props = defineProps({ portal: String, materials: Object, courses: Array, examinations: Array, categories: Array, subjects: Array, topics: Array });
+const props = defineProps({ portal: String, materials: Object, courses: Array, examinations: Array, categories: Array, subjects: Array, topics: Array, resourceCategories: { type: Array, default: () => [] } });
 const route = inject('route');
 const Layout = computed(() => props.portal === 'teacher' ? TeacherLayout : AdminLayout);
 const editingId = ref(null);
@@ -21,7 +21,7 @@ const blank = () => ({
     title_en: '', title_ne: '', description_en: '', description_ne: '',
     material_type: 'pdf', external_url: '', file: null,
     examination_id: '', examination_category_id: '', subject_id: '', topic_id: '', course_id: '',
-    access: 'free', status: 'published',
+    access: 'free', access_level: 'free', resource_category_id: '', price: '', language: 'bilingual', status: 'draft',
 });
 const form = useForm(blank());
 function edit(m) {
@@ -29,7 +29,8 @@ function edit(m) {
     Object.assign(form, { ...blank(), ...m, file: null,
         examination_id: m.examination_id ?? '', examination_category_id: m.examination_category_id ?? '',
         subject_id: m.subject_id ?? '', topic_id: m.topic_id ?? '', course_id: m.course_id ?? '',
-        external_url: m.external_url ?? '' });
+        external_url: m.external_url ?? '', access_level: m.access_level ?? m.access ?? 'free',
+        resource_category_id: m.resource_category_id ?? '', price: m.price ?? '' });
     window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 function cancelEdit() { editingId.value = null; Object.assign(form, blank()); form.clearErrors(); }
@@ -59,7 +60,7 @@ const topicOptions = computed(() => [
                     <AppCard v-for="m in materials.data" :key="m.id">
                         <div class="flex flex-wrap gap-2">
                             <AppBadge class="uppercase">{{ m.material_type }}</AppBadge>
-                            <AppBadge class="capitalize" variant="neutral">{{ m.access }}</AppBadge>
+                            <AppBadge class="capitalize" variant="neutral">{{ m.access_level || m.access }}</AppBadge>
                             <AppBadge class="capitalize">{{ m.status }}</AppBadge>
                         </div>
                         <h3 class="mt-2 text-lg">{{ m.title_en }}</h3>
@@ -94,8 +95,11 @@ const topicOptions = computed(() => [
                         <p v-if="form.errors.file" class="mt-1 text-[13px] font-medium text-red-600">{{ form.errors.file }}</p>
                     </div>
                     <AppInput v-model="form.external_url" label="Or external URL" placeholder="https://…" :error="form.errors.external_url" />
-                    <AppSelect v-model="form.access" label="Access"
-                        :options="[{ value: 'free', label: 'Free' }, { value: 'enrolled', label: 'Enrolled in linked course' }, { value: 'paid', label: 'Paid (locked until payments)' }]" />
+                    <AppSelect v-model="form.access_level" label="Access"
+                        :options="[{ value: 'free', label: 'Free' }, { value: 'registered', label: 'Registered users' }, { value: 'enrolled', label: 'Enrolled in linked course' }, { value: 'paid', label: 'Paid' }]" />
+                    <AppSelect v-model="form.resource_category_id" label="Resource category"
+                        :options="[{ value: '', label: 'None' }, ...resourceCategories.map(c => ({ value: c.id, label: c.name_en }))]" />
+                    <AppInput v-model="form.price" label="Price (NPR, paid only)" type="number" />
                     <AppSelect v-model="form.course_id" label="Linked course"
                         :options="[{ value: '', label: 'None' }, ...courses.map(c => ({ value: c.id, label: c.title_en }))]" :error="form.errors.course_id" />
                     <AppSelect v-model="form.examination_id" label="Examination"
@@ -106,7 +110,7 @@ const topicOptions = computed(() => [
                         :options="[{ value: '', label: 'None' }, ...subjects.map(s => ({ value: s.id, label: s.name_en }))]" />
                     <AppSelect v-model="form.topic_id" label="Topic" :options="topicOptions" />
                     <AppSelect v-model="form.status" label="Status"
-                        :options="[{ value: 'published', label: 'Published' }, { value: 'draft', label: 'Draft' }]" />
+                        :options="[{ value: 'draft', label: 'Draft' }, { value: 'submitted', label: 'Submit for review' }, { value: 'published', label: 'Published (publishers only)' }]" />
                     <div class="flex gap-2">
                         <AppButton type="submit" :loading="form.processing">{{ editingId ? 'Save material' : 'Add material' }}</AppButton>
                         <AppButton v-if="editingId" variant="outline" @click="cancelEdit">Cancel</AppButton>

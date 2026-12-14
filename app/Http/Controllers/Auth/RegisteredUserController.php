@@ -41,6 +41,8 @@ class RegisteredUserController extends Controller
             }
 
             $user->assignRole(Roles::STUDENT);
+            app(\App\Domain\Communication\NotificationDispatcher::class)->send($user,'system',null,
+                \App\Mail\BrandedMail::welcome($user->name));
 
             return $user;
         });

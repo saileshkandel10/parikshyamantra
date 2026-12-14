@@ -22,7 +22,7 @@ class FoundationTest extends TestCase
     {
         $this->get('/about')
             ->assertOk()
-            ->assertInertia(fn (Assert $page) => $page->component('Public/About'));
+            ->assertInertia(fn (Assert $page) => $page->component('Public/About')); // CMS page when seeded; static fallback otherwise
     }
 
     public function test_dashboard_portals_redirect_guests_to_login(): void

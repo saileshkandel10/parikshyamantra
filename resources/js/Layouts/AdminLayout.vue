@@ -105,6 +105,17 @@ const navItems = computed(() => {
         if (can('payouts.manage') || can('finance.view')) items.push({ label: 'Payouts', href: route('admin.payouts.index'), active: route().current('admin.payouts.*') });
         items.push({ heading: true, label: 'Administration' });
     }
+    if (can('content.view') || can('content.manage')) {
+        items.push({ heading: true, label: 'Content & Communication' });
+        for (const [label, type] of [['Pages','pages'],['Articles','articles'],['Notices','notices'],['Study resources','materials'],['Homepage banners','banners']]) {
+            items.push({ label, href: route('admin.content.index', type), active: route().current('admin.content.*') && window.location.pathname.includes('/content/' + type) });
+        }
+        if (can('content.manage')) {
+            items.push({ label: 'Navigation menus', href: route('admin.content.menus'), active: route().current('admin.content.menus*') });
+            items.push({ label: 'Content categories', href: route('admin.content.categories'), active: route().current('admin.content.categories*') });
+        }
+        if (can('communication.manage')) items.push({ label: 'Communication', href: route('admin.communication'), active: route().current('admin.communication*') });
+    }
     if (can('roles.view')) {
         items.push({ label: 'Roles', href: route('admin.roles.index'), active: route().current('admin.roles.*') });
     }

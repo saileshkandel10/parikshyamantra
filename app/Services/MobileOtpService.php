@@ -91,28 +91,14 @@ class MobileOtpService
 
     private function deliver(string $phone, string $code): void
     {
-        $driver = (string) config('identity.sms.driver', 'log');
-
-        if ($driver === 'log') {
-            // LOCAL DEVELOPMENT ONLY. Production must configure a real
-            // SMS gateway (SMS_DRIVER) — see docs/IDENTITY.md.
-            Log::info('[SMS log driver] Mobile verification code', [
-                'phone' => $phone,
-                'code' => $code,
+        // Phase 10: OTP delivery through the SMS gateway (log|sparrow|aakash).
+        $result = app(\App\Domain\Communication\Sms\SmsManager::class)
+            ->send($phone, "Your ParikshyaMantra verification code is {$code}. It expires in "
+                .(int) config('identity.sms.otp_expiry_minutes', 10)." minutes.");
+        if (! $result['ok']) {
+            throw ValidationException::withMessages([
+                'phone' => 'SMS delivery is not configured yet. Please contact support.',
             ]);
-
-            return;
         }
-
-        // A real gateway integration is added when credentials are
-        // provided; until then fail loudly instead of silently dropping.
-        Log::error('SMS driver is configured but no gateway integration exists yet.', [
-            'driver' => $driver,
-            'phone' => $phone,
-        ]);
-
-        throw ValidationException::withMessages([
-            'phone' => 'SMS delivery is not configured yet. Please contact support.',
-        ]);
     }
 }

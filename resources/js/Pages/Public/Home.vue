@@ -1,5 +1,17 @@
 <script setup>
 import { Head, Link } from '@inertiajs/vue3';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import Seo from '@/Components/Seo.vue';
+const props = defineProps({ banners: { type: Array, default: () => [] }, seo: Object,
+    latestArticles: { type: Array, default: () => [] }, latestNotices: { type: Array, default: () => [] } });
+const slide = ref(0); let timer = null; let touchX = null;
+const current = computed(() => props.banners[slide.value] || null);
+function go(i) { slide.value = (i + props.banners.length) % props.banners.length; restart(); }
+function restart() { clearInterval(timer); if (props.banners.length > 1) timer = setInterval(() => { slide.value = (slide.value + 1) % props.banners.length; }, 5000); }
+onMounted(restart); onBeforeUnmount(() => clearInterval(timer));
+function onTouchStart(e) { touchX = e.changedTouches[0].clientX; }
+function onTouchEnd(e) { if (touchX === null) return; const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 40) go(slide.value + (dx < 0 ? 1 : -1)); touchX = null; }
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
@@ -50,11 +62,30 @@ const steps = [
 </script>
 
 <template>
-    <Head title="Home" />
+    <Seo :seo="seo" />
 
     <PublicLayout>
-        <!-- Hero -->
-        <section class="bg-gradient-to-br from-primary via-primary-dark to-secondary text-white">
+        <!-- Hero: DB banner slider when banners exist, else fallback hero -->
+        <section v-if="current" class="relative overflow-hidden bg-gradient-to-br from-primary via-primary-dark to-secondary text-white"
+            @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+            <img v-if="current.image_url" :src="current.image_url" :alt="current.image_alt || ''"
+                class="absolute inset-0 h-full w-full object-cover opacity-40" />
+            <div class="relative mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
+                <AppBadge variant="accent" class="mb-4">परीक्षा मन्त्र — Nepal</AppBadge>
+                <h1 class="max-w-3xl text-white">{{ current.title_en }}</h1>
+                <p v-if="current.title_ne" class="mt-1 text-primary-light">{{ current.title_ne }}</p>
+                <p v-if="current.subtitle_en" class="mt-4 max-w-2xl text-base text-primary-light sm:text-lg">{{ current.subtitle_en }}</p>
+                <div v-if="current.link_url" class="mt-8">
+                    <AppButton :href="current.link_url" variant="accent" size="lg">{{ current.button_label_en || 'Learn more' }}</AppButton>
+                </div>
+                <div v-if="banners.length > 1" class="mt-10 flex gap-2" role="tablist" aria-label="Banner slides">
+                    <button v-for="(b, i) in banners" :key="b.id" type="button" role="tab" :aria-selected="i === slide"
+                        class="h-2.5 rounded-full transition-all" :class="i === slide ? 'w-8 bg-white' : 'w-2.5 bg-white/50'"
+                        :aria-label="`Slide ${i + 1}`" @click="go(i)" />
+                </div>
+            </div>
+        </section>
+        <section v-else class="bg-gradient-to-br from-primary via-primary-dark to-secondary text-white">
             <div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
                 <AppBadge variant="accent" class="mb-4">परीक्षा मन्त्र — Nepal</AppBadge>
                 <h1 class="max-w-3xl text-white">
@@ -130,6 +161,29 @@ const steps = [
                 Students can register today, and teachers and institutions can apply for verified access.
                 Examinations and courses are being built in upcoming phases — no exams are published yet.
             </AppAlert>
+        </section>
+
+        <section v-if="latestArticles.length || latestNotices.length" class="bg-surface">
+            <div class="mx-auto grid w-full max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:px-8">
+                <div v-if="latestArticles.length">
+                    <h2>Latest from the blog</h2>
+                    <ul class="mt-4 space-y-3">
+                        <li v-for="a in latestArticles" :key="a.id">
+                            <Link :href="`/blog/${a.slug}`" class="font-semibold text-heading hover:text-primary">{{ a.title_en }}</Link>
+                            <p v-if="a.excerpt_en" class="text-sm">{{ a.excerpt_en }}</p>
+                        </li>
+                    </ul>
+                </div>
+                <div v-if="latestNotices.length">
+                    <h2>Latest notices</h2>
+                    <ul class="mt-4 space-y-3">
+                        <li v-for="n in latestNotices" :key="n.id">
+                            <Link :href="`/notices/${n.slug}`" class="font-semibold text-heading hover:text-primary">{{ n.title_en }}</Link>
+                            <p class="text-sm capitalize">{{ n.type.replace('_', ' ') }}</p>
+                        </li>
+                    </ul>
+                </div>
+            </div>
         </section>
     </PublicLayout>
 </template>

@@ -14,10 +14,12 @@ Every push to `main` triggers a production deployment.
 Vercel has no database of its own. Until an external database is
 configured, `api/index.php` seeds a throwaway SQLite database in
 `/tmp` from `database/vercel-seed.sql` on cold start. The seed
-contains only schema, the 17 roles / 69 permissions, the 10
+contains only schema, the 17 roles / 75 permissions, the 10
 illustrative examination categories, the default 30% platform
-commission rule and the 3 subscription plans (Free/Starter/
-Professional) — **no users, courses, institutions or transactions**.
+commission rule, the 3 subscription plans (Free/Starter/
+Professional), the 5 seeded CMS pages (About/Contact/Privacy/Terms/
+FAQ), navigation menus (header/footer/mobile) and article/resource
+categories — **no users, courses, institutions or transactions**.
 
 This is **ephemeral**: `/tmp` resets on cold starts and differs per
 instance, so on Vercel today:
@@ -36,8 +38,11 @@ Variables, run `php artisan migrate --seed` against it, bootstrap the
 Super Admin with `php artisan app:create-super-admin`, and redeploy.
 Setting `DB_HOST` or `DATABASE_URL` disables the SQLite fallback
 entirely. Also configure real SMTP (`MAIL_*`) and an SMS gateway
-(`SMS_*`) before inviting users — email verification and mobile OTP
-cannot deliver with the log drivers.
+(`SMS_DRIVER=sparrow|aakash` + `SPARROW_*`/`AAKASH_AUTH_TOKEN`,
+Phase 10) before inviting users — email and mobile OTP cannot
+deliver with the log drivers. Scheduled content publishing
+(`content:publish-scheduled`, hourly) needs a real scheduler/cron
+on a permanent host; Vercel has none.
 
 ## Environment variables (Vercel, production)
 

@@ -50,6 +50,8 @@ class CourseProgressService
             'issued_at'=>now(),'status'=>'issued',
         ]);
         $user->notify(new CertificateIssuedNotification($course->title_en, $cert->id));
+        app(\App\Domain\Communication\NotificationDispatcher::class)->send($user,'courses',null,
+            \App\Mail\BrandedMail::certificateIssued($user->name,$course->title_en));
         return $cert;
     }
 

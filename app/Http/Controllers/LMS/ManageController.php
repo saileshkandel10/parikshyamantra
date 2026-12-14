@@ -56,6 +56,7 @@ class ManageController extends Controller
             'categories'=>ExaminationCategory::where('is_active',true)->orderBy('sort_order')->get(['id','name_en']),
             'subjects'=>Subject::where('is_active',true)->orderBy('name_en')->get(['id','name_en']),
             'topics'=>Topic::where('is_active',true)->orderBy('name_en')->get(['id','name_en','subject_id']),
+            'resourceCategories'=>\App\Models\ResourceCategory::where('is_active',true)->orderBy('sort_order')->get(['id','name_en']),
         ];
     }
 
@@ -270,7 +271,11 @@ class ManageController extends Controller
         $this->authorize('viewAny',StudyMaterial::class);
         $materials = $this->ownMaterials($r)
             ->when($r->filled('search'),fn($q)=>$q->where('title_en','like','%'.$r->search.'%'))
-            ->with(['subject:id,name_en','course:id,title_en'])->latest()->paginate(15)->withQueryString();
+            ->with(['subject:id,name_en','course:id,title_en','resourceCategory:id,name_en'])->latest()->paginate(15)->withQueryString();
+        $materials->getCollection()->transform(function($m){
+            $d=$m->toArray(); unset($d['file_path']); $d['has_file']=(bool)$m->file_path;
+            $d['access_level']=$m->effectiveAccessLevel(); return $d;
+        });
         return Inertia::render('LMS/Materials',[
             'portal'=>$this->portal($r),'materials'=>$materials,
             'courses'=>$this->ownCourses($r)->orderBy('title_en')->get(['id','title_en']),
@@ -290,12 +295,19 @@ class ManageController extends Controller
             'examination_category_id'=>'nullable|exists:examination_categories,id',
             'subject_id'=>'nullable|exists:subjects,id','topic_id'=>'nullable|exists:topics,id',
             'course_id'=>'nullable|exists:courses,id',
-            'access'=>'required|in:free,enrolled,paid',
-            'status'=>'required|in:published,draft',
+            'access'=>'nullable|in:free,enrolled,paid',
+            'access_level'=>'nullable|in:free,registered,enrolled,paid',
+            'resource_category_id'=>'nullable|exists:resource_categories,id',
+            'slug'=>'nullable|string|max:255','price'=>'nullable|numeric|min:0',
+            'language'=>'nullable|in:en,ne,bilingual','pages'=>'nullable|integer|min:1',
+            'publish_at'=>'nullable|date','expires_at'=>'nullable|date',
+            'status'=>'required|in:published,draft,submitted',
         ]);
         abort_if(empty($data['file']) && empty($data['external_url']),
             422,'Attach a file or provide an external URL.');
-        if (($data['access'] ?? null)==='enrolled') {
+        $data['access_level'] = $data['access_level'] ?? $data['access'] ?? 'free';
+        $data['access'] = in_array($data['access_level'],['free','enrolled','paid'],true) ? $data['access_level'] : 'free';
+        if ($data['access_level']==='enrolled') {
             abort_if(empty($data['course_id']),422,'Enrolled-only materials must be linked to a course.');
         }
         return $data;
@@ -307,10 +319,19 @@ class ManageController extends Controller
         $data = $this->validatedMaterial($r);
         if ($r->hasFile('file')) {
             $data['file_path'] = $r->file('file')->store('materials','private');
+            $data['file_size'] = $r->file('file')->getSize();
+            $data['mime_type'] = $r->file('file')->getMimeType();
         }
         unset($data['file']);
         $data['uploaded_by'] = $r->user()->id;
+        // Workflow: only content publishers may publish directly; others submit.
+        if ($data['status']==='published' && !$r->user()->can('content.publish')) $data['status']='submitted';
+        if ($data['status']==='published') { $data['published_at']=now(); $data['publish_at'] ??= now(); }
+        $data['slug'] = \Illuminate\Support\Str::slug($data['slug'] ?? '') ?: \Illuminate\Support\Str::slug($data['title_en']);
+        $base=$data['slug']; $i=2;
+        while (StudyMaterial::where('slug',$data['slug'])->exists()) $data['slug']=$base.'-'.$i++;
         $material = StudyMaterial::create($data);
+        app(\App\Domain\Content\ContentWorkflowService::class)->record($material,'created',$r->user());
         $this->audit->log('materials.created',$r->user(),$material);
         return back()->with('success','Study material added.');
     }
@@ -322,9 +343,15 @@ class ManageController extends Controller
         if ($r->hasFile('file')) {
             if ($material->file_path) Storage::disk('private')->delete($material->file_path);
             $data['file_path'] = $r->file('file')->store('materials','private');
+            $data['file_size'] = $r->file('file')->getSize();
+            $data['mime_type'] = $r->file('file')->getMimeType();
         }
         unset($data['file']);
+        if ($data['status']==='published' && !$r->user()->can('content.publish')
+            && $material->status!=='published') $data['status']='submitted';
+        if (empty($data['slug'])) unset($data['slug']);
         $material->update($data);
+        app(\App\Domain\Content\ContentWorkflowService::class)->record($material,'edited',$r->user());
         return back()->with('success','Material saved.');
     }
 
@@ -363,6 +390,8 @@ class ManageController extends Controller
         $cert = Certificate::create([...$data,'user_id'=>$student->id,'issued_by'=>$r->user()->id,
             'issued_at'=>now(),'status'=>'issued']);
         $student->notify(new CertificateIssuedNotification($cert->title_en,$cert->id));
+        app(\App\Domain\Communication\NotificationDispatcher::class)->send($student,'courses',null,
+            \App\Mail\BrandedMail::certificateIssued($student->name,$cert->title_en));
         $this->audit->log('certificates.issued',$r->user(),$cert);
         return back()->with('success','Certificate issued: '.$cert->certificate_number);
     }

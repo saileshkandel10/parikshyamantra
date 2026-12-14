@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::name('public.')->group(function () {
     Route::get('/', HomeController::class)->name('home');
-    Route::get('/about', AboutController::class)->name('about');
+    Route::get('/about', [\App\Http\Controllers\Public\ContentController::class,'about'])->name('about');
 
     // Public examination directory (active records + published current
     // syllabus versions only; see ExaminationDirectoryController).

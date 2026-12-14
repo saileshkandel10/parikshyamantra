@@ -124,6 +124,8 @@ class FinanceController extends Controller
         $order=$proof->order;
         if ($order->status==='payment_submitted')
             $this->payments->transition($order,'pending_payment','admin:'.$r->user()->id,['proof_rejected'=>$proof->id]);
+        if ($proof->user) app(\App\Domain\Communication\NotificationDispatcher::class)->send($proof->user,'orders',null,
+            \App\Mail\BrandedMail::proofRejected($proof->user->name,$order->order_number,$data['notes']));
         $proof->user?->notify(new MarketplaceNotification('Payment proof rejected',
             "Your proof for order {$order->order_number} was rejected: {$data['notes']} Please upload a correct proof.",
             '/student/orders/'.$order->id));

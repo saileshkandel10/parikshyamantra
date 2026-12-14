@@ -52,7 +52,7 @@ final class PermissionMatrix
             'questions.export',
             'questions.assign-reviewer',
             'courses.view','courses.manage','materials.view','materials.manage','certificates.view','certificates.manage','orders.view',
-            'content.manage',
+            'content.manage','content.view','content.create','content.edit','content.review','content.publish','communication.manage',
             'finance.view',
             'finance.manage',
             'support.manage',
@@ -89,7 +89,7 @@ final class PermissionMatrix
                 'examinations.view', 'examinations.manage', 'directory.view', 'directory.manage',
                 'directory.delete', 'questions.view', 'questions.create', 'questions.update', 'questions.delete',
                 'questions.review', 'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer',
-                'courses.view','courses.manage','materials.view','materials.manage','certificates.view','certificates.manage','orders.view', 'content.manage', 'analytics.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
+                'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit','content.review','content.publish','communication.manage','certificates.view','certificates.manage','orders.view', 'analytics.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage',
                 'courses.review','courses.publish','live-classes.manage','assignments.manage','assignments.grade','earnings.view',
                 'institutions.view','institutions.verify',
             ],
@@ -97,23 +97,23 @@ final class PermissionMatrix
                 'profile.manage', 'users.view', 'examinations.view', 'examinations.manage',
                 'directory.view', 'directory.manage', 'directory.delete',
                 'questions.view', 'questions.create', 'questions.update', 'questions.delete', 'questions.review',
-                'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer', 'analytics.view','courses.view','materials.view','certificates.view', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage','courses.review',
+                'questions.publish', 'questions.import', 'questions.export', 'questions.assign-reviewer', 'analytics.view','courses.view','materials.view','certificates.view','content.view','content.create','content.edit', 'tests.view','tests.create','tests.update','tests.delete','tests.review','tests.publish','tests.results.view','tests.reevaluate.manage','courses.review',
             ],
             Roles::QUESTION_REVIEWER => [
                 'profile.manage', 'examinations.view', 'directory.view', 'questions.review', 'tests.review',
             ],
             Roles::INTERNAL_TEACHER => [
                 'profile.manage', 'examinations.view', 'questions.create', 'questions.update', 'questions.delete',
-                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage', 'tests.create','tests.update','tests.delete','tests.publish','tests.results.view', 'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request',
+                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit', 'tests.create','tests.update','tests.delete','tests.publish','tests.results.view', 'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request',
             ],
             Roles::EXTERNAL_TEACHER => [
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
-                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage',
+                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit',
                 'tests.create','tests.update','tests.delete','tests.publish','tests.results.view', 'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request',
             ],
             Roles::ASSISTANT_TEACHER => [
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
-                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage',
+                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit',
                 'tests.create','tests.update','tests.delete','tests.results.view','assignments.grade','earnings.view','payouts.request',
             ],
             Roles::STUDENT => [
@@ -141,14 +141,14 @@ final class PermissionMatrix
                 'profile.manage', 'users.view', 'organizations.view', 'support.manage',
             ],
             Roles::CONTENT_EDITOR => [
-                'profile.manage', 'directory.view', 'content.manage','courses.view','materials.view','materials.manage', 'questions.create', 'questions.update',
+                'profile.manage', 'directory.view', 'content.manage','content.view','content.create','content.edit','courses.view','materials.view','materials.manage', 'questions.create', 'questions.update',
                 'questions.delete', 'questions.import', 'questions.export',
             ],
             // Guest teacher: creates own courses; publication still needs
             // academic approval (no courses.publish / courses.review).
             Roles::GUEST_TEACHER => [
                 'profile.manage', 'questions.create', 'questions.update', 'questions.delete',
-                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage',
+                'questions.import', 'questions.export', 'courses.view','courses.manage','materials.view','materials.manage','content.view','content.create','content.edit',
                 'tests.create','tests.update','tests.delete','tests.results.view',
                 'live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request',
             ],
@@ -157,7 +157,7 @@ final class PermissionMatrix
             Roles::ACADEMIC_REVIEWER => [
                 'profile.manage', 'directory.view', 'examinations.view',
                 'questions.view','questions.review','tests.view','tests.review',
-                'courses.view','courses.review','courses.publish','materials.view','certificates.view',
+                'courses.view','courses.review','courses.publish','materials.view','certificates.view','content.view','content.review',
             ],
         ];
     }

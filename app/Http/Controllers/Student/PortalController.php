@@ -104,7 +104,7 @@ class PortalController extends Controller
         return [
             'id'=>$m->id,'title_en'=>$m->title_en,'title_ne'=>$m->title_ne,
             'description_en'=>$m->description_en,'material_type'=>$m->material_type,
-            'access'=>$m->access,'download_count'=>$m->download_count,
+            'access'=>$m->effectiveAccessLevel(),'access_level'=>$m->effectiveAccessLevel(),'slug'=>$m->slug,'download_count'=>$m->download_count,
             'has_file'=>(bool)$m->file_path,'external_url'=>$m->external_url,
             'examination'=>$m->examination?->only(['id','name_en']),
             'subject'=>$m->subject?->only(['id','name_en']),
@@ -523,7 +523,7 @@ class PortalController extends Controller
     public function materials(Request $r)
     {
         $bookmarked = $this->bookmarkedIds($r,'study_material');
-        $materials = StudyMaterial::where('status','published')
+        $materials = StudyMaterial::publiclyVisible()
             ->when($r->filled('search'),fn($q)=>$q->where(fn($x)=>$x
                 ->where('title_en','like','%'.$r->search.'%')->orWhere('title_ne','like','%'.$r->search.'%')))
             ->when($r->filled('subject_id'),fn($q)=>$q->where('subject_id',$r->subject_id))
@@ -703,7 +703,9 @@ class PortalController extends Controller
 
     public function notifications(Request $r)
     {
-        $rows = $r->user()->notifications()->paginate(20);
+        $q = $r->user()->notifications();
+        if ($r->filled('category')) $q->where('data->category', $r->category);
+        $rows = $q->paginate(20)->withQueryString();
         $rows->getCollection()->transform(fn($n)=>[
             'id'=>$n->id,'type'=>class_basename($n->type),'data'=>$n->data,
             'read_at'=>$n->read_at?->toIso8601String(),
@@ -711,6 +713,8 @@ class PortalController extends Controller
         return Inertia::render('Student/Notifications',[
             'notifications'=>$rows,
             'unreadCount'=>$r->user()->unreadNotifications()->count(),
+            'filters'=>$r->only(['category']),
+            'categories'=>\App\Domain\Communication\NotificationPreferences::CATEGORIES,
         ]);
     }
 

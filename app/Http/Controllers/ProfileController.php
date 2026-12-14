@@ -45,6 +45,7 @@ class ProfileController extends Controller
                 'member_since' => $user->created_at?->toIso8601String(),
                 'last_login_at' => $user->last_login_at?->toIso8601String(),
             ],
+            'notificationPreferences' => \App\Domain\Communication\NotificationPreferences::forUser($user),
             'sessions' => $sessions,
             'loginHistory' => $user->loginHistories()
                 ->latest('id')

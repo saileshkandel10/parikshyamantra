@@ -372,7 +372,7 @@ class QuestionBankTest extends TestCase
     {
         $this->seedRoles();
         // 60 through Phase 7 + 5 institution permissions in Phase 8.
-        $this->assertSame(69, \Spatie\Permission\Models\Permission::count());
+        $this->assertSame(75, \Spatie\Permission\Models\Permission::count()); // +6 Phase 10 content/communication
 
         $reviewer = $this->makeUser(Roles::QUESTION_REVIEWER);
         $this->actingAs($reviewer)->post(route('admin.questions.store'), $this->payload())->assertForbidden();

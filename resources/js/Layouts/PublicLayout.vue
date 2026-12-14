@@ -17,14 +17,22 @@ const dashboardHref = computed(() => authUser.value?.portals?.[0]?.href ?? '/pro
 function logout() {
     router.post(route('logout'));
 }
-const navItems = [
-    { label: 'Home', href: '/', routeName: 'public.home' },
-    { label: 'Examinations', href: '/examinations', routeName: 'public.examinations.*' },
-    { label: 'About', href: '/about', routeName: 'public.about' },
+// Phase 10: DB-driven menus (shared `navigation` prop) with fallback.
+const fallbackNav = [
+    { label_en: 'Home', url: '/' }, { label_en: 'Examinations', url: '/examinations' },
+    { label_en: 'Packages', url: '/packages' }, { label_en: 'Blog', url: '/blog' },
+    { label_en: 'Notices', url: '/notices' }, { label_en: 'Resources', url: '/resources' },
 ];
+const toItems = (items) => (items?.length ? items : fallbackNav)
+    .filter((i) => !['/login', '/register'].includes(i.url))
+    .map((i) => ({ label: i.label_en, label_ne: i.label_ne, href: i.url, target: i.target || '_self', children: i.children || [] }));
+const navItems = computed(() => toItems(page.props.navigation?.header));
+const mobileItems = computed(() => toItems(page.props.navigation?.mobile?.length ? page.props.navigation.mobile : page.props.navigation?.header));
+const footerItems = computed(() => toItems(page.props.navigation?.footer));
 
 function isActive(item) {
-    return typeof route === 'function' && route().current(item.routeName);
+    return typeof window !== 'undefined' && (window.location.pathname === item.href
+        || (item.href !== '/' && window.location.pathname.startsWith(item.href)));
 }
 </script>
 
@@ -37,7 +45,7 @@ function isActive(item) {
                 <nav class="hidden items-center gap-1 md:flex" aria-label="Main navigation">
                     <Link
                         v-for="item in navItems"
-                        :key="item.href"
+                        :key="item.href + item.label" :target="item.target"
                         :href="item.href"
                         class="flex min-h-[44px] items-center rounded-xl px-4 text-[15px] font-semibold transition"
                         :class="isActive(item) ? 'text-primary' : 'text-heading hover:text-primary'"
@@ -82,8 +90,8 @@ function isActive(item) {
 
             <nav v-if="mobileOpen" class="border-t border-line px-4 py-3 md:hidden" aria-label="Mobile navigation">
                 <Link
-                    v-for="item in navItems"
-                    :key="item.href"
+                    v-for="item in mobileItems"
+                    :key="item.href + item.label" :target="item.target"
                     :href="item.href"
                     class="flex min-h-[44px] items-center rounded-xl px-3 text-[15px] font-semibold"
                     :class="isActive(item) ? 'bg-primary-light/40 text-primary-dark' : 'text-heading'"
@@ -132,7 +140,7 @@ function isActive(item) {
                 <nav aria-label="Footer navigation">
                     <h4 class="mb-3">Platform</h4>
                     <ul class="space-y-1">
-                        <li v-for="item in navItems" :key="item.href">
+                        <li v-for="item in footerItems" :key="item.href + item.label">
                             <Link :href="item.href" class="inline-flex min-h-[44px] items-center text-sm font-medium text-heading hover:text-primary">
                                 {{ item.label }}
                             </Link>

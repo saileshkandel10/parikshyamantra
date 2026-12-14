@@ -23,3 +23,4 @@ require __DIR__.'/tests.php';
 require __DIR__.'/portal.php';
 require __DIR__.'/marketplace.php';
 require __DIR__.'/commerce.php';
+require __DIR__.'/content.php';

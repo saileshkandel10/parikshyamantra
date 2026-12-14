@@ -49,6 +49,7 @@ class HandleInertiaRequests extends Middleware
             ],
             // Demo accounts panel data — login page only, and only
             // when demo mode is explicitly enabled via env.
+            'navigation' => fn () => app(\App\Domain\Content\NavigationService::class)->forUser($user),
             'demo_accounts' => $request->routeIs('login') ? DemoAccounts::panelData() : null,
             // Phase 8 institution context for the org switcher. Only the
             // user's own active memberships are listed; the current org

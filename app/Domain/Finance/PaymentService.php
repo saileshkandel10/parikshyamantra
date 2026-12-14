@@ -80,6 +80,8 @@ class PaymentService
                     ->where('purchasable_type',$item->item_type)
                     ->where('purchasable_id',$item->item_id)->delete();
             }
+            if ($order->user) app(\App\Domain\Communication\NotificationDispatcher::class)->send($order->user,'orders',null,
+                \App\Mail\BrandedMail::orderPaid($order->user->name,$order->order_number,($order->currency??'NPR').' '.number_format((float)($order->total?:$order->amount),2)));
             $order->user?->notify(new MarketplaceNotification('Payment verified',
                 "Order {$order->order_number} is paid. Your access is now active.",'/student/orders'));
             return $order->fresh(['items','invoice']);

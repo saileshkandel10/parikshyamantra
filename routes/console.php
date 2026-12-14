@@ -28,6 +28,8 @@ Artisan::command('finance:subscription-reminders', function () {
     $expired = UserSubscription::where('status','active')->where('ends_at','<=',now())->get();
     foreach ($expired as $sub) {
         $sub->update(['status'=>'expired']);
+        if ($sub->user) app(\App\Domain\Communication\NotificationDispatcher::class)->send($sub->user,'subscription',null,
+            \App\Mail\BrandedMail::subscriptionExpiry($sub->user->name,$sub->plan?->name_en ?? 'student','has expired'));
         $sub->user?->notify(new MarketplaceNotification('Subscription expired',
             'Your subscription has expired. Renew to restore all-access benefits.', '/student/subscriptions'));
         $sent++;
@@ -60,3 +62,31 @@ Artisan::command('finance:subscription-reminders', function () {
     $this->info("Subscription reminders sent: {$sent}");
 })->purpose('Expire subscriptions and send 7/3/1-day renewal reminders');
 Schedule::command('finance:subscription-reminders')->dailyAt('08:00');
+
+
+use App\Domain\Content\ContentWorkflowService;
+use App\Models\Article;
+use App\Models\Notice;
+use App\Models\CmsPage;
+use App\Models\StudyMaterial;
+use App\Models\User;
+Artisan::command('content:publish-scheduled', function (ContentWorkflowService $wf) {
+    $count = 0;
+    // System actor: first Super Admin (publish bypasses self-approve).
+    $actor = User::role('Super Admin')->first();
+    foreach ([Notice::class, Article::class, CmsPage::class, StudyMaterial::class] as $model) {
+        $due = $model::where('status','approved')->whereNotNull('publish_at')
+            ->where('publish_at','<=',now())
+            ->where(fn($q)=>$q->whereNull('expires_at')->orWhere('expires_at','>',now()))->get();
+        foreach ($due as $item) {
+            if ($actor) {
+                $wf->transition($actor, $item, 'publish', 'Scheduled publishing', notify: true);
+            } else {
+                $item->update(['status'=>'published','published_at'=>now()]);
+            }
+            $count++;
+        }
+    }
+    $this->info("Published {$count} scheduled item(s).");
+})->purpose('Publish approved content whose publish_at is due');
+Schedule::command('content:publish-scheduled')->hourly();
