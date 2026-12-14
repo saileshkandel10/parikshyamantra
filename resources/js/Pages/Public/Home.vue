@@ -146,22 +146,22 @@ const demoStories = [
                         entrance examinations — structured courses, live classes, free mock tests and
                         smart analytics, in Nepali and English.
                     </p>
-                    <form class="mt-8 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-1.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.45)] ring-1 ring-white/40 transition-shadow duration-300 focus-within:shadow-[0_24px_48px_-12px_rgba(245,158,11,0.35)] focus-within:ring-4 focus-within:ring-accent/40" role="search" @submit.prevent="heroSearch">
+                    <form class="mt-7 flex w-full max-w-xl items-center gap-1.5 rounded-[14px] bg-white p-1 sm:mt-8 sm:gap-2 sm:rounded-2xl sm:p-1.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.45)] ring-1 ring-white/40 transition-shadow duration-300 focus-within:shadow-[0_24px_48px_-12px_rgba(245,158,11,0.35)] focus-within:ring-4 focus-within:ring-accent/40" role="search" @submit.prevent="heroSearch">
                         <label class="sr-only" for="hero-search">Search examinations, courses and mock tests</label>
-                        <svg class="ml-2.5 h-5 w-5 shrink-0 text-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                        <svg class="ml-2 h-[18px] w-[18px] shrink-0 text-body sm:ml-2.5 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" stroke-linecap="round" />
                         </svg>
                         <input id="hero-search" v-model="heroQuery" type="search"
                             placeholder="कुन परीक्षाको तयारी गर्दै हुनुहुन्छ?"
-                            class="min-h-[48px] min-w-0 flex-1 bg-transparent text-[15.5px] text-heading outline-none placeholder:text-body" />
-                        <button type="submit" class="btn-lift min-h-[48px] shrink-0 rounded-xl bg-gradient-to-r from-primary to-navy px-5 text-sm font-bold text-white">Search</button>
+                            class="min-h-[42px] min-w-0 flex-1 truncate bg-transparent text-base text-heading outline-none placeholder:text-[13px] placeholder:text-body sm:min-h-[48px] sm:text-[15.5px] sm:placeholder:text-[15px]" />
+                        <button type="submit" class="btn-lift min-h-[42px] shrink-0 rounded-[10px] bg-gradient-to-r from-primary to-navy px-3.5 text-[13px] font-bold text-white sm:min-h-[48px] sm:rounded-xl sm:px-5 sm:text-sm">Search</button>
                     </form>
-                    <div class="mt-5 flex flex-wrap gap-3">
-                        <Link href="/courses" class="btn-lift inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-bold text-navy shadow-lg shadow-accent/25 hover:bg-amber-400">
+                    <div class="mt-4 flex flex-wrap gap-2.5 sm:mt-5 sm:gap-3">
+                        <Link href="/courses" class="btn-lift inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-bold text-navy shadow-lg shadow-accent/25 hover:bg-amber-400 min-[420px]:w-auto sm:min-h-[52px] sm:px-6 sm:text-[15px]">
                             Explore Courses
                             <svg class="arrow-move h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                         </Link>
-                        <Link href="/mock-tests?free=1" class="btn-lift inline-flex min-h-[52px] items-center rounded-xl border border-white/35 bg-white/5 px-6 text-[15px] font-bold text-white backdrop-blur hover:border-white/60 hover:bg-white/15">
+                        <Link href="/mock-tests?free=1" class="btn-lift inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border border-white/35 bg-white/5 px-5 text-sm font-bold text-white backdrop-blur hover:border-white/60 hover:bg-white/15 min-[420px]:w-auto sm:min-h-[52px] sm:px-6 sm:text-[15px]">
                             Start Free Mock Test
                         </Link>
                     </div>
@@ -455,7 +455,7 @@ const demoStories = [
                         with transparent earnings and payouts.
                     </p>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <Link href="/applications/teacher" class="btn-lift inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-bold text-navy shadow-lg shadow-accent/25 hover:bg-amber-400">
+                        <Link href="/applications/teacher" class="btn-lift inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-bold text-navy shadow-lg shadow-accent/25 hover:bg-amber-400 min-[420px]:w-auto sm:min-h-[52px] sm:px-6 sm:text-[15px]">
                             Become an Instructor
                         </Link>
                         <Link href="/page/about" class="btn-lift inline-flex min-h-[52px] items-center rounded-xl border border-white/35 px-6 text-[15px] font-bold text-white hover:border-white/60 hover:bg-white/10">

@@ -300,16 +300,16 @@ function isActive(item) {
 
             <!-- Expanding search row -->
             <div v-if="searchOpen" class="search-in border-t border-line/80 bg-surface/80">
-                <form class="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-3.5 sm:px-6" role="search" @submit.prevent="submitSearch">
+                <form class="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-2.5 sm:px-6 sm:py-3.5" role="search" @submit.prevent="submitSearch">
                     <label class="sr-only" for="site-search">Search examinations, courses and tests</label>
-                    <div class="search-pill flex min-h-[50px] flex-1 items-center gap-2 rounded-full border border-line bg-white pl-4 pr-1.5">
+                    <div class="search-pill flex min-h-[44px] min-w-0 flex-1 items-center gap-1.5 rounded-full border border-line bg-white pl-3 pr-1 sm:min-h-[50px] sm:gap-2 sm:pl-4 sm:pr-1.5">
                         <svg class="h-5 w-5 shrink-0 text-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" stroke-linecap="round" />
                         </svg>
                         <input id="site-search" ref="searchInput" v-model="searchQuery" type="search"
                             placeholder="कुन परीक्षाको तयारी गर्दै हुनुहुन्छ?"
-                            class="min-h-[44px] min-w-0 flex-1 bg-transparent text-[15px] text-heading outline-none placeholder:text-body" />
-                        <button type="submit" class="btn-lift min-h-[42px] shrink-0 rounded-full bg-primary px-5 text-sm font-bold text-white hover:bg-primary-dark">Search</button>
+                            class="min-h-[40px] min-w-0 flex-1 truncate bg-transparent text-base text-heading outline-none placeholder:text-[13px] placeholder:text-body sm:min-h-[44px] sm:text-[15px] sm:placeholder:text-[15px]" />
+                        <button type="submit" class="btn-lift min-h-[38px] shrink-0 rounded-full bg-primary px-3.5 text-[13px] font-bold text-white hover:bg-primary-dark sm:min-h-[42px] sm:px-5 sm:text-sm">Search</button>
                     </div>
                 </form>
             </div>
@@ -360,14 +360,14 @@ function isActive(item) {
 
             <!-- Mobile drawer -->
             <nav v-if="mobileOpen" class="drawer-in max-h-[calc(100dvh-72px)] overflow-y-auto border-t border-line/80 bg-white px-4 pb-5 pt-3 shadow-[0_24px_40px_-20px_rgba(11,37,69,0.35)] min-[1400px]:hidden" aria-label="Mobile navigation">
-                <form class="search-pill mb-3 flex items-center gap-2 rounded-full border border-line bg-surface py-1 pl-4 pr-1.5" role="search" @submit.prevent="submitSearch">
+                <form class="search-pill mb-3 flex items-center gap-1.5 rounded-full border border-line bg-surface py-1 pl-3 pr-1" role="search" @submit.prevent="submitSearch">
                     <label class="sr-only" for="mobile-search">Search</label>
                     <svg class="h-5 w-5 shrink-0 text-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                         <circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" stroke-linecap="round" />
                     </svg>
                     <input id="mobile-search" v-model="searchQuery" type="search" placeholder="कुन परीक्षाको तयारी गर्दै हुनुहुन्छ?"
-                        class="min-h-[44px] min-w-0 flex-1 bg-transparent text-[15px] text-heading outline-none placeholder:text-body" />
-                    <button type="submit" class="min-h-[42px] shrink-0 rounded-full bg-primary px-4 text-sm font-bold text-white">Search</button>
+                        class="min-h-[40px] min-w-0 flex-1 truncate bg-transparent text-base text-heading outline-none placeholder:text-[13px] placeholder:text-body" />
+                    <button type="submit" class="min-h-[38px] shrink-0 rounded-full bg-primary px-3.5 text-[13px] font-bold text-white">Search</button>
                 </form>
                 <div v-for="item in navItems" :key="'m-' + item.label">
                     <div class="flex items-center">
