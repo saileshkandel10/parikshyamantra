@@ -6,8 +6,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 class Course extends Model {
  use SoftDeletes;
- protected $guarded=[]; protected $fillable=['slug','title_en','title_ne','description_en','description_ne','examination_id','examination_category_id','subject_id','teacher_id','organization_id','level','language_mode','access_type','price','currency','status','certificate_enabled','thumbnail_path','sort_order','created_at','updated_at','deleted_at','owner_type','owner_user_id','submitted_at','approved_at','published_at'];
- protected function casts(): array { return ['price'=>'decimal:2','certificate_enabled'=>'boolean','submitted_at'=>'datetime','approved_at'=>'datetime','published_at'=>'datetime']; }
+ protected $guarded=[]; protected $fillable=['slug','title_en','title_ne','description_en','description_ne','examination_id','examination_category_id','subject_id','teacher_id','organization_id','level','language_mode','access_type','price','compare_at_price','currency','status','certificate_enabled','thumbnail_path','sort_order','created_at','updated_at','deleted_at','owner_type','owner_user_id','submitted_at','approved_at','published_at'];
+ protected function casts(): array { return ['price'=>'decimal:2','compare_at_price'=>'decimal:2','certificate_enabled'=>'boolean','submitted_at'=>'datetime','approved_at'=>'datetime','published_at'=>'datetime']; }
  public function examination(): BelongsTo { return $this->belongsTo(Examination::class); }
  public function category(): BelongsTo { return $this->belongsTo(ExaminationCategory::class,'examination_category_id'); }
  public function subject(): BelongsTo { return $this->belongsTo(Subject::class); }

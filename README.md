@@ -8,7 +8,7 @@ Hybrid marketplace: platform-owned internal teachers, external verified
 teachers, individual students, educational institutions/consultancies,
 and centralized platform administration.
 
-**Status: Phase 11 — Analytics & AI Learning complete. Live: https://parikshyamantra.vercel.app**
+**Status: Phase 11 complete + PW-inspired homepage redesign live: https://parikshyamantra.vercel.app**
 Registration, login, email/mobile verification, 17 roles / 78 permissions,
 teacher/institution applications, organization isolation, admin dashboard
 with real counts, database-driven examination directory, bilingual question
@@ -39,7 +39,12 @@ time-per-question tracking and consistency heatmaps, OpenAI-compatible
 AI layer with clearly-labeled basic mode, study assistant with
 active-exam refusal, draft question generation requiring human review,
 explanation drafts, notes summarization, personalized study planner).
-See `docs/ANALYTICS-AI.md` and `docs/PHASE-11-REPORT.md`.
+See `docs/ANALYTICS-AI.md` and `docs/PHASE-11-REPORT.md`. The public
+site was then redesigned (original branding, pw.live as structural
+reference only): premium homepage with mega-menu header, exam-category
+cards, popular courses, live classes, free mock tests, latest updates
+and app waitlist, plus public `/courses`, `/mock-tests` and `/search`
+catalogues. See `docs/HOMEPAGE.md`.
 
 ## Stack
 
@@ -95,6 +100,7 @@ php artisan test
 - [docs/PHASE-4-REPORT.md](docs/PHASE-4-REPORT.md) — Phase 4 deliverables, verification, limitations
 - [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) — GitHub + Vercel deployment, temporary database fallback, Super Admin bootstrap
 
-Brand colours, typography and text sizes match Aarem: primary `#5A4BDA`,
-accent `#FF6D0A`, Inter (H1 38 / H2 32 / H3 18 / H4 16 / body 14–16),
-Noto Sans Devanagari for Nepali.
+Brand (homepage redesign, supersedes the earlier Aarem palette):
+primary `#1557A6`, navy `#0B2545`, accent `#F59E0B`, background
+`#F5F7FB`/white, Inter + Mukta/Noto Sans Devanagari, tagline
+"Learn. Practice. Achieve." See `docs/HOMEPAGE.md`.

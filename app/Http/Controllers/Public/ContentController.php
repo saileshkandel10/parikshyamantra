@@ -249,7 +249,7 @@ class ContentController extends Controller {
     // ---------- SEO ----------
     public function sitemap() {
         $xml = Cache::remember('sitemap.xml', 3600, function () {
-            $urls = [url('/'),url('/examinations'),url('/packages'),url('/blog'),url('/current-affairs'),url('/notices'),url('/resources')];
+            $urls = [url('/'),url('/examinations'),url('/packages'),url('/blog'),url('/current-affairs'),url('/notices'),url('/resources'),url('/courses'),url('/mock-tests')];
             $indexable = fn($q)=>$q->where(fn($x)=>$x->whereNull('robots')->orWhere('robots','not like','%noindex%'));
             foreach ($indexable(CmsPage::publiclyVisible())->pluck('slug') as $s) $urls[] = url('/page/'.$s);
             foreach ($indexable(Article::publiclyVisible())->get(['slug','type']) as $a)
@@ -257,7 +257,7 @@ class ContentController extends Controller {
             foreach ($indexable(Notice::publiclyVisible()->where('audience','all'))->pluck('slug') as $s) $urls[] = url('/notices/'.$s);
             foreach (Examination::where('is_active',true)->pluck('slug') as $s) $urls[] = url('/examinations/'.$s);
             foreach (ExaminationCategory::where('is_active',true)->pluck('slug') as $s) $urls[] = url('/examinations/category/'.$s);
-            foreach ($indexable(Course::where('status','published'))->pluck('slug') as $s) if ($s) $urls[] = url('/student/courses');
+            foreach ($indexable(Course::where('status','published'))->pluck('slug') as $s) if ($s) $urls[] = url('/courses/'.$s);
             foreach ($indexable(ProductPackage::where('status','published'))->pluck('slug') as $s) $urls[] = url('/packages/'.$s);
             foreach ($indexable(StudyMaterial::publiclyVisible())->pluck('slug') as $s) if ($s) $urls[] = url('/resources/'.$s);
             $urls = array_values(array_unique($urls));

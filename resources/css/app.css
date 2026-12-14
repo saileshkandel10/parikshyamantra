@@ -6,32 +6,39 @@
 @source '../**/*.vue';
 @source '../**/*.js';
 
-/* ParikshyaMantra brand — same as Aarem (user-confirmed 2026-12-13) */
+/* ParikshyaMantra brand — PW-inspired redesign (user spec 2026-12-14).
+   Supersedes the earlier Aarem purple palette on public + shared UI. */
 :root {
-    --primary: #5A4BDA;
-    --primary-dark: #4437B8;
-    --primary-light: #D2CCFF;
-    --secondary: #2E6ACC;
-    --accent: #FF6D0A;
+    --primary: #1557A6;
+    --primary-dark: #0E4079;
+    --primary-light: #DCE9F7;
+    --secondary: #0B2545;
+    --navy: #0B2545;
+    --navy-soft: #12315C;
+    --accent: #F59E0B;
+    --accent-dark: #B45309;
     --background: #FFFFFF;
-    --surface: #F8F9FC;
-    --heading: #1B2124;
-    --text: #64748B;
-    --border: #EAECEF;
+    --surface: #F5F7FB;
+    --heading: #0B2545;
+    --text: #475569;
+    --border: #E2E8F0;
 }
 
 @theme {
-    --font-sans: 'Inter', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
-    --color-primary: #5A4BDA;
-    --color-primary-dark: #4437B8;
-    --color-primary-light: #D2CCFF;
-    --color-secondary: #2E6ACC;
-    --color-accent: #FF6D0A;
+    --font-sans: 'Inter', 'Mukta', 'Noto Sans Devanagari', ui-sans-serif, system-ui, sans-serif;
+    --color-primary: #1557A6;
+    --color-primary-dark: #0E4079;
+    --color-primary-light: #DCE9F7;
+    --color-secondary: #0B2545;
+    --color-navy: #0B2545;
+    --color-navy-soft: #12315C;
+    --color-accent: #F59E0B;
+    --color-accent-dark: #B45309;
     --color-background: #FFFFFF;
-    --color-surface: #F8F9FC;
-    --color-heading: #1B2124;
-    --color-body: #64748B;
-    --color-line: #EAECEF;
+    --color-surface: #F5F7FB;
+    --color-heading: #0B2545;
+    --color-body: #475569;
+    --color-line: #E2E8F0;
 }
 
 @layer base {
@@ -80,5 +87,29 @@
     :focus-visible {
         outline: 2px solid var(--primary);
         outline-offset: 2px;
+    }
+}
+
+
+@layer utilities {
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+
+    /* Subtle scroll reveal (disabled for reduced motion) */
+    .reveal {
+        opacity: 0;
+        transform: translateY(14px);
+        transition: opacity .55s ease, transform .55s ease;
+    }
+    .reveal.is-visible {
+        opacity: 1;
+        transform: none;
+    }
+    @media (prefers-reduced-motion: reduce) {
+        .reveal { opacity: 1; transform: none; transition: none; }
+        html { scroll-behavior: auto; }
     }
 }

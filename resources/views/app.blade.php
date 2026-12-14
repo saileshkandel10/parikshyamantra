@@ -3,14 +3,14 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#5A4BDA">
+        <meta name="theme-color" content="#0B2545">
         <meta name="description" content="ParikshyaMantra — Nepal's online examination and learning platform for Loksewa, banking, teaching, health, entrance and professional exams. परीक्षा मन्त्र">
 
         <title inertia>{{ config('app.name', 'ParikshyaMantra') }}</title>
 
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Mukta:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
 
         @routes
         @vite(['resources/css/app.css', 'resources/js/app.js'])

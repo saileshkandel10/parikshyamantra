@@ -18,7 +18,7 @@ const form = useForm({
     description_en: c.description_en ?? '', description_ne: c.description_ne ?? '',
     examination_id: c.examination_id ?? '', examination_category_id: c.examination_category_id ?? '',
     subject_id: c.subject_id ?? '', level: c.level ?? 'all', language_mode: c.language_mode ?? 'bilingual',
-    access_type: c.access_type ?? 'free', price: c.price ?? '', status: c.status ?? 'draft', owner_type: c.owner_type ?? '',
+    access_type: c.access_type ?? 'free', price: c.price ?? '', compare_at_price: c.compare_at_price ?? '', status: c.status ?? 'draft', owner_type: c.owner_type ?? '',
     certificate_enabled: !!c.certificate_enabled, sort_order: c.sort_order ?? 0,
 });
 function submit() {
@@ -53,6 +53,8 @@ const opt = (arr) => arr.map(v => ({ value: v, label: v.replaceAll('_', ' ') }))
                 <AppSelect v-model="form.access_type" label="Access" :options="opt(['free', 'paid'])" />
                 <AppInput v-if="form.access_type === 'paid'" v-model="form.price" type="number" step="any" label="Price (NPR)"
                     hint="Sold via admin-verified manual orders until a gateway is connected." />
+                <AppInput v-if="form.access_type === 'paid'" v-model="form.compare_at_price" type="number" step="any" label="Original price (NPR, optional)"
+                    hint="Shown struck-through with a discount badge on the public catalogue when higher than the price." />
                 <AppInput v-model="form.sort_order" type="number" label="Sort order" />
                 <label class="flex min-h-[44px] items-center gap-2 text-sm font-medium text-heading">
                     <input v-model="form.certificate_enabled" type="checkbox" class="h-5 w-5 accent-[var(--primary)]" />

@@ -91,7 +91,7 @@ class ManageController extends Controller
             'subject_id'=>'nullable|exists:subjects,id',
             'level'=>'required|in:beginner,intermediate,advanced,all',
             'language_mode'=>'required|in:en,ne,bilingual',
-            'access_type'=>'required|in:free,paid','price'=>'nullable|numeric|min:0',
+            'access_type'=>'required|in:free,paid','price'=>'nullable|numeric|min:0','compare_at_price'=>'nullable|numeric|min:0',
             'status'=>'required|in:draft,submitted,under_review,approved,published,rejected,changes_requested,archived',
             'owner_type'=>'nullable|in:platform,teacher,organization',
             'certificate_enabled'=>'boolean','sort_order'=>'nullable|integer',
