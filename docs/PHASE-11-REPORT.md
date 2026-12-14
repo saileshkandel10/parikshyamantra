@@ -42,7 +42,7 @@
   explanation approval flow + student gate, extractive summarization,
   planner generation/check-off/isolation, rate limit, mock AI HTTP
   success/failure, AI settings central-admin only).
-- Full suite: see commit report. Frontend build OK.
+- Full suite: 188 passed (2,550 assertions); prior 178 green. Frontend build OK (app-D0hg9RCs.js).
 - `migrate:fresh --seed`: 17 roles, 78 permissions, 129 tables in
   regenerated `database/vercel-seed.sql`, reload-verified, 0 users,
   secret-scan clean.
