@@ -114,6 +114,9 @@ const demoStories = [
                 <div class="absolute inset-0 bg-gradient-to-br from-navy via-navy-soft to-primary-dark" />
                 <div class="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-accent/15 blur-3xl" />
                 <div class="absolute -left-32 bottom-0 h-80 w-80 rounded-full bg-primary/40 blur-3xl" />
+                <div class="hero-float-slow absolute right-[38%] top-10 hidden h-24 w-24 rounded-full border-[10px] border-accent/20 lg:block" aria-hidden="true" />
+                <div class="absolute bottom-16 left-[44%] hidden h-3 w-3 rotate-45 bg-accent/70 lg:block" aria-hidden="true" />
+                <div class="absolute left-8 top-24 hidden h-2 w-2 rotate-45 bg-white/40 lg:block" aria-hidden="true" />
                 <svg class="absolute inset-0 h-full w-full opacity-[0.07]" aria-hidden="true">
                     <defs><pattern id="hero-dots" width="26" height="26" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.6" fill="#fff" /></pattern></defs>
                     <rect width="100%" height="100%" fill="url(#hero-dots)" />
@@ -121,19 +124,22 @@ const demoStories = [
             </div>
             <div class="relative mx-auto grid w-full max-w-7xl items-center gap-10 px-4 pb-14 pt-12 sm:px-6 lg:grid-cols-2 lg:px-8 lg:pb-20 lg:pt-16">
                 <div>
-                    <p class="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-primary-light">
-                        <span class="h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
+                    <p class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3.5 py-1.5 text-[13px] font-semibold text-primary-light backdrop-blur">
+                        <span class="live-pulse h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
                         Learn. Practice. Achieve.
                     </p>
-                    <h1 class="mt-5 text-[clamp(34px,5.2vw,56px)] font-extrabold leading-[1.12] text-white">
-                        अब तयारी स्मार्ट,<br /><span class="text-accent">सफलता निश्चित!</span>
+                    <h1 class="mt-5 text-[clamp(34px,5.2vw,56px)] font-extrabold leading-[1.12] tracking-tight text-white">
+                        अब तयारी स्मार्ट,<br />
+                        <span class="relative inline-block text-accent">सफलता निश्चित!
+                            <svg class="absolute -bottom-1.5 left-0 w-full" viewBox="0 0 220 9" preserveAspectRatio="none" aria-hidden="true"><path d="M3 7C60 2 160 2 217 6" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" opacity="0.55" /></svg>
+                        </span>
                     </h1>
                     <p class="mt-4 max-w-xl text-[16.5px] leading-relaxed text-primary-light">
                         Nepal's all-in-one platform for Loksewa, banking, teaching, security, health and
                         entrance examinations — structured courses, live classes, free mock tests and
                         smart analytics, in Nepali and English.
                     </p>
-                    <form class="mt-7 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-1.5 shadow-xl" role="search" @submit.prevent="heroSearch">
+                    <form class="mt-8 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-1.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.45)] ring-1 ring-white/40 transition-shadow duration-300 focus-within:shadow-[0_24px_48px_-12px_rgba(245,158,11,0.35)] focus-within:ring-4 focus-within:ring-accent/40" role="search" @submit.prevent="heroSearch">
                         <label class="sr-only" for="hero-search">Search examinations, courses and mock tests</label>
                         <svg class="ml-2.5 h-5 w-5 shrink-0 text-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" stroke-linecap="round" />
@@ -141,52 +147,63 @@ const demoStories = [
                         <input id="hero-search" v-model="heroQuery" type="search"
                             placeholder="कुन परीक्षाको तयारी गर्दै हुनुहुन्छ?"
                             class="min-h-[48px] min-w-0 flex-1 bg-transparent text-[15.5px] text-heading outline-none placeholder:text-body" />
-                        <button type="submit" class="min-h-[48px] shrink-0 rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary-dark">Search</button>
+                        <button type="submit" class="btn-lift min-h-[48px] shrink-0 rounded-xl bg-gradient-to-r from-primary to-navy px-5 text-sm font-bold text-white">Search</button>
                     </form>
                     <div class="mt-5 flex flex-wrap gap-3">
-                        <Link href="/courses" class="inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-bold text-navy shadow-lg transition hover:-translate-y-0.5 hover:bg-amber-400">
+                        <Link href="/courses" class="btn-lift inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-bold text-navy shadow-lg shadow-accent/25 hover:bg-amber-400">
                             Explore Courses
-                            <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                            <svg class="arrow-move h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                         </Link>
-                        <Link href="/mock-tests?free=1" class="inline-flex min-h-[52px] items-center rounded-xl border border-white/35 bg-white/5 px-6 text-[15px] font-bold text-white transition hover:-translate-y-0.5 hover:bg-white/15">
+                        <Link href="/mock-tests?free=1" class="btn-lift inline-flex min-h-[52px] items-center rounded-xl border border-white/35 bg-white/5 px-6 text-[15px] font-bold text-white backdrop-blur hover:border-white/60 hover:bg-white/15">
                             Start Free Mock Test
                         </Link>
                     </div>
                     <ul class="mt-7 flex flex-wrap gap-2 text-[13px] font-semibold text-primary-light">
-                        <li class="rounded-full bg-white/10 px-3 py-1.5">Nepali + English</li>
-                        <li class="rounded-full bg-white/10 px-3 py-1.5">Free mock tests</li>
-                        <li class="rounded-full bg-white/10 px-3 py-1.5">Live classes</li>
-                        <li class="rounded-full bg-white/10 px-3 py-1.5">Performance analytics</li>
+                        <li class="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Nepali + English</li>
+                        <li class="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Free mock tests</li>
+                        <li class="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Live classes</li>
+                        <li class="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Performance analytics</li>
                     </ul>
                 </div>
                 <div class="relative mx-auto w-full max-w-[560px]">
+                    <div class="hero-float pointer-events-none absolute -left-2 top-6 z-10 hidden items-center gap-2.5 rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-xl backdrop-blur sm:flex lg:-left-8" aria-hidden="true">
+                        <span class="live-dot h-2.5 w-2.5 rounded-full bg-red-600" />
+                        <span class="text-[13px] font-bold leading-tight text-heading">Live Classes<br /><span class="font-medium text-body">with your teachers</span></span>
+                    </div>
+                    <div class="hero-float-slow pointer-events-none absolute -right-2 bottom-14 z-10 hidden items-center gap-2.5 rounded-2xl bg-white/95 px-3.5 py-2.5 shadow-xl backdrop-blur sm:flex lg:-right-6" aria-hidden="true">
+                        <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-100 text-accent-dark">
+                            <svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1" fill="currentColor" /></svg>
+                        </span>
+                        <span class="text-[13px] font-bold leading-tight text-heading">Free Mock Tests<br /><span class="font-medium text-body">instant results</span></span>
+                    </div>
                     <HeroIllustration />
                     <p class="mt-1 text-center text-[12px] text-primary-light/70">Illustrative artwork — live classes, mock tests and current affairs in one place.</p>
                 </div>
             </div>
+            <div class="dhaka-strip relative" aria-hidden="true" />
         </section>
 
         <!-- Promo banner slider (admin-managed) -->
         <section v-if="current" class="bg-surface" aria-label="Announcements">
             <div class="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 lg:px-8"
                 @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
-                <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary to-navy text-white shadow-lg">
+                <div class="group relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary to-navy text-white shadow-lg transition-shadow duration-300 hover:shadow-2xl">
                     <img v-if="current.image_url" :src="current.image_url" :alt="current.image_alt || current.title_en || ''"
-                        loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-35" />
+                        loading="lazy" class="absolute inset-0 h-full w-full object-cover opacity-35 transition-transform duration-700 group-hover:scale-105" />
                     <div class="relative flex flex-wrap items-center justify-between gap-4 px-6 py-7 sm:px-10">
                         <div class="max-w-2xl">
                             <h2 class="text-white">{{ current.title_en }}</h2>
                             <p v-if="current.subtitle_en" class="mt-1.5 text-primary-light">{{ current.subtitle_en }}</p>
                         </div>
                         <Link v-if="current.link_url" :href="current.link_url"
-                            class="inline-flex min-h-[48px] items-center rounded-xl bg-accent px-5 text-sm font-bold text-navy transition hover:bg-amber-400">
+                            class="btn-lift inline-flex min-h-[48px] items-center gap-1.5 rounded-xl bg-accent px-5 text-sm font-bold text-navy shadow-lg hover:bg-amber-400">
                             {{ current.button_label_en || 'Learn more' }}
                         </Link>
                     </div>
                 </div>
                 <div v-if="banners.length > 1" class="mt-3 flex justify-center gap-2">
                     <button v-for="(b, i) in banners" :key="b.id" type="button"
-                        class="h-2.5 rounded-full transition-all" :class="i === slide ? 'w-8 bg-primary' : 'w-2.5 bg-line'"
+                        class="h-2.5 rounded-full transition-all duration-300 hover:bg-primary/60" :class="i === slide ? 'w-8 bg-primary' : 'w-2.5 bg-line'"
                         :aria-label="`Go to banner ${i + 1}`" :aria-current="i === slide" @click="go(i)" />
                 </div>
             </div>
@@ -194,27 +211,27 @@ const demoStories = [
 
         <!-- ============ EXAM CATEGORIES ============ -->
         <section class="bg-surface">
-            <div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <Reveal>
                     <SectionHeading eyebrow="Exam Categories" title="Choose Your Examination"
                         subtitle="Preparation paths for Nepal's most competitive examinations."
                         link-href="/examinations" link-label="All examinations" />
                 </Reveal>
-                <Reveal>
+                <Reveal class="reveal-stagger">
                     <div class="scrollbar-hide -mx-4 flex snap-x gap-4 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 lg:grid lg:grid-cols-4 lg:overflow-visible xl:grid-cols-5">
                         <article v-for="cat in examCategories" :key="cat.key"
-                            class="group flex w-[240px] shrink-0 snap-start flex-col rounded-2xl border border-line bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-primary/40 hover:shadow-lg lg:w-auto">
-                            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-light text-primary transition group-hover:bg-primary group-hover:text-white">
+                            class="group pm-card relative flex w-[240px] shrink-0 snap-start flex-col overflow-hidden rounded-3xl border border-line bg-white p-5 shadow-[0_2px_10px_rgba(11,37,69,0.05)] before:absolute before:inset-x-0 before:top-0 before:h-1 before:origin-left before:scale-x-0 before:bg-gradient-to-r before:from-accent before:to-primary before:transition-transform before:duration-300 hover:before:scale-x-100 lg:w-auto">
+                            <span class="icon-pop flex h-12 w-12 items-center justify-center rounded-2xl bg-primary-light text-primary group-hover:bg-gradient-to-br group-hover:from-primary group-hover:to-navy group-hover:text-white group-hover:shadow-lg group-hover:shadow-primary/30">
                                 <CategoryIcon :name="cat.icon" class="h-6 w-6" />
                             </span>
-                            <h3 class="mt-3.5">{{ cat.title_en }}</h3>
+                            <h3 class="mt-3.5 tracking-tight">{{ cat.title_en }}</h3>
                             <p class="text-[13px] font-medium text-body">{{ cat.title_ne }}</p>
                             <p class="mt-1.5 flex-1 text-sm leading-relaxed">{{ cat.description }}</p>
                             <p v-if="cat.count" class="mt-2 text-[13px] font-semibold text-primary">{{ cat.count }} courses & tests</p>
                             <div class="mt-3.5 flex items-center gap-4 border-t border-line pt-3.5 text-sm font-bold">
                                 <Link :href="cat.href" class="inline-flex min-h-[36px] items-center gap-1 text-primary hover:text-primary-dark">
                                     Explore
-                                    <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                    <svg class="arrow-move h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                                 </Link>
                                 <Link :href="cat.tests_href" class="inline-flex min-h-[36px] items-center text-body hover:text-primary">Mock tests</Link>
                             </div>
@@ -226,25 +243,25 @@ const demoStories = [
 
         <!-- ============ POPULAR COURSES ============ -->
         <section class="bg-white">
-            <div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <Reveal>
                     <SectionHeading eyebrow="Popular Courses" title="Learn From Verified Teachers"
                         subtitle="Structured courses with lessons, assignments, live classes and certificates."
                         link-href="/courses" link-label="All courses" />
                 </Reveal>
-                <Reveal v-if="popularCourses.length">
+                <Reveal v-if="popularCourses.length" class="reveal-stagger">
                     <div class="scrollbar-hide -mx-4 flex snap-x gap-5 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0">
                         <div v-for="course in popularCourses" :key="course.id" class="w-[300px] shrink-0 snap-start sm:w-[330px]">
                             <CourseCard :course="course" />
                         </div>
                     </div>
                 </Reveal>
-                <div v-else class="rounded-3xl border border-dashed border-line bg-surface px-6 py-12 text-center">
+                <div v-else class="rounded-3xl border border-dashed border-line bg-surface px-6 py-12 text-center transition-colors duration-300 hover:border-primary/40">
                     <h3>Courses are being prepared</h3>
                     <p class="mx-auto mt-2 max-w-md text-sm">New courses from verified teachers are on the way. Meanwhile, explore test packages and free mock tests.</p>
                     <div class="mt-5 flex flex-wrap justify-center gap-3">
-                        <Link href="/packages" class="inline-flex min-h-[48px] items-center rounded-xl bg-primary px-5 text-sm font-bold text-white hover:bg-primary-dark">Browse Packages</Link>
-                        <Link href="/mock-tests?free=1" class="inline-flex min-h-[48px] items-center rounded-xl border border-line bg-white px-5 text-sm font-bold text-primary">Free Mock Tests</Link>
+                        <Link href="/packages" class="btn-lift inline-flex min-h-[48px] items-center rounded-xl bg-gradient-to-r from-primary to-navy px-5 text-sm font-bold text-white shadow-md">Browse Packages</Link>
+                        <Link href="/mock-tests?free=1" class="btn-lift inline-flex min-h-[48px] items-center rounded-xl border border-line bg-white px-5 text-sm font-bold text-primary hover:border-primary">Free Mock Tests</Link>
                     </div>
                 </div>
             </div>
@@ -252,7 +269,7 @@ const demoStories = [
 
         <!-- ============ LIVE CLASSES ============ -->
         <section class="bg-navy">
-            <div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <Reveal>
                     <SectionHeading dark eyebrow="Live Classes" title="Learn Live, Ask Directly"
                         subtitle="Join scheduled classes with your teachers, or catch up with recordings." />
@@ -260,16 +277,16 @@ const demoStories = [
                 <div class="mb-6 inline-flex rounded-xl bg-white/10 p-1" role="tablist" aria-label="Live class tabs">
                     <button v-for="tab in [{k:'upcoming',l:'Upcoming'},{k:'recorded',l:'Recorded'}]" :key="tab.k" type="button" role="tab"
                         :aria-selected="liveTab === tab.k"
-                        class="min-h-[44px] rounded-lg px-5 text-sm font-bold transition"
+                        class="min-h-[44px] rounded-lg px-5 text-sm font-bold transition-all duration-300"
                         :class="liveTab === tab.k ? 'bg-accent text-navy' : 'text-white hover:bg-white/10'"
                         @click="liveTab = tab.k">{{ tab.l }}</button>
                 </div>
                 <div v-if="liveList.length" class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <article v-for="live in liveList" :key="live.id"
-                        class="flex flex-col rounded-2xl bg-white p-5 shadow-lg transition duration-300 hover:-translate-y-1">
+                        class="group pm-card flex flex-col rounded-3xl bg-white p-5 shadow-lg">
                         <div class="flex items-center gap-2">
                             <span v-if="live.is_live" class="inline-flex items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">
-                                <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-white" aria-hidden="true" /> Live
+                                <span class="live-pulse h-1.5 w-1.5 rounded-full bg-white" aria-hidden="true" /> Live
                             </span>
                             <span v-else-if="liveTab === 'recorded'" class="rounded-full bg-primary-light px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-primary-dark">Recording</span>
                             <span v-else class="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-800">Upcoming</span>
@@ -284,8 +301,8 @@ const demoStories = [
                         </p>
                         <div class="mt-auto pt-4">
                             <Link :href="liveTab === 'recorded' ? live.recording_href : live.join_href"
-                                class="flex min-h-[48px] items-center justify-center rounded-xl text-sm font-bold transition"
-                                :class="live.is_live ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-primary text-white hover:bg-primary-dark'">
+                                class="btn-lift flex min-h-[48px] items-center justify-center gap-1.5 rounded-xl text-sm font-bold"
+                                :class="live.is_live ? 'bg-red-600 text-white hover:bg-red-700' : 'bg-gradient-to-r from-primary to-navy text-white'">
                                 {{ liveTab === 'recorded' ? 'Watch Recording' : 'Join Class' }}
                             </Link>
                             <p class="mt-2 text-center text-[12px] text-body">For enrolled students — login required.</p>
@@ -297,51 +314,51 @@ const demoStories = [
                     <p class="mx-auto mt-2 max-w-md text-sm text-primary-light">
                         Live classes appear here when teachers schedule them inside their courses.
                     </p>
-                    <Link href="/courses" class="mt-5 inline-flex min-h-[48px] items-center rounded-xl bg-accent px-5 text-sm font-bold text-navy hover:bg-amber-400">Explore Courses</Link>
+                    <Link href="/courses" class="btn-lift mt-5 inline-flex min-h-[48px] items-center rounded-xl bg-accent px-5 text-sm font-bold text-navy shadow-lg hover:bg-amber-400">Explore Courses</Link>
                 </div>
             </div>
         </section>
 
         <!-- ============ FREE MOCK TESTS ============ -->
         <section class="bg-surface">
-            <div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <Reveal>
                     <SectionHeading eyebrow="Free Mock Tests" title="Practice Like the Real Exam"
                         subtitle="Timed tests with instant results, subject analysis and weak-topic detection."
                         link-href="/mock-tests" link-label="All mock tests" />
                 </Reveal>
-                <Reveal>
+                <Reveal class="reveal-stagger">
                     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
                         <Link v-for="card in mockCards" :key="card.title" :href="card.href"
-                            class="group rounded-2xl border border-line bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-lg">
-                            <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-accent-dark transition group-hover:bg-accent group-hover:text-navy">
-                                <CategoryIcon :name="card.icon" class="h-5.5 w-5.5 h-[22px] w-[22px]" />
+                            class="group pm-card rounded-3xl border border-line bg-white p-5 shadow-[0_2px_10px_rgba(11,37,69,0.05)] hover:border-accent/70">
+                            <span class="icon-pop flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-accent-dark group-hover:bg-accent group-hover:text-navy group-hover:shadow-lg group-hover:shadow-accent/40">
+                                <CategoryIcon :name="card.icon" class="h-[22px] w-[22px]" />
                             </span>
                             <h3 class="mt-3 text-[16px]">{{ card.title }}</h3>
                             <p class="mt-1 text-sm leading-relaxed">{{ card.text }}</p>
                             <span class="mt-3 inline-flex items-center gap-1 text-sm font-bold text-primary">Start
-                                <svg class="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                <svg class="arrow-move h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </span>
                         </Link>
                     </div>
                 </Reveal>
-                <div v-if="freeTests.length" class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <Reveal v-if="freeTests.length" class="reveal-stagger"><div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <TestCard v-for="test in freeTests" :key="test.id" :test="test" />
-                </div>
+                </div></Reveal>
             </div>
         </section>
 
         <!-- ============ WHY CHOOSE ============ -->
         <section class="bg-white">
-            <div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <Reveal>
                     <SectionHeading eyebrow="Why ParikshyaMantra" title="Built for Nepal's Exam Aspirants" />
                 </Reveal>
-                <Reveal>
+                <Reveal class="reveal-stagger">
                     <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                         <article v-for="card in whyCards" :key="card.title"
-                            class="rounded-2xl border border-line bg-surface p-6 transition duration-300 hover:-translate-y-1 hover:bg-white hover:shadow-lg">
-                            <span class="flex h-12 w-12 items-center justify-center rounded-2xl bg-primary text-white">
+                            class="group pm-card rounded-3xl border border-line bg-surface p-6 hover:bg-white">
+                            <span class="icon-pop flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-navy text-white shadow-md shadow-primary/25">
                                 <CategoryIcon :name="card.icon" class="h-6 w-6" />
                             </span>
                             <h3 class="mt-4">{{ card.title }}</h3>
@@ -354,24 +371,25 @@ const demoStories = [
 
         <!-- ============ RESULTS / SUCCESS STORIES (demo placeholders) ============ -->
         <section class="bg-surface">
-            <div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <Reveal>
                     <SectionHeading eyebrow="Results & Success Stories" title="Your Story Could Be Next"
                         subtitle="Demo placeholders shown below — verified success stories will replace them as results are confirmed." />
                 </Reveal>
-                <Reveal>
+                <Reveal class="reveal-stagger">
                     <div class="grid gap-5 md:grid-cols-3">
                         <article v-for="(story, i) in demoStories" :key="i"
-                            class="relative rounded-2xl border border-line bg-white p-6 shadow-sm">
+                            class="group pm-card relative overflow-hidden rounded-3xl border border-line bg-white p-6 shadow-[0_2px_10px_rgba(11,37,69,0.05)]">
                             <span class="absolute right-4 top-4 rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-800">Demo placeholder</span>
-                            <span class="flex h-14 w-14 items-center justify-center rounded-full bg-primary-light text-lg font-extrabold text-primary-dark" aria-hidden="true">DS</span>
+                            <span class="icon-pop flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primary-light to-white text-lg font-extrabold text-primary-dark ring-2 ring-primary-light" aria-hidden="true">DS</span>
+                            <span class="pointer-events-none absolute -bottom-6 right-3 select-none text-[110px] font-extrabold leading-none text-primary/5" aria-hidden="true">&rdquo;</span>
                             <h3 class="mt-4">Demo Student</h3>
                             <p class="text-sm font-semibold text-primary">{{ story.category }}</p>
                             <p class="mt-1 text-sm font-medium text-body">{{ story.achievement }}</p>
                             <p class="mt-3 text-sm leading-relaxed">“{{ story.text }}”</p>
-                            <Link href="/register" class="mt-4 inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark">
+                            <Link href="/register" class="group mt-4 inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-primary transition-colors hover:text-primary-dark">
                                 Start your preparation
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                <svg class="arrow-move h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </Link>
                         </article>
                     </div>
@@ -381,7 +399,7 @@ const demoStories = [
 
         <!-- ============ STUDY MATERIALS ============ -->
         <section class="bg-white">
-            <div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <Reveal>
                     <SectionHeading eyebrow="Study Materials" title="Notes, PDFs & Current Affairs"
                         subtitle="Free and premium resources mapped to your examination and syllabus."
@@ -390,14 +408,14 @@ const demoStories = [
                 <Reveal>
                     <div class="scrollbar-hide -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
                         <Link v-for="card in materialCards" :key="card.title" :href="card.href"
-                            class="inline-flex min-h-[52px] shrink-0 items-center gap-2.5 rounded-2xl border border-line bg-surface px-4 text-[15px] font-semibold text-heading transition hover:-translate-y-0.5 hover:border-primary hover:text-primary">
-                            <CategoryIcon :name="card.icon" class="h-5 w-5 text-primary" />{{ card.title }}
+                            class="group btn-lift inline-flex min-h-[52px] shrink-0 items-center gap-2.5 rounded-2xl border border-line bg-surface px-4 text-[15px] font-semibold text-heading hover:border-primary/60 hover:bg-white hover:text-primary">
+                            <CategoryIcon :name="card.icon" class="icon-pop h-5 w-5 text-primary" />{{ card.title }}
                         </Link>
                     </div>
                 </Reveal>
-                <div v-if="latestMaterials.length" class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                <Reveal v-if="latestMaterials.length" class="reveal-stagger"><div class="mt-7 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                     <article v-for="m in latestMaterials" :key="m.id"
-                        class="flex flex-col rounded-2xl border border-line bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+                        class="group pm-card flex flex-col rounded-3xl border border-line bg-white p-5 shadow-[0_2px_10px_rgba(11,37,69,0.05)]">
                         <div class="flex items-center gap-2">
                             <span class="rounded-full bg-primary-light px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-primary-dark">{{ (m.material_type || 'resource').toUpperCase() }}</span>
                             <span v-if="m.access_level === 'free'" class="rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-emerald-800">Free</span>
@@ -409,20 +427,20 @@ const demoStories = [
                         <div class="mt-auto pt-4">
                             <Link :href="m.href" class="inline-flex min-h-[44px] items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark">
                                 View resource
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                <svg class="arrow-move h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </Link>
                         </div>
                     </article>
-                </div>
+                </div></Reveal>
             </div>
         </section>
 
         <!-- ============ BECOME AN INSTRUCTOR ============ -->
         <section class="relative overflow-hidden bg-navy">
             <div class="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/20 blur-3xl" aria-hidden="true" />
-            <div class="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-4 py-14 sm:px-6 lg:grid-cols-[1.3fr_1fr] lg:px-8">
+            <div class="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-4 py-16 sm:px-6 lg:py-20 lg:grid-cols-[1.3fr_1fr] lg:px-8">
                 <Reveal>
-                    <p class="text-[13px] font-bold uppercase tracking-[0.14em] text-accent">Become an Instructor</p>
+                    <p class="flex items-center gap-2.5 text-[12.5px] font-extrabold uppercase tracking-[0.16em] text-accent"><span class="h-[3px] w-7 rounded-full bg-accent" aria-hidden="true" />Become an Instructor</p>
                     <h2 class="mt-2 text-white">Share Your Knowledge. Inspire Nepal.</h2>
                     <p class="mt-3 max-w-xl text-[15.5px] leading-relaxed text-primary-light">
                         Teach Loksewa, banking, entrance and professional-exam aspirants across Nepal.
@@ -430,18 +448,18 @@ const demoStories = [
                         with transparent earnings and payouts.
                     </p>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <Link href="/applications/teacher" class="inline-flex min-h-[52px] items-center rounded-xl bg-accent px-6 text-[15px] font-bold text-navy transition hover:-translate-y-0.5 hover:bg-amber-400">
+                        <Link href="/applications/teacher" class="btn-lift inline-flex min-h-[52px] items-center gap-2 rounded-xl bg-accent px-6 text-[15px] font-bold text-navy shadow-lg shadow-accent/25 hover:bg-amber-400">
                             Become an Instructor
                         </Link>
-                        <Link href="/page/about" class="inline-flex min-h-[52px] items-center rounded-xl border border-white/35 px-6 text-[15px] font-bold text-white transition hover:bg-white/10">
+                        <Link href="/page/about" class="btn-lift inline-flex min-h-[52px] items-center rounded-xl border border-white/35 px-6 text-[15px] font-bold text-white hover:border-white/60 hover:bg-white/10">
                             About ParikshyaMantra
                         </Link>
                     </div>
                 </Reveal>
-                <Reveal>
+                <Reveal :delay="140">
                     <ul class="space-y-3">
                         <li v-for="benefit in ['Your own course and mock-test studio', 'Live classes with enrolled students', 'Transparent commission and payout requests', 'Student analytics and assignment grading']" :key="benefit"
-                            class="flex items-start gap-3 rounded-2xl bg-white/5 px-4 py-3.5 text-[15px] font-medium text-white">
+                            class="group flex items-start gap-3 rounded-2xl border border-white/5 bg-white/5 px-4 py-3.5 text-[15px] font-medium text-white transition-all duration-300 hover:translate-x-1.5 hover:border-accent/40 hover:bg-white/10">
                             <span class="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent text-navy">
                                 <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </span>{{ benefit }}
@@ -453,7 +471,7 @@ const demoStories = [
 
         <!-- ============ LATEST UPDATES ============ -->
         <section class="bg-surface">
-            <div class="mx-auto w-full max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+            <div class="mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20">
                 <Reveal>
                     <SectionHeading eyebrow="Latest Updates" title="Vacancies, Notices & Results"
                         subtitle="Government vacancy announcements, examination notices, admit cards and results."
@@ -462,20 +480,20 @@ const demoStories = [
                 <div class="mb-6 inline-flex rounded-xl border border-line bg-white p-1" role="tablist" aria-label="Updates tabs">
                     <button v-for="tab in [{k:'notices',l:'Notices & Vacancies'},{k:'affairs',l:'Current Affairs'}]" :key="tab.k" type="button" role="tab"
                         :aria-selected="updateTab === tab.k"
-                        class="min-h-[44px] rounded-lg px-4 text-sm font-bold transition sm:px-5"
+                        class="min-h-[44px] rounded-lg px-4 text-sm font-bold transition-all duration-300 sm:px-5"
                         :class="updateTab === tab.k ? 'bg-primary text-white' : 'text-heading hover:bg-surface'"
                         @click="updateTab = tab.k">{{ tab.l }}</button>
                 </div>
                 <div v-if="updateTab === 'notices'">
                     <div v-if="latestNotices.length" class="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-                        <article v-for="n in latestNotices" :key="n.id" class="rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                        <article v-for="n in latestNotices" :key="n.id" class="group pm-card rounded-3xl border border-line bg-white p-5 shadow-[0_2px_10px_rgba(11,37,69,0.05)]">
                             <div class="flex items-center gap-2">
                                 <span class="rounded-full bg-amber-100 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-amber-800">{{ noticeLabel(n.type) }}</span>
                                 <span class="text-[13px] text-body">{{ fmtDate(n.published_at) }}</span>
                             </div>
                             <h3 class="mt-2.5 line-clamp-2 text-[16px]">{{ n.title_en }}</h3>
                             <Link :href="`/notices/${n.slug}`" class="mt-3 inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark">Read notice
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                <svg class="arrow-move h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </Link>
                         </article>
                     </div>
@@ -483,11 +501,11 @@ const demoStories = [
                 </div>
                 <div v-else>
                     <div v-if="currentAffairs.length" class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-                        <article v-for="a in currentAffairs" :key="a.id" class="rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                        <article v-for="a in currentAffairs" :key="a.id" class="group pm-card rounded-3xl border border-line bg-white p-5 shadow-[0_2px_10px_rgba(11,37,69,0.05)]">
                             <span class="text-[13px] font-semibold text-accent-dark">{{ fmtDate(a.affairs_date || a.published_at) }}</span>
                             <h3 class="mt-2 line-clamp-3 text-[16px]">{{ a.title_en }}</h3>
                             <Link :href="`/current-affairs/${a.slug}`" class="mt-3 inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark">Read more
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                <svg class="arrow-move h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </Link>
                         </article>
                     </div>
@@ -496,12 +514,12 @@ const demoStories = [
                 <div v-if="latestArticles.length" class="mt-10">
                     <h3 class="mb-4">From the Blog</h3>
                     <div class="grid gap-4 md:grid-cols-3">
-                        <article v-for="a in latestArticles" :key="a.id" class="rounded-2xl border border-line bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+                        <article v-for="a in latestArticles" :key="a.id" class="group pm-card rounded-3xl border border-line bg-white p-5 shadow-[0_2px_10px_rgba(11,37,69,0.05)]">
                             <span class="text-[13px] text-body">{{ fmtDate(a.published_at) }}</span>
                             <h3 class="mt-1.5 line-clamp-2 text-[16px]">{{ a.title_en }}</h3>
                             <p v-if="a.excerpt_en" class="mt-1.5 line-clamp-2 text-sm">{{ a.excerpt_en }}</p>
                             <Link :href="`/blog/${a.slug}`" class="mt-3 inline-flex min-h-[40px] items-center gap-1 text-sm font-bold text-primary hover:text-primary-dark">Read article
-                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                                <svg class="arrow-move h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                             </Link>
                         </article>
                     </div>
@@ -511,9 +529,9 @@ const demoStories = [
 
         <!-- ============ APP PROMOTION ============ -->
         <section class="bg-white">
-            <div class="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-2 lg:px-8">
+            <div class="mx-auto grid w-full max-w-7xl items-center gap-10 px-4 py-16 sm:px-6 lg:py-20 lg:grid-cols-2 lg:px-8">
                 <Reveal>
-                    <p class="text-[13px] font-bold uppercase tracking-[0.14em] text-accent-dark">Mobile App — Coming Soon</p>
+                    <p class="flex items-center gap-2.5 text-[12.5px] font-extrabold uppercase tracking-[0.16em] text-accent-dark"><span class="h-[3px] w-7 rounded-full bg-accent" aria-hidden="true" />Mobile App — Coming Soon</p>
                     <h2 class="mt-2">ParikshyaMantra in Your Pocket</h2>
                     <p class="mt-3 max-w-lg text-[15.5px] leading-relaxed">
                         Our mobile app is in development: daily quizzes, offline notes, mock tests and
@@ -530,25 +548,25 @@ const demoStories = [
                         <div class="min-w-0 flex-1">
                             <label class="sr-only" for="waitlist-email">Email address for app launch notification</label>
                             <input id="waitlist-email" v-model="waitlist.email" type="email" required placeholder="Your email address"
-                                class="min-h-[52px] w-full rounded-xl border border-line bg-surface px-4 text-[15px] text-heading outline-none focus:border-primary" />
+                                class="search-pill min-h-[52px] w-full rounded-xl border border-line bg-surface px-4 text-[15px] text-heading outline-none focus:border-primary focus:bg-white" />
                             <p v-if="waitlist.errors.email" class="mt-1.5 text-sm font-medium text-red-700">{{ waitlist.errors.email }}</p>
                         </div>
                         <button type="submit" :disabled="waitlist.processing"
-                            class="min-h-[52px] shrink-0 rounded-xl bg-primary px-5 text-sm font-bold text-white transition hover:bg-primary-dark disabled:opacity-60">
+                            class="btn-lift min-h-[52px] shrink-0 rounded-xl bg-gradient-to-r from-primary to-navy px-5 text-sm font-bold text-white shadow-md disabled:opacity-60">
                             Notify Me
                         </button>
                     </form>
                 </Reveal>
-                <Reveal>
-                    <div class="relative mx-auto w-[260px]" aria-hidden="true">
+                <Reveal :delay="140">
+                    <div class="hero-float-slow relative mx-auto w-[260px]" aria-hidden="true">
                         <div class="rounded-[2.2rem] border-[10px] border-navy bg-surface shadow-2xl">
                             <div class="rounded-[1.6rem] bg-gradient-to-b from-navy to-primary px-5 pb-6 pt-5 text-white">
                                 <p class="text-[11px] font-bold uppercase tracking-widest text-accent">ParikshyaMantra</p>
                                 <p class="mt-2 text-lg font-extrabold leading-snug">अब तयारी स्मार्ट,<br />सफलता निश्चित!</p>
                                 <div class="mt-4 rounded-xl bg-white/12 bg-white/10 px-3.5 py-3 text-[13px] font-semibold">Daily Quiz · 10 questions</div>
-                                <div class="mt-2.5 rounded-xl bg-white px-3.5 py-3 text-[13px] font-bold text-navy">Loksewa Mock Test</div>
+                                <div class="mt-2.5 rounded-xl bg-white px-3.5 py-3 text-[13px] font-bold text-navy shadow-md">Loksewa Mock Test</div>
                                 <div class="mt-2.5 rounded-xl bg-white/10 px-3.5 py-3 text-[13px] font-semibold">Current Affairs</div>
-                                <div class="mt-4 h-2 overflow-hidden rounded-full bg-white/20"><div class="h-full w-2/3 rounded-full bg-accent" /></div>
+                                <div class="mt-4 h-2 overflow-hidden rounded-full bg-white/20"><div class="h-full w-2/3 rounded-full bg-gradient-to-r from-accent to-amber-300" /></div>
                                 <p class="mt-1.5 text-[11px] text-primary-light">Study plan progress</p>
                             </div>
                         </div>

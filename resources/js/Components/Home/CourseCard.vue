@@ -13,24 +13,26 @@ const duration = computed(() => {
 const initials = computed(() => (props.course.title_en || 'PM').split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase());
 </script>
 <template>
-    <article class="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <article class="group pm-card flex h-full flex-col overflow-hidden rounded-3xl border border-line bg-white shadow-[0_2px_10px_rgba(11,37,69,0.05)]">
         <Link :href="course.href" class="relative block aspect-[16/9] overflow-hidden" :aria-label="course.title_en">
             <img v-if="course.thumbnail_url" :src="course.thumbnail_url" :alt="course.title_en" loading="lazy"
-                class="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-            <div v-else class="flex h-full w-full items-center justify-center bg-gradient-to-br from-navy via-primary to-primary-dark">
-                <span class="text-4xl font-extrabold tracking-wide text-white/90">{{ initials }}</span>
+                class="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110" />
+            <div v-else class="relative flex h-full w-full items-center justify-center overflow-hidden bg-gradient-to-br from-navy via-primary to-primary-dark">
+                <span class="absolute -right-8 -top-10 h-32 w-32 rounded-full bg-accent/25 blur-2xl transition-transform duration-700 group-hover:scale-150" aria-hidden="true" />
+                <span class="relative text-4xl font-extrabold tracking-wide text-white/90 transition-transform duration-500 group-hover:scale-110">{{ initials }}</span>
                 <CategoryIcon name="book" class="absolute bottom-3 right-3 h-8 w-8 text-white/30" />
             </div>
             <span v-if="course.access_type === 'free'"
                 class="absolute left-3 top-3 rounded-full bg-emerald-600 px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-white">Free</span>
             <span v-else-if="course.discount_percent"
                 class="absolute left-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-navy">{{ course.discount_percent }}% off</span>
-            <span v-if="course.category" class="absolute bottom-3 left-3 rounded-full bg-navy/85 px-2.5 py-1 text-[11px] font-semibold text-white">
+            <span class="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-navy/45 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" aria-hidden="true" />
+            <span v-if="course.category" class="absolute bottom-3 left-3 rounded-full bg-navy/85 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
                 {{ course.category.name_en }}
             </span>
         </Link>
-        <div class="flex flex-1 flex-col p-4">
-            <Link :href="course.href" class="line-clamp-2 text-[16px] font-bold leading-snug text-heading hover:text-primary">
+        <div class="flex flex-1 flex-col p-5">
+            <Link :href="course.href" class="line-clamp-2 text-[16px] font-bold leading-snug tracking-tight text-heading transition-colors hover:text-primary">
                 {{ course.title_en }}
             </Link>
             <p v-if="course.title_ne" class="mt-0.5 line-clamp-1 text-[13px]">{{ course.title_ne }}</p>
@@ -58,8 +60,9 @@ const initials = computed(() => (props.course.title_en || 'PM').split(/\s+/).sli
                     </template>
                 </div>
                 <Link :href="course.href"
-                    class="inline-flex min-h-[44px] items-center rounded-xl bg-accent px-4 text-sm font-bold text-navy transition hover:bg-amber-400">
+                    class="btn-lift inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-accent px-4 text-sm font-bold text-navy shadow-sm hover:bg-amber-400">
                     Enroll Now
+                    <svg class="arrow-move h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                 </Link>
             </div>
         </div>

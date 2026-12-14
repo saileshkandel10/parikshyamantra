@@ -111,3 +111,26 @@ the shared `Seo` component, JSON-LD `Organization` + `WebSite` +
 - Social icons link to the contact page until real URLs are provided.
 - Demo mode remains ON (demo Super Admin on the login page) and the Vercel
   database is still ephemeral — see `docs/DEPLOYMENT.md`.
+
+## Premium polish + rich demo content (2026-12-14)
+
+Navbar redesigned: navy top strip (tagline; Notices / Current Affairs /
+Become an Instructor), white glass sticky bar with scroll shadow, pill nav
+hover with amber underline-grow, refined mega menus with featured Free Mock
+Test panel, expanding search pill, prominent **Login** (navy outline) and
+**Sign Up** (blue→navy gradient) buttons visible on desktop and mobile,
+slide-in mobile drawer with big Login/Sign Up CTAs, active-route indicator.
+Animation system in `resources/css/app.css` (single easing, card lift,
+arrow slide, icon pop, hero float, live pulse, dhaka-pattern strip,
+staggered reveal) with `prefers-reduced-motion` respected.
+
+Demo mode now seeds rich labeled Demo content (idempotent, demo gate only):
+5 examinations, 5 subjects/10 topics, 7 published demo courses (Loksewa
+Kharidar, Banking Assistant, TSC, CEE, Nepal Police, GK+IQ free, Getting
+Started) with sections/lessons and 3 demo teachers, 7 live classes
+(1 live now, 4 upcoming, 2 recorded — relative times refreshed on
+bootstrap), 15 published demo questions, 8 published demo tests (daily
+quiz, Loksewa full mock, subject-wise, previous-year, banking, CEE, paid
+mock, practice), 7 study materials, 6 notices, 3 blog + 3 current
+affairs, 2 packages, 3 banners. Login panel unchanged (8 accounts).
+Disable demo mode before real users/data.
