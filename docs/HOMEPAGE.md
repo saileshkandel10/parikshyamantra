@@ -134,3 +134,13 @@ quiz, Loksewa full mock, subject-wise, previous-year, banking, CEE, paid
 mock, practice), 7 study materials, 6 notices, 3 blog + 3 current
 affairs, 2 packages, 3 banners. Login panel unchanged (8 accounts).
 Disable demo mode before real users/data.
+
+Hero headline uses the user-supplied **Ganess** font (legacy Preeti
+ASCII-mapped, no Unicode Devanagari glyphs): headline converted
+Unicode→Preeti (`ca tof/L :df6{, ;kmntf lgZlrt`, visually verified
+against Mukta rendering; `!` rendered in fallback sans as Ganess maps
+`!` to १), Unicode text kept in `aria-label`/visually-hidden span for
+SEO and screen readers. OTF converted to woff2 (18 KB) via fontTools,
+served at `/fonts/ganess.woff2` (base64 copy in `resources/brand/`
+for the text-only snapshot deployment), `font-display: swap`, preloaded
+on the homepage only. All other Nepali remains Mukta/Noto.

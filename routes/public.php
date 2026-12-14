@@ -37,6 +37,7 @@ Route::name('public.')->group(function () {
         ->middleware('throttle:10,60')->name('app-waitlist');
 
     // Brand logo assets (see BrandAssetController).
+    Route::get('/fonts/{file}', [BrandAssetController::class, 'font'])->name('brand.font');
     Route::get('/images/{file}', [BrandAssetController::class, 'image'])
         ->where('file', '[A-Za-z0-9._-]+')->name('brand.image');
     Route::get('/site.webmanifest', [BrandAssetController::class, 'manifest'])->name('brand.manifest');

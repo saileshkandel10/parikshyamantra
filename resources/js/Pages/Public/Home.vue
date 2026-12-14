@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
-import { Link, router, useForm, usePage } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import PublicLayout from '@/Layouts/PublicLayout.vue';
 import Seo from '@/Components/Seo.vue';
 import Reveal from '@/Components/Home/Reveal.vue';
@@ -107,6 +107,7 @@ const demoStories = [
 
 <template>
     <Seo :seo="seo" :json-ld="jsonLd" />
+    <Head><link rel="preload" href="/fonts/ganess.woff2" as="font" type="font/woff2" crossorigin /></Head>
     <PublicLayout>
         <!-- ============ HERO ============ -->
         <section class="relative overflow-hidden bg-navy text-white">
@@ -128,11 +129,17 @@ const demoStories = [
                         <span class="live-pulse h-2 w-2 rounded-full bg-accent" aria-hidden="true" />
                         Learn. Practice. Achieve.
                     </p>
-                    <h1 class="mt-5 text-[clamp(34px,5.2vw,56px)] font-extrabold leading-[1.12] tracking-tight text-white">
-                        अब तयारी स्मार्ट,<br />
-                        <span class="relative inline-block text-accent">सफलता निश्चित!
+                    <!-- Hero headline in Ganess (legacy Preeti-mapped font):
+                         visible text is Unicode->Preeti converted
+                         (ca tof/L :df6{, ;kmntf lgZlrt), verified visually.
+                         Unicode kept for SEO/screen readers. -->
+                    <h1 class="font-ganess mt-5 text-[clamp(38px,5.6vw,62px)] leading-[1.18] tracking-normal text-white"
+                        aria-label="अब तयारी स्मार्ट, सफलता निश्चित!">
+                        <span class="sr-only">अब तयारी स्मार्ट, सफलता निश्चित!</span>
+                        <span aria-hidden="true">ca tof/L :df6{,<br />
+                        <span class="relative inline-block text-accent">;kmntf lgZlrt<span class="font-sans font-extrabold">!</span>
                             <svg class="absolute -bottom-1.5 left-0 w-full" viewBox="0 0 220 9" preserveAspectRatio="none" aria-hidden="true"><path d="M3 7C60 2 160 2 217 6" fill="none" stroke="#F59E0B" stroke-width="4" stroke-linecap="round" opacity="0.55" /></svg>
-                        </span>
+                        </span></span>
                     </h1>
                     <p class="mt-4 max-w-xl text-[16.5px] leading-relaxed text-primary-light">
                         Nepal's all-in-one platform for Loksewa, banking, teaching, security, health and

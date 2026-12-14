@@ -1,5 +1,17 @@
 @import 'tailwindcss';
 
+/* Ganess (user-supplied) — legacy Preeti ASCII-mapped display font,
+   used ONLY for the homepage hero Nepali headline (converted text in
+   Home.vue). All other Nepali stays Mukta/Noto Sans Devanagari. */
+@font-face {
+    font-family: 'Ganess';
+    src: url('/fonts/ganess.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+.font-ganess { font-family: 'Ganess', 'Mukta', 'Noto Sans Devanagari', sans-serif; font-weight: 400; }
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';

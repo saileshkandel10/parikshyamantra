@@ -32,6 +32,22 @@ class BrandAssetController extends Controller
         return response(base64_decode(trim(file_get_contents($encoded))), 200, $this->headers());
     }
 
+    /** Ganess hero-headline font (user-supplied, legacy Preeti-mapped).
+     *  Binary in public/fonts/ locally; base64 copy served on Vercel. */
+    public function font(string $file): Response
+    {
+        abort_unless($file === 'ganess.woff2', 404);
+        $binary = public_path('fonts/'.$file);
+        $bytes = is_file($binary)
+            ? file_get_contents($binary)
+            : base64_decode(trim((string) @file_get_contents(resource_path('brand/'.$file.'.b64'))));
+        abort_if($bytes === '' || $bytes === false, 404);
+        return response($bytes, 200, [
+            'Content-Type' => 'font/woff2',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+        ]);
+    }
+
     public function manifest(): JsonResponse
     {
         return response()->json([
