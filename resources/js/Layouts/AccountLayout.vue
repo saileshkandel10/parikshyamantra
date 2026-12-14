@@ -14,9 +14,9 @@ const navItems = computed(() => {
     }));
 
     items.push(
-        { label: 'My profile', href: route('profile.show'), active: route().current('profile.*') },
-        { label: 'Become a teacher', href: route('applications.teacher.show'), active: route().current('applications.teacher.*') },
-        { label: 'Register institution', href: route('applications.institution.show'), active: route().current('applications.institution.*') },
+        { label: 'My profile', icon: 'user', href: route('profile.show'), active: route().current('profile.*') },
+        { label: 'Become a teacher', icon: 'graduation-cap', href: route('applications.teacher.show'), active: route().current('applications.teacher.*') },
+        { label: 'Register institution', icon: 'building', href: route('applications.institution.show'), active: route().current('applications.institution.*') },
     );
 
     return items;

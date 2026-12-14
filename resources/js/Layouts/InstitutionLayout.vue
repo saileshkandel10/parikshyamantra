@@ -23,23 +23,23 @@ const navItems = computed(() => {
     if (org) {
         const s = org.slug;
         const cur = (name) => route().current(`institution.org.${name}`);
-        items.push({ label: 'Dashboard', href: route('institution.org.dashboard', s), active: cur('dashboard') });
-        if (can('profile.view')) items.push({ label: 'Profile', href: route('institution.org.profile', s), active: cur('profile') });
-        if (can('members.view')) items.push({ label: 'Members & roles', href: route('institution.org.members', s), active: cur('members') });
-        if (can('students.view')) items.push({ label: 'Students', href: route('institution.org.students', s), active: route().current('institution.org.students*') });
-        if (can('groups.view')) items.push({ label: 'Groups / batches', href: route('institution.org.groups', s), active: route().current('institution.org.groups*') });
-        if (can('teachers.view')) items.push({ label: 'Teachers', href: route('institution.org.teachers', s), active: cur('teachers') });
-        if (can('courses.view')) items.push({ label: 'Courses', href: route('institution.org.courses', s), active: cur('courses') });
-        if (can('tests.view')) items.push({ label: 'Tests', href: route('institution.org.tests', s), active: cur('tests') });
-        if (can('schedules.view')) items.push({ label: 'Schedules', href: route('institution.org.schedules', s), active: cur('schedules') });
-        if (can('attendance.view')) items.push({ label: 'Attendance', href: route('institution.org.attendance', s), active: cur('attendance') });
-        if (can('analytics.view')) items.push({ label: 'Analytics', href: route('institution.org.analytics', s), active: cur('analytics') });
-        if (can('reports.view')) items.push({ label: 'Reports', href: route('institution.org.reports', s), active: cur('reports') });
-        if (can('subscription.view')) items.push({ label: 'Subscription', href: route('institution.org.subscription', s), active: cur('subscription') });
-        if (can('invoices.view')) items.push({ label: 'Invoices', href: route('institution.org.invoices', s), active: route().current('institution.org.invoices*') });
+        items.push({ label: 'Dashboard', icon: 'dashboard', href: route('institution.org.dashboard', s), active: cur('dashboard') });
+        if (can('profile.view')) items.push({ label: 'Profile', icon: 'user', href: route('institution.org.profile', s), active: cur('profile') });
+        if (can('members.view')) items.push({ label: 'Members & roles', icon: 'shield', href: route('institution.org.members', s), active: cur('members') });
+        if (can('students.view')) items.push({ label: 'Students', icon: 'users', href: route('institution.org.students', s), active: route().current('institution.org.students*') });
+        if (can('groups.view')) items.push({ label: 'Groups / batches', icon: 'users', href: route('institution.org.groups', s), active: route().current('institution.org.groups*') });
+        if (can('teachers.view')) items.push({ label: 'Teachers', icon: 'graduation-cap', href: route('institution.org.teachers', s), active: cur('teachers') });
+        if (can('courses.view')) items.push({ label: 'Courses', icon: 'play-circle', href: route('institution.org.courses', s), active: cur('courses') });
+        if (can('tests.view')) items.push({ label: 'Tests', icon: 'clipboard-check', href: route('institution.org.tests', s), active: cur('tests') });
+        if (can('schedules.view')) items.push({ label: 'Schedules', icon: 'calendar', href: route('institution.org.schedules', s), active: cur('schedules') });
+        if (can('attendance.view')) items.push({ label: 'Attendance', icon: 'user-check', href: route('institution.org.attendance', s), active: cur('attendance') });
+        if (can('analytics.view')) items.push({ label: 'Analytics', icon: 'chart-line', href: route('institution.org.analytics', s), active: cur('analytics') });
+        if (can('reports.view')) items.push({ label: 'Reports', icon: 'chart-bar', href: route('institution.org.reports', s), active: cur('reports') });
+        if (can('subscription.view')) items.push({ label: 'Subscription', icon: 'refresh', href: route('institution.org.subscription', s), active: cur('subscription') });
+        if (can('invoices.view')) items.push({ label: 'Invoices', icon: 'receipt', href: route('institution.org.invoices', s), active: route().current('institution.org.invoices*') });
     } else {
         items.push(
-            { label: 'Dashboard', href: route('institution.dashboard'), active: route().current('institution.dashboard') || route().current('institution.organizations.*') },
+            { label: 'Dashboard', icon: 'dashboard', href: route('institution.dashboard'), active: route().current('institution.dashboard') || route().current('institution.organizations.*') },
         );
         // Direct links to each institution the user belongs to.
         organizations.value.forEach((org) => {
@@ -47,9 +47,9 @@ const navItems = computed(() => {
         });
     }
     items.push(
-        { label: 'Register institution', href: route('applications.institution.show'), active: route().current('applications.institution.*') },
-        { label: 'Become a teacher', href: route('applications.teacher.show'), active: route().current('applications.teacher.*') },
-        { label: 'My profile', href: route('profile.show'), active: route().current('profile.*') },
+        { label: 'Register institution', icon: 'building', href: route('applications.institution.show'), active: route().current('applications.institution.*') },
+        { label: 'Become a teacher', icon: 'graduation-cap', href: route('applications.teacher.show'), active: route().current('applications.teacher.*') },
+        { label: 'My profile', icon: 'user', href: route('profile.show'), active: route().current('profile.*') },
     );
     return items;
 });

@@ -17,7 +17,7 @@ const fmt = (n) => n === null || n === undefined ? '—'
 <template>
     <Head title="Teacher dashboard" />
     <TeacherLayout>
-        <PageHeader title="Teacher dashboard" subtitle="Your courses, students, grading queue and earnings.">
+        <PageHeader icon="graduation-cap" title="Teacher dashboard" subtitle="Your courses, students, grading queue and earnings.">
             <template #actions>
                 <AppButton :href="route('teacher.courses.create')">New course</AppButton>
                 <AppButton variant="outline" :href="route('teacher.profile.show')">My profile</AppButton>

@@ -2,9 +2,9 @@
 import { computed, inject, ref } from 'vue';
 import { Link, router, usePage } from '@inertiajs/vue3';
 import AppLogo from '@/Components/AppLogo.vue';
-import AppBadge from '@/Components/AppBadge.vue';
 import AppAlert from '@/Components/AppAlert.vue';
 import SidebarNav from '@/Components/SidebarNav.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 
 defineProps({
     areaLabel: { type: String, required: true },
@@ -31,42 +31,40 @@ function logout() {
         <!-- Mobile drawer -->
         <div v-if="drawerOpen" class="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true" :aria-label="`${areaLabel} menu`">
             <div class="absolute inset-0 bg-heading/50" @click="drawerOpen = false" />
-            <aside class="relative flex h-full w-72 max-w-[85vw] flex-col bg-white shadow-xl">
-                <div class="flex items-center justify-between border-b border-line px-4 py-3">
-                    <AppLogo href="/" />
+            <aside class="relative flex h-full w-72 max-w-[85vw] flex-col bg-gradient-to-b from-navy to-[#081A33] shadow-2xl">
+                <div class="flex items-center justify-between border-b border-white/10 px-4 py-3">
+                    <AppLogo href="/" light />
                     <button
                         type="button"
-                        class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-heading hover:bg-surface"
+                        class="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl text-white/80 hover:bg-white/10 hover:text-white"
                         aria-label="Close menu"
                         @click="drawerOpen = false"
                     >
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path d="M6 6l12 12M18 6L6 18" stroke-linecap="round" />
-                        </svg>
+<AppIcon name="x" class="h-5 w-5" />
                     </button>
                 </div>
                 <div class="flex-1 overflow-y-auto px-3 py-4">
-                    <AppBadge class="mb-3">{{ areaLabel }}</AppBadge>
+                    <span class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-accent"><AppIcon name="dashboard" class="h-3.5 w-3.5" />{{ areaLabel }}</span>
                     <SidebarNav :items="navItems" @navigate="drawerOpen = false" />
-                    <div v-if="portals.length > 1" class="mt-6 border-t border-line pt-4">
-                        <p class="px-3.5 pb-2 text-[12px] font-bold uppercase tracking-wide text-body">Switch portal</p>
+                    <div v-if="portals.length > 1" class="mt-6 border-t border-white/10 pt-4">
+                        <p class="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Switch portal</p>
                         <Link
                             v-for="portal in portals"
                             :key="portal.key"
                             :href="portal.href"
-                            class="flex min-h-[44px] items-center rounded-xl px-3.5 text-[15px] font-medium text-heading hover:bg-primary-light/35"
+                            class="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-[14.5px] font-medium text-white/75 transition hover:bg-white/[0.07] hover:text-white"
                             @click="drawerOpen = false"
                         >
-                            {{ portal.label }}
+                            <AppIcon name="layers" class="h-[18px] w-[18px] text-white/50" />{{ portal.label }}
                         </Link>
                     </div>
                 </div>
-                <div class="space-y-1 border-t border-line px-3 py-3">
-                    <Link :href="route('profile.show')" class="flex min-h-[44px] items-center rounded-xl px-3.5 text-sm font-semibold text-heading hover:bg-surface" @click="drawerOpen = false">
-                        My profile
+                <div class="space-y-1 border-t border-white/10 px-3 py-3">
+                    <Link :href="route('profile.show')" class="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-semibold text-white/85 hover:bg-white/[0.07] hover:text-white" @click="drawerOpen = false">
+                        <AppIcon name="user" class="h-[18px] w-[18px] text-white/50" />My profile
                     </Link>
-                    <button type="button" class="flex min-h-[44px] w-full items-center rounded-xl px-3.5 text-left text-sm font-semibold text-red-600 hover:bg-red-50" @click="logout">
-                        Log out
+                    <button type="button" class="flex min-h-[44px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-semibold text-red-300 hover:bg-red-500/10" @click="logout">
+                        <AppIcon name="logout" class="h-[18px] w-[18px]" />Log out
                     </button>
                 </div>
             </aside>
@@ -74,28 +72,28 @@ function logout() {
 
         <div class="mx-auto flex w-full max-w-[1440px]">
             <!-- Desktop sidebar -->
-            <aside class="sticky top-0 hidden h-screen w-64 shrink-0 flex-col border-r border-line bg-white lg:flex">
-                <div class="border-b border-line px-4 py-3">
-                    <AppLogo href="/" />
+            <aside class="sticky top-0 hidden h-screen w-[272px] shrink-0 flex-col bg-gradient-to-b from-navy via-navy to-[#081A33] shadow-xl lg:flex">
+                <div class="border-b border-white/10 px-4 py-3">
+                    <AppLogo href="/" light />
                 </div>
                 <div class="flex-1 overflow-y-auto px-3 py-4">
-                    <AppBadge class="mb-3">{{ areaLabel }}</AppBadge>
+                    <span class="mb-4 inline-flex items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] text-accent"><AppIcon name="dashboard" class="h-3.5 w-3.5" />{{ areaLabel }}</span>
                     <SidebarNav :items="navItems" />
-                    <div v-if="portals.length > 1" class="mt-6 border-t border-line pt-4">
-                        <p class="px-3.5 pb-2 text-[12px] font-bold uppercase tracking-wide text-body">Switch portal</p>
+                    <div v-if="portals.length > 1" class="mt-6 border-t border-white/10 pt-4">
+                        <p class="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-white/45">Switch portal</p>
                         <Link
                             v-for="portal in portals"
                             :key="portal.key"
                             :href="portal.href"
-                            class="flex min-h-[44px] items-center rounded-xl px-3.5 text-[15px] font-medium text-heading hover:bg-primary-light/35 hover:text-primary-dark"
+                            class="flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-[14.5px] font-medium text-white/75 transition hover:bg-white/[0.07] hover:text-white"
                         >
-                            {{ portal.label }}
+                            <AppIcon name="layers" class="h-[18px] w-[18px] text-white/50" />{{ portal.label }}
                         </Link>
                     </div>
                 </div>
-                <div class="border-t border-line px-4 py-3">
-                    <Link href="/" class="inline-flex min-h-[44px] items-center text-sm font-semibold text-primary">
-                        ← Back to website
+                <div class="border-t border-white/10 px-4 py-3">
+                    <Link href="/" class="inline-flex min-h-[44px] items-center gap-2 text-sm font-semibold text-white/75 transition hover:text-accent">
+                        <AppIcon name="arrow-left" class="h-4 w-4" />Back to website
                     </Link>
                 </div>
             </aside>
@@ -132,9 +130,7 @@ function logout() {
                                 <span class="block truncate text-sm font-semibold text-heading">{{ authUser.name }}</span>
                                 <span class="block truncate text-[12px]">{{ authUser.roles.join(', ') }}</span>
                             </span>
-                            <svg class="h-4 w-4 text-body" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path d="M6 9l6 6 6-6" stroke-linecap="round" stroke-linejoin="round" />
-                            </svg>
+<AppIcon name="chevron-down" class="h-4 w-4 text-body transition-transform duration-200" :class="userMenuOpen ? 'rotate-180' : ''" />
                         </button>
 
                         <div
@@ -146,14 +142,14 @@ function logout() {
                                 <p class="truncate text-sm font-semibold text-heading">{{ authUser.name }}</p>
                                 <p class="truncate text-[13px]">{{ authUser.email }}</p>
                             </div>
-                            <Link :href="route('profile.show')" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-medium text-heading hover:bg-surface" role="menuitem" @click="userMenuOpen = false">
-                                My profile
+                            <Link :href="route('profile.show')" class="flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-heading hover:bg-surface" role="menuitem" @click="userMenuOpen = false">
+                                <AppIcon name="user" class="h-[18px] w-[18px] text-primary" />My profile
                             </Link>
-                            <Link href="/" class="flex min-h-[44px] items-center rounded-xl px-3 text-sm font-medium text-heading hover:bg-surface" role="menuitem" @click="userMenuOpen = false">
-                                Public website
+                            <Link href="/" class="flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-heading hover:bg-surface" role="menuitem" @click="userMenuOpen = false">
+                                <AppIcon name="globe" class="h-[18px] w-[18px] text-primary" />Public website
                             </Link>
-                            <button type="button" class="flex min-h-[44px] w-full items-center rounded-xl px-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50" role="menuitem" @click="logout">
-                                Log out
+                            <button type="button" class="flex min-h-[44px] w-full items-center gap-2.5 rounded-xl px-3 text-left text-sm font-semibold text-red-600 hover:bg-red-50" role="menuitem" @click="logout">
+                                <AppIcon name="logout" class="h-[18px] w-[18px]" />Log out
                             </button>
                         </div>
                     </div>

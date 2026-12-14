@@ -146,30 +146,30 @@ const demoStories = [
                         entrance examinations — structured courses, live classes, free mock tests and
                         smart analytics, in Nepali and English.
                     </p>
-                    <form class="mt-7 flex w-full max-w-xl items-center gap-1.5 rounded-[14px] bg-white p-1 sm:mt-8 sm:gap-2 sm:rounded-2xl sm:p-1.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.45)] ring-1 ring-white/40 transition-shadow duration-300 focus-within:shadow-[0_24px_48px_-12px_rgba(245,158,11,0.35)] focus-within:ring-4 focus-within:ring-accent/40" role="search" @submit.prevent="heroSearch">
+                    <form class="mt-5 flex w-full max-w-xl items-center gap-1 rounded-xl bg-white p-[3px] sm:mt-8 sm:gap-2 sm:rounded-2xl sm:p-1.5 shadow-[0_24px_48px_-16px_rgba(0,0,0,0.45)] ring-1 ring-white/40 transition-shadow duration-300 focus-within:shadow-[0_24px_48px_-12px_rgba(245,158,11,0.35)] focus-within:ring-4 focus-within:ring-accent/40" role="search" @submit.prevent="heroSearch">
                         <label class="sr-only" for="hero-search">Search examinations, courses and mock tests</label>
-                        <svg class="ml-2 h-[18px] w-[18px] shrink-0 text-body sm:ml-2.5 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                        <svg class="ml-1.5 h-4 w-4 shrink-0 text-body sm:ml-2.5 sm:h-5 sm:w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                             <circle cx="11" cy="11" r="7" /><path d="m20 20-3.8-3.8" stroke-linecap="round" />
                         </svg>
                         <input id="hero-search" v-model="heroQuery" type="search"
                             placeholder="कुन परीक्षाको तयारी गर्दै हुनुहुन्छ?"
-                            class="min-h-[42px] min-w-0 flex-1 truncate bg-transparent text-base text-heading outline-none placeholder:text-[13px] placeholder:text-body sm:min-h-[48px] sm:text-[15.5px] sm:placeholder:text-[15px]" />
-                        <button type="submit" class="btn-lift min-h-[42px] shrink-0 rounded-[10px] bg-gradient-to-r from-primary to-navy px-3.5 text-[13px] font-bold text-white sm:min-h-[48px] sm:rounded-xl sm:px-5 sm:text-sm">Search</button>
+                            class="min-h-[38px] min-w-0 flex-1 truncate bg-transparent text-base text-heading outline-none placeholder:text-[13px] placeholder:text-body sm:min-h-[48px] sm:text-[15.5px] sm:placeholder:text-[15px]" />
+                        <button type="submit" class="btn-lift min-h-[38px] shrink-0 rounded-[9px] bg-gradient-to-r from-primary to-navy px-3 text-[13px] font-bold text-white sm:min-h-[48px] sm:rounded-xl sm:px-5 sm:text-sm">Search</button>
                     </form>
-                    <div class="mt-4 flex flex-wrap gap-2.5 sm:mt-5 sm:gap-3">
-                        <Link href="/courses" class="btn-lift inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-bold text-navy shadow-lg shadow-accent/25 hover:bg-amber-400 min-[420px]:w-auto sm:min-h-[52px] sm:px-6 sm:text-[15px]">
+                    <div class="mt-3 grid grid-cols-2 gap-2 min-[420px]:flex min-[420px]:flex-wrap sm:mt-5 sm:gap-3">
+                        <Link href="/courses" class="btn-lift inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-accent px-2 text-center text-[13px] font-bold leading-tight text-navy shadow-lg shadow-accent/25 hover:bg-amber-400 min-[420px]:px-5 min-[420px]:text-sm sm:min-h-[52px] sm:rounded-xl sm:px-6 sm:text-[15px]">
                             Explore Courses
-                            <svg class="arrow-move h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                            <svg class="arrow-move h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke-linecap="round" stroke-linejoin="round" /></svg>
                         </Link>
-                        <Link href="/mock-tests?free=1" class="btn-lift inline-flex min-h-[48px] w-full items-center justify-center rounded-xl border border-white/35 bg-white/5 px-5 text-sm font-bold text-white backdrop-blur hover:border-white/60 hover:bg-white/15 min-[420px]:w-auto sm:min-h-[52px] sm:px-6 sm:text-[15px]">
+                        <Link href="/mock-tests?free=1" class="btn-lift inline-flex min-h-[44px] items-center justify-center rounded-[10px] border border-white/35 bg-white/5 px-2 text-center text-[13px] font-bold leading-tight text-white backdrop-blur hover:border-white/60 hover:bg-white/15 min-[420px]:px-5 min-[420px]:text-sm sm:min-h-[52px] sm:rounded-xl sm:px-6 sm:text-[15px]">
                             Start Free Mock Test
                         </Link>
                     </div>
-                    <ul class="mt-7 flex flex-wrap gap-2 text-[13px] font-semibold text-primary-light">
-                        <li class="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Nepali + English</li>
-                        <li class="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Free mock tests</li>
-                        <li class="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Live classes</li>
-                        <li class="rounded-full border border-white/10 bg-white/10 px-3 py-1.5 transition duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Performance analytics</li>
+                    <ul class="mt-5 flex flex-wrap gap-1.5 text-[12px] font-semibold text-primary-light sm:mt-7 sm:gap-2 sm:text-[13px]">
+                        <li class="rounded-full border border-white/10 bg-white/10 px-2.5 py-1 transition sm:px-3 sm:py-1.5 duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Nepali + English</li>
+                        <li class="rounded-full border border-white/10 bg-white/10 px-2.5 py-1 transition sm:px-3 sm:py-1.5 duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Free mock tests</li>
+                        <li class="rounded-full border border-white/10 bg-white/10 px-2.5 py-1 transition sm:px-3 sm:py-1.5 duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Live classes</li>
+                        <li class="rounded-full border border-white/10 bg-white/10 px-2.5 py-1 transition sm:px-3 sm:py-1.5 duration-300 hover:-translate-y-0.5 hover:bg-white/20 hover:text-white">Performance analytics</li>
                     </ul>
                 </div>
                 <div class="relative mx-auto w-full max-w-[560px]">
@@ -455,7 +455,7 @@ const demoStories = [
                         with transparent earnings and payouts.
                     </p>
                     <div class="mt-6 flex flex-wrap gap-3">
-                        <Link href="/applications/teacher" class="btn-lift inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl bg-accent px-5 text-sm font-bold text-navy shadow-lg shadow-accent/25 hover:bg-amber-400 min-[420px]:w-auto sm:min-h-[52px] sm:px-6 sm:text-[15px]">
+                        <Link href="/applications/teacher" class="btn-lift inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-[10px] bg-accent px-2 text-center text-[13px] font-bold leading-tight text-navy shadow-lg shadow-accent/25 hover:bg-amber-400 min-[420px]:px-5 min-[420px]:text-sm sm:min-h-[52px] sm:rounded-xl sm:px-6 sm:text-[15px]">
                             Become an Instructor
                         </Link>
                         <Link href="/page/about" class="btn-lift inline-flex min-h-[52px] items-center rounded-xl border border-white/35 px-6 text-[15px] font-bold text-white hover:border-white/60 hover:bg-white/10">

@@ -21,7 +21,7 @@ const user = computed(() => page.props.auth?.user);
     <Head title="Institution dashboard" />
 
     <InstitutionLayout>
-        <PageHeader
+        <PageHeader icon="building"
             :title="`Welcome, ${user?.name ?? 'Institution'}`"
             subtitle="Your organizations on ParikshyaMantra — only ones you belong to are shown."
         >

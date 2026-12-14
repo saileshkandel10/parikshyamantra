@@ -11,7 +11,7 @@ const fmt = (n) => 'NPR ' + Number(n ?? 0).toLocaleString('en-IN', { minimumFrac
 </script>
 <template>
 <Head title="Finance dashboard" /><AdminLayout>
-<PageHeader title="Finance dashboard" subtitle="Centralized commerce: manual proof verification is primary; gateways activate with merchant credentials." />
+<PageHeader icon="wallet" title="Finance dashboard" subtitle="Centralized commerce: manual proof verification is primary; gateways activate with merchant credentials." />
 <div class="mb-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
 <StatCard label="Revenue today" :value="fmt(stats.revenue_today)" />
 <StatCard label="Revenue this month" :value="fmt(stats.revenue_month)" />

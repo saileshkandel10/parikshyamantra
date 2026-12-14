@@ -16,7 +16,7 @@ function setRange(r) { router.get(route('admin.analytics'), { range: r }, { pres
 <template>
     <Head title="Platform analytics" />
     <AdminLayout>
-        <PageHeader title="Platform analytics" subtitle="Real platform data — users, learning, exams, teachers and institutions.">
+        <PageHeader icon="chart-line" title="Platform analytics" subtitle="Real platform data — users, learning, exams, teachers and institutions.">
             <template #actions>
                 <div class="flex flex-wrap gap-2">
                     <button v-for="r in [['7','7 days'],['30','30 days'],['90','90 days']]" :key="r[0]"

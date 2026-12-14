@@ -6,6 +6,7 @@ import TeacherLayout from '@/Layouts/TeacherLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppBadge from '@/Components/AppBadge.vue';
 import AppAlert from '@/Components/AppAlert.vue';
 import AppSelect from '@/Components/AppSelect.vue';
@@ -100,7 +101,7 @@ const showNe = computed(() => lang.value !== 'en');
                             <span class="font-bold">{{ String.fromCharCode(65 + i) }}.</span>
                             <span v-if="showEn"> {{ option.translations.en }}</span>
                             <span v-if="showNe" class="text-body"> {{ option.translations.ne }}</span>
-                            <span v-if="option.is_correct" class="ml-2 font-semibold text-primary">✓ correct</span>
+                            <span v-if="option.is_correct" class="ml-2 font-semibold text-primary"><AppIcon name="check" class="mr-0.5 inline h-4 w-4 align-[-2px]" />correct</span>
                             <img v-if="option.image_url" :src="option.image_url" alt="Option image" class="mt-2 max-h-32 rounded-xl object-contain" />
                         </li>
                     </ol>

@@ -28,7 +28,7 @@ const fmt = (d) => d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', mon
 <template>
     <Head title="Student dashboard" />
     <StudentLayout>
-        <PageHeader :title="`Welcome, ${user?.name ?? 'Student'}`"
+        <PageHeader icon="graduation-cap" :title="`Welcome, ${user?.name ?? 'Student'}`"
             :subtitle="goals.length ? `Preparing for ${goals.map(g => g.label).join(', ')}` : 'Set your examination goals to get personalised recommendations.'" />
 
         <AppAlert v-if="hasPhone && !phoneVerified" variant="warning" title="Verify your mobile number" class="mb-6">

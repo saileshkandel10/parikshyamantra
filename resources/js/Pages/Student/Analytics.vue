@@ -4,6 +4,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import StudentLayout from '@/Layouts/StudentLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppEmptyState from '@/Components/AppEmptyState.vue';
 import StatCard from '@/Components/StatCard.vue';
 import LineChart from '@/Components/LineChart.vue';
@@ -34,7 +35,7 @@ function setRange(r) { router.get(route('student.analytics'), { range: r }, { pr
 <template>
     <Head title="Performance analytics" />
     <StudentLayout>
-        <PageHeader title="Performance analytics" subtitle="Computed from your real submitted attempts and learning activity.">
+        <PageHeader icon="chart-line" title="Performance analytics" subtitle="Computed from your real submitted attempts and learning activity.">
             <template #actions>
                 <div class="flex flex-wrap gap-2">
                     <button v-for="r in [['7','7 days'],['30','30 days'],['90','90 days'],['all','All time']]" :key="r[0]"
@@ -78,7 +79,7 @@ function setRange(r) { router.get(route('student.analytics'), { range: r }, { pr
                             <div class="flex justify-between gap-2 text-sm">
                                 <span class="font-medium text-heading">{{ s.label }}
                                     <span v-if="s.trend !== null" :class="s.trend >= 0 ? 'text-green-600' : 'text-red-600'">
-                                        {{ s.trend >= 0 ? '▲' : '▼' }} {{ Math.abs(s.trend) }}%</span></span>
+                                        <AppIcon :name="s.trend >= 0 ? 'arrow-up' : 'arrow-down'" class="inline h-3.5 w-3.5 align-[-2px]" /> {{ Math.abs(s.trend) }}%</span></span>
                                 <span>{{ pct(s.accuracy) }} · {{ s.correct }}/{{ s.attempted }}</span>
                             </div>
                             <div class="mt-1 h-2.5 overflow-hidden rounded-full bg-primary-light/50">
@@ -101,7 +102,7 @@ function setRange(r) { router.get(route('student.analytics'), { range: r }, { pr
                                 <AppBadge :variant="t.severity === 'critical' ? 'accent' : 'secondary'">{{ t.severity }}</AppBadge></span>
                             <span>{{ pct(t.accuracy) }} ({{ t.correct }}/{{ t.attempted }})
                                 <span v-if="t.trend !== null" :class="t.trend >= 0 ? 'text-green-600' : 'text-red-600'">
-                                    {{ t.trend >= 0 ? '▲' : '▼' }}{{ Math.abs(t.trend) }}</span></span>
+                                    <AppIcon :name="t.trend >= 0 ? 'arrow-up' : 'arrow-down'" class="inline h-3.5 w-3.5 align-[-2px]" />{{ Math.abs(t.trend) }}</span></span>
                         </li>
                     </ul>
                     <h3 class="mb-2 mt-6 font-semibold text-heading">Difficulty accuracy</h3>

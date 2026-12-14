@@ -3,6 +3,7 @@ import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
 import { Head, router } from '@inertiajs/vue3';
 import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppModal from '@/Components/AppModal.vue';
 import QuestionRenderer from '@/Components/QuestionRenderer.vue';
 
@@ -171,7 +172,7 @@ const q = computed(() => state.value[current.value]);
 class="min-h-[44px] rounded-lg border text-sm font-semibold"
 :class="[i===current ? 'ring-2 ring-[var(--primary)]' : '',
 row.marked ? 'border-amber-400 bg-amber-100' : (row.answer && (row.answer.selected?.length || row.answer.value || Object.keys(row.answer.mapping ?? {}).length) ? 'border-green-400 bg-green-100' : 'border-[var(--border)] bg-white')]">
-{{ i + 1 }}{{ row.marked ? ' ⚑' : '' }}</button></div>
+{{ i + 1 }}<AppIcon v-if="row.marked" name="flag" class="ml-0.5 inline h-3 w-3 align-[-1px]" /></button></div>
 <div class="mt-3 space-y-1 text-xs"><p><span class="mr-1 inline-block h-3 w-3 rounded bg-green-200"></span>Answered</p>
 <p><span class="mr-1 inline-block h-3 w-3 rounded bg-amber-200"></span>Marked for review</p>
 <p><span class="mr-1 inline-block h-3 w-3 rounded border"></span>Unanswered</p></div>

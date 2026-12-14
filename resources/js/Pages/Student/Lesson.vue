@@ -4,6 +4,7 @@ import { Head, Link, router } from '@inertiajs/vue3';
 import StudentLayout from '@/Layouts/StudentLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppBadge from '@/Components/AppBadge.vue';
 import MaterialCard from '@/Components/Student/MaterialCard.vue';
@@ -65,7 +66,7 @@ function complete() {
                         </div>
                         <div class="mt-5 flex flex-wrap gap-2">
                             <AppButton v-if="enrolled && lesson.status !== 'completed'" @click="complete">Mark complete</AppButton>
-                            <AppButton v-else-if="enrolled" variant="outline" disabled>Completed ✓</AppButton>
+                            <AppButton v-else-if="enrolled" variant="outline" disabled><AppIcon name="check-circle" class="mr-1.5 inline h-4 w-4 align-[-2px]" />Completed</AppButton>
                             <AppButton v-if="previousId" variant="outline" :href="route('student.lessons.show', [course.id, previousId])">← Previous</AppButton>
                             <AppButton v-if="nextId" variant="outline" :href="route('student.lessons.show', [course.id, nextId])">Next →</AppButton>
                         </div>
@@ -86,7 +87,7 @@ function complete() {
                             <Link :href="route('student.lessons.show', [course.id, l.id])"
                                 class="flex min-h-[48px] items-center gap-2.5 px-4 py-2.5 text-sm font-medium"
                                 :class="l.id === lesson.id ? 'bg-primary-light/40 text-primary-dark' : 'text-heading hover:bg-surface'">
-                                <span>{{ l.status === 'completed' ? '✓' : '○' }}</span>
+                                <AppIcon :name="l.status === 'completed' ? 'check-circle' : 'circle'" class="h-4 w-4 shrink-0" />
                                 <span class="min-w-0 flex-1 truncate">{{ l.title_en }}</span>
                             </Link>
                         </li>

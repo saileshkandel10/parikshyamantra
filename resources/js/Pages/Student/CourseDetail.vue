@@ -4,6 +4,7 @@ import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import StudentLayout from '@/Layouts/StudentLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppBadge from '@/Components/AppBadge.vue';
 import AppEmptyState from '@/Components/AppEmptyState.vue';
@@ -95,7 +96,7 @@ function submitAssignment(a) {
                                 <li v-for="l in s.lessons" :key="l.id" class="flex items-center gap-3 px-4 py-3">
                                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold"
                                         :class="l.status === 'completed' ? 'bg-primary text-white' : 'bg-primary-light/50 text-primary-dark'">
-                                        {{ l.status === 'completed' ? '✓' : '•' }}</span>
+                                        <AppIcon v-if="l.status === 'completed'" name="check" class="h-4 w-4" /><AppIcon v-else name="circle" class="h-2.5 w-2.5 opacity-50" /></span>
                                     <div class="min-w-0 flex-1">
                                         <Link v-if="l.accessible" :href="route('student.lessons.show', [course.id, l.id])"
                                             class="block truncate font-medium text-heading hover:text-primary">{{ l.title_en }}</Link>
@@ -114,7 +115,7 @@ function submitAssignment(a) {
                                 <li v-for="l in unsectionedLessons" :key="l.id" class="flex items-center gap-3 px-4 py-3">
                                     <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold"
                                         :class="l.status === 'completed' ? 'bg-primary text-white' : 'bg-primary-light/50 text-primary-dark'">
-                                        {{ l.status === 'completed' ? '✓' : '•' }}</span>
+                                        <AppIcon v-if="l.status === 'completed'" name="check" class="h-4 w-4" /><AppIcon v-else name="circle" class="h-2.5 w-2.5 opacity-50" /></span>
                                     <div class="min-w-0 flex-1">
                                         <Link v-if="l.accessible" :href="route('student.lessons.show', [course.id, l.id])"
                                             class="block truncate font-medium text-heading hover:text-primary">{{ l.title_en }}</Link>

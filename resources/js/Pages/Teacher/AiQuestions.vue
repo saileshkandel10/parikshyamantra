@@ -5,6 +5,7 @@ import TeacherLayout from '@/Layouts/TeacherLayout.vue';
 import AdminLayout from '@/Layouts/AdminLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppBadge from '@/Components/AppBadge.vue';
 
@@ -85,7 +86,7 @@ function stemOf(q) { return q.translations?.find(t => t.locale === 'en')?.stem ?
                             <span v-if="d.stem_ne" class="mt-1 block text-body">{{ d.stem_ne }}</span>
                             <span class="mt-2 block space-y-1">
                                 <span v-for="(o, oi) in d.options" :key="oi" class="block" :class="o.is_correct ? 'font-semibold text-green-700' : ''">
-                                    {{ String.fromCharCode(65 + oi) }}. {{ o.text_en }}{{ o.is_correct ? ' ✓' : '' }}</span>
+                                    {{ String.fromCharCode(65 + oi) }}. {{ o.text_en }}<AppIcon v-if="o.is_correct" name="check" class="ml-1 inline h-4 w-4 align-[-2px] text-primary" /></span>
                             </span>
                             <span v-if="d.explanation_en" class="mt-2 block text-body">Explanation: {{ d.explanation_en }}</span>
                         </span>

@@ -6,6 +6,7 @@ import TeacherLayout from '@/Layouts/TeacherLayout.vue';
 import PageHeader from '@/Components/PageHeader.vue';
 import AppButton from '@/Components/AppButton.vue';
 import AppCard from '@/Components/AppCard.vue';
+import AppIcon from '@/Components/AppIcon.vue';
 import AppInput from '@/Components/AppInput.vue';
 import AppSelect from '@/Components/AppSelect.vue';
 import AppTextarea from '@/Components/AppTextarea.vue';
@@ -215,7 +216,7 @@ function addTag() {
                         <li v-for="(option, i) in form.options.filter((o) => o.translations.en || o.translations.ne)" :key="i"
                             class="rounded-xl border border-line px-4 py-3" :class="option.is_correct ? 'border-primary bg-primary-light/25' : ''">
                             {{ String.fromCharCode(65 + i) }}. {{ option.translations.en }} <span class="text-body">/ {{ option.translations.ne }}</span>
-                            <span v-if="option.is_correct" class="ml-2 font-semibold text-primary">✓ correct</span>
+                            <span v-if="option.is_correct" class="ml-2 font-semibold text-primary"><AppIcon name="check" class="mr-0.5 inline h-4 w-4 align-[-2px]" />correct</span>
                         </li>
                     </ol>
                 </div>

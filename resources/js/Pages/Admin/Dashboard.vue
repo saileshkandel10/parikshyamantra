@@ -57,7 +57,7 @@ function formatTime(iso) {
     <Head title="Admin dashboard" />
 
     <AdminLayout>
-        <PageHeader
+        <PageHeader icon="dashboard"
             :title="`Welcome, ${user?.name ?? 'Admin'}`"
             :subtitle="`Central platform administration · ${(user?.roles ?? []).join(', ')}`"
         />
