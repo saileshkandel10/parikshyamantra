@@ -64,6 +64,8 @@ final class PermissionMatrix
             'courses.review','courses.publish','live-classes.manage','assignments.manage','assignments.grade','earnings.view','payouts.request','payouts.manage','commission.manage',
             // Multi-institution management (Phase 8).
             'institutions.view','institutions.manage','institutions.verify','subscriptions.manage','invoices.manage',
+            // Commerce & finance (Phase 9). finance.view/manage exist above.
+            'finance.verify','finance.refund','finance.settings','finance.reports',
         ];
     }
 
@@ -133,7 +135,7 @@ final class PermissionMatrix
             ],
             Roles::ACCOUNTANT => [
                 'profile.manage', 'users.view', 'organizations.view', 'finance.view', 'finance.manage','orders.view','payouts.manage','commission.manage','earnings.view',
-                'institutions.view','subscriptions.manage','invoices.manage',
+                'institutions.view','subscriptions.manage','invoices.manage','finance.verify','finance.reports',
             ],
             Roles::SUPPORT_AGENT => [
                 'profile.manage', 'users.view', 'organizations.view', 'support.manage',

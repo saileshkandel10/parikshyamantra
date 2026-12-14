@@ -18,3 +18,45 @@ Artisan::command('exams:expire-attempts', function (AttemptService $service) {
     $this->info("Expired {$count} attempt(s).");
 })->purpose('Auto-submit expired exam attempts');
 Schedule::command('exams:expire-attempts')->everyMinute();
+
+use App\Models\OrganizationSubscription;
+use App\Models\UserSubscription;
+use App\Notifications\MarketplaceNotification;
+Artisan::command('finance:subscription-reminders', function () {
+    $sent = 0;
+    // Expire finished subscriptions.
+    $expired = UserSubscription::where('status','active')->where('ends_at','<=',now())->get();
+    foreach ($expired as $sub) {
+        $sub->update(['status'=>'expired']);
+        $sub->user?->notify(new MarketplaceNotification('Subscription expired',
+            'Your subscription has expired. Renew to restore all-access benefits.', '/student/subscriptions'));
+        $sent++;
+    }
+    OrganizationSubscription::whereIn('status',['trial','active'])
+        ->whereNotNull('ends_at')->where('ends_at','<=',now())
+        ->update(['status'=>'expired']);
+    // 7/3/1-day reminders (once per run day; scheduled daily).
+    foreach ([7,3,1] as $days) {
+        $subs = UserSubscription::with(['user','plan'])->where('status','active')
+            ->whereBetween('ends_at',[now()->addDays($days)->startOfDay(),now()->addDays($days)->endOfDay()])
+            ->get();
+        foreach ($subs as $sub) {
+            $sub->user?->notify(new MarketplaceNotification('Subscription ending soon',
+                "Your {$sub->plan?->name_en} subscription ends in {$days} day(s). Renew to keep access.",
+                '/student/subscriptions'));
+            $sent++;
+        }
+        $orgSubs = OrganizationSubscription::with(['organization.owner','plan'])
+            ->whereIn('status',['trial','active'])
+            ->whereBetween('ends_at',[now()->addDays($days)->startOfDay(),now()->addDays($days)->endOfDay()])
+            ->get();
+        foreach ($orgSubs as $sub) {
+            $sub->organization?->owner?->notify(new MarketplaceNotification('Institution subscription ending soon',
+                "Your institution subscription ends in {$days} day(s). Renew from Subscriptions.",
+                '/student/subscriptions'));
+            $sent++;
+        }
+    }
+    $this->info("Subscription reminders sent: {$sent}");
+})->purpose('Expire subscriptions and send 7/3/1-day renewal reminders');
+Schedule::command('finance:subscription-reminders')->dailyAt('08:00');

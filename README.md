@@ -8,8 +8,8 @@ Hybrid marketplace: platform-owned internal teachers, external verified
 teachers, individual students, educational institutions/consultancies,
 and centralized platform administration.
 
-**Status: Phase 8 — Multi-Institution Management complete. Live: https://parikshyamantra.vercel.app**
-Registration, login, email/mobile verification, 17 roles / 65 permissions,
+**Status: Phase 9 — Commerce & Financial Management complete. Live: https://parikshyamantra.vercel.app**
+Registration, login, email/mobile verification, 17 roles / 69 permissions,
 teacher/institution applications, organization isolation, admin dashboard
 with real counts, database-driven examination directory, bilingual question
 bank with approval workflow and immutable snapshots, complete examination
@@ -25,9 +25,11 @@ multi-institution management (verification, institution roles and
 invitations, students with bulk import, groups/batches, teacher and
 course assignment, institution tests and schedules, attendance,
 analytics/exports, subscriptions and invoices — one account across
-institutions). No payment gateway yet: paid courses and institution
-subscriptions settle through manual admin-confirmed payment. See
-`docs/INSTITUTIONS.md` and `docs/PHASE-8-REPORT.md`.
+institutions), and centralized commerce (cart/checkout with coupons,
+packages and subscriptions, manual bank/eSewa/Khalti proof verification,
+eSewa/Khalti/Fonepay gateway adapters disabled until merchant
+credentials, invoices, refunds, per-item commission ledger and revenue
+reports). See `docs/COMMERCE.md` and `docs/PHASE-9-REPORT.md`.
 
 ## Stack
 

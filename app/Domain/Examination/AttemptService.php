@@ -52,8 +52,9 @@ class AttemptService
         $now=now();
         if ($test->starts_at && $test->starts_at->gt($now)) throw new HttpException(403,'This test has not started yet.');
         if ($test->ends_at && $test->ends_at->lt($now)) throw new HttpException(403,'This test has ended.');
-        if ($test->access_type==='paid')
-            throw new HttpException(403,'This is a paid test ('.$test->currency.' '.$test->price.'). Payments are not enabled yet.');
+        if ($test->access_type==='paid'
+            && !app(\App\Domain\Finance\EntitlementService::class)->hasTestAccess($user,$test))
+            throw new HttpException(403,'This is a paid test ('.$test->currency.' '.$test->price.'). Purchase it or subscribe to attempt.');
 
         return DB::transaction(function() use ($user,$test,$request){
             $existing=ExamAttempt::where('user_id',$user->id)->where('exam_test_id',$test->id)

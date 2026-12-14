@@ -50,6 +50,7 @@ class StudentTestController extends Controller
         return Inertia::render('Student/TestDetail',['test'=>$test->load('examination:id,name_en'),
             'questionCount'=>$test->testQuestions()->count(),'attemptsUsed'=>$used,
             'attemptsRemaining'=>$test->max_attempts===null?null:max(0,$test->max_attempts-$used),
+            'hasAccess'=>app(\App\Domain\Finance\EntitlementService::class)->hasTestAccess($r->user(),$test),
             'inProgressAttemptId'=>$inProgress?->id,'available'=>$test->isAvailableNow(),'myAttempts'=>$myAttempts]);
     }
     public function start(Request $r, ExamTest $test){

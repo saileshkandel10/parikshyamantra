@@ -18,6 +18,9 @@ use App\Models\TestQuestion;
 use App\Domain\Institution\InstitutionService;
 use App\Models\ExaminationSchedule;
 use App\Models\StudentGroup;
+use App\Models\Coupon;
+use App\Models\PackageItem;
+use App\Models\ProductPackage;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -390,6 +393,51 @@ class DemoAccounts
         if ($test->status !== 'published' || ! $test->published_version_id) {
             app(TestBuilderService::class)->publish($test->fresh(), $manager);
         }
+
+        // --- Demo commerce (Phase 9): paid mock test + package + coupon ---
+        $paidTest = ExamTest::withTrashed()->firstOrNew(['slug' => 'demo-paid-mock-test']);
+        $paidTest->forceFill([
+            'title_en' => 'Demo Paid Mock Test', 'title_ne' => 'डेमो सशुल्क मक परीक्षा',
+            'description_en' => 'Demo paid test for testing checkout and manual payment verification.',
+            'description_ne' => 'परीक्षणका लागि डेमो सशुल्क परीक्षा।',
+            'instructions_en' => 'Answer all demo questions.', 'instructions_ne' => 'सबै डेमो प्रश्नको उत्तर दिनुहोस्।',
+            'created_by' => $teacher->id, 'visibility' => 'platform', 'test_type' => 'mock',
+            'duration_minutes' => 10, 'passing_percentage' => 40, 'negative_marking_mode' => 'none',
+            'question_count_target' => count($questions), 'max_attempts' => null,
+            'access_type' => 'paid', 'price' => 299, 'currency' => 'NPR',
+            'result_visibility' => 'immediate', 'answer_key_release' => 'after_result',
+            'language_mode' => 'bilingual', 'deleted_at' => null,
+        ]);
+        if (! $paidTest->exists) { $paidTest->status = 'draft'; $paidTest->current_version = 0; }
+        $paidTest->save();
+        foreach ($questions as $i => $question) {
+            TestQuestion::updateOrCreate(
+                ['exam_test_id' => $paidTest->id, 'question_id' => $question->id],
+                ['sort_order' => $i + 1, 'source' => 'manual']);
+        }
+        if ($paidTest->status !== 'published' || ! $paidTest->published_version_id) {
+            app(TestBuilderService::class)->publish($paidTest->fresh(), $manager);
+        }
+
+        $package = ProductPackage::withTrashed()->updateOrCreate(
+            ['slug' => 'demo-test-package'],
+            ['type' => 'test_package', 'title_en' => 'Demo Test Package',
+             'title_ne' => 'डेमो परीक्षा प्याकेज',
+             'description_en' => 'Demo package (testing only): demo paid mock test + demo practice test.',
+             'description_ne' => 'परीक्षणका लागि डेमो प्याकेज।',
+             'price' => 499, 'compare_price' => 699, 'currency' => 'NPR',
+             'validity_days' => 90, 'status' => 'published',
+             'created_by' => $teacher->id, 'deleted_at' => null]);
+        PackageItem::updateOrCreate(
+            ['package_id' => $package->id, 'item_type' => 'exam_test', 'item_id' => $paidTest->id],
+            ['sort_order' => 1]);
+        PackageItem::updateOrCreate(
+            ['package_id' => $package->id, 'item_type' => 'exam_test', 'item_id' => $test->id],
+            ['sort_order' => 2]);
+
+        Coupon::updateOrCreate(['code' => 'DEMO10'],
+            ['type' => 'percent', 'value' => 10, 'applies_to' => 'all', 'is_active' => true,
+             'per_user_limit' => 5]);
     }
 
     /** @return list<Question> published demo questions (workflow via QuestionService) */

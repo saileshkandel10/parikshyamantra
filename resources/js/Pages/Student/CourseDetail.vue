@@ -66,8 +66,9 @@ function submitAssignment(a) {
                     </div>
                     <div class="mt-4 flex flex-wrap gap-2">
                         <AppButton v-if="!enrolled && course.access_type === 'free'" @click="enroll">Enroll free</AppButton>
-                        <AppButton v-else-if="!enrolled" variant="outline" disabled>
-                            Paid course — contact the academy to enroll (manual payment)</AppButton>
+                        <AppButton v-else-if="!enrolled" variant="accent"
+                            @click="router.post(route('student.cart.add'), { type: 'course', id: course.id })">
+                            Add to cart — {{ course.currency }} {{ course.price }}</AppButton>
                         <AppButton v-else-if="course.next_lesson" :href="route('student.lessons.show', [course.id, course.next_lesson.id])">Continue learning</AppButton>
                         <BookmarkButton type="course" :id="course.id" :bookmarked="course.bookmarked" />
                     </div>

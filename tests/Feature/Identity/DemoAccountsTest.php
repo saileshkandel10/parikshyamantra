@@ -87,7 +87,9 @@ class DemoAccountsTest extends TestCase
         $this->assertSame('practice', $test->test_type);
         $this->assertNotNull($test->published_version_id);
         $this->assertSame(3, Question::where('code', 'like', 'DEMO-Q%')->where('status', 'published')->count());
-        $this->assertDatabaseCount('exam_tests', 1);
+        $this->assertDatabaseCount('exam_tests', 2); // practice + paid mock (Phase 9)
+        $this->assertDatabaseHas('product_packages', ['slug' => 'demo-test-package', 'status' => 'published']);
+        $this->assertDatabaseHas('coupons', ['code' => 'DEMO10', 'is_active' => 1]);
         $this->assertDatabaseCount('courses', 1);
     }
 

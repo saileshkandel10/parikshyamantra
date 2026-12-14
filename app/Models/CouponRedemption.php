@@ -1,0 +1,5 @@
+<?php
+namespace App\Models;
+use Illuminate\Database\Eloquent\Model;
+class CouponRedemption extends Model { protected $guarded=[];
+ protected function casts(): array { return ['discount'=>'decimal:2']; } }

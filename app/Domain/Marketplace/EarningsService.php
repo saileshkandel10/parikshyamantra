@@ -33,6 +33,13 @@ class EarningsService
     /** Mark order paid (idempotent), generate ledger splits, enroll student. */
     public function markOrderPaid(Order $order, ?User $actor = null): Order
     {
+        // Phase 9: commerce orders (with items) go through PaymentService
+        // so fulfillment, invoice and per-item ledger stay consistent.
+        if ($order->items()->exists() && (float) $order->total > 0) {
+            return app(\App\Domain\Finance\PaymentService::class)
+                ->markPaid($order, 'manual', null, (float) $order->total,
+                    $actor ? 'admin:'.$actor->id : 'system', null, $actor);
+        }
         return DB::transaction(function () use ($order) {
             $order = Order::lockForUpdate()->findOrFail($order->id);
             if ($order->status === 'paid') {
@@ -95,6 +102,14 @@ class EarningsService
     /** Refund: reversal rows for every original row + enrollment cancelled. */
     public function refundOrder(Order $order, ?User $actor = null): Order
     {
+        if ($order->items()->exists() && $actor) {
+            $refund = \App\Models\RefundRequest::create([
+                'order_id' => $order->id, 'user_id' => $order->user_id,
+                'reason' => 'Admin refund', 'amount' => (float) ($order->total ?: $order->amount),
+                'status' => 'requested']);
+            app(\App\Domain\Finance\RefundService::class)->process($refund, $actor);
+            return $order->fresh();
+        }
         return DB::transaction(function () use ($order) {
             $order = Order::lockForUpdate()->findOrFail($order->id);
             if ($order->status === 'refunded') return $order;

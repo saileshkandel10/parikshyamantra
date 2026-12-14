@@ -21,7 +21,7 @@ class StudyMaterialPolicy {
      'free'=>true,
      'enrolled'=>$m->course_id && Enrollment::where('user_id',$u->id)->where('course_id',$m->course_id)
         ->whereIn('status',['active','completed'])->exists(),
-     default=>false, // paid: locked until payments phase
+     default=>app(\App\Domain\Finance\EntitlementService::class)->hasMaterialAccess($u,$m), // paid: grant/subscription
    };
  }
 }

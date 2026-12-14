@@ -85,7 +85,23 @@ const navItems = computed(() => {
         if (can('assignments.manage')) items.push({ label: 'Assignments', href: route('admin.assignments.index'), active: route().current('admin.assignments.*') });
         if (can('live-classes.manage')) items.push({ label: 'Live classes', href: route('admin.live-classes.index'), active: route().current('admin.live-classes.*') });
         if (can('finance.view') || can('commission.manage')) items.push({ label: 'Commission rules', href: route('admin.commission-rules.index'), active: route().current('admin.commission-rules.*') });
-        if (can('finance.view')) items.push({ label: 'Finance', href: route('admin.finance.index'), active: route().current('admin.finance.*') });
+        if (can('finance.view')) {
+            items.push({ heading: true, label: 'Commerce & Finance' });
+            items.push({ label: 'Finance dashboard', href: route('admin.finance.dashboard'), active: route().current('admin.finance.dashboard') });
+            items.push({ label: 'Commerce orders', href: route('admin.finance.orders'), active: route().current('admin.finance.orders*') });
+            if (can('finance.verify')) items.push({ label: 'Payment proofs', href: route('admin.finance.proofs'), active: route().current('admin.finance.proofs') });
+            items.push({ label: 'Refunds', href: route('admin.finance.refunds'), active: route().current('admin.finance.refunds') });
+            items.push({ label: 'Transactions', href: route('admin.finance.transactions'), active: route().current('admin.finance.transactions') });
+            items.push({ label: 'Ledger', href: route('admin.finance.ledger'), active: route().current('admin.finance.ledger') });
+            if (can('finance.reports')) items.push({ label: 'Revenue reports', href: route('admin.finance.reports'), active: route().current('admin.finance.reports') });
+            if (can('finance.manage')) {
+                items.push({ label: 'Packages', href: route('admin.finance.packages'), active: route().current('admin.finance.packages') });
+                items.push({ label: 'Coupons', href: route('admin.finance.coupons'), active: route().current('admin.finance.coupons') });
+                items.push({ label: 'Student plans', href: route('admin.finance.student-plans'), active: route().current('admin.finance.student-plans') });
+            }
+            if (can('finance.settings')) items.push({ label: 'Finance settings', href: route('admin.finance.settings'), active: route().current('admin.finance.settings') });
+            items.push({ label: 'Manual orders & ledger', href: route('admin.finance.index'), active: route().current('admin.finance.index') });
+        }
         if (can('payouts.manage') || can('finance.view')) items.push({ label: 'Payouts', href: route('admin.payouts.index'), active: route().current('admin.payouts.*') });
         items.push({ heading: true, label: 'Administration' });
     }

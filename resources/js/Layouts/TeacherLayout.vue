@@ -22,6 +22,7 @@ const navItems = [
     { label: 'Live classes', href: route('teacher.live-classes.index'), active: route().current('teacher.live-classes.*') },
     { label: 'Course invitations', href: route('teacher.invitations.index'), active: route().current('teacher.invitations.*') },
     { heading: true, label: 'Marketplace' },
+    { label: 'My packages', href: route('teacher.packages.index'), active: route().current('teacher.packages.*') },
     { label: 'Earnings', href: route('teacher.earnings.index'), active: route().current('teacher.earnings.*') },
     { label: 'Payouts', href: route('teacher.payouts.index'), active: route().current('teacher.payouts.*') },
     { label: 'Teacher profile', href: route('teacher.profile.show'), active: route().current('teacher.profile.*') },

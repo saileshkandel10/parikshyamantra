@@ -435,8 +435,9 @@ class PortalController extends Controller
     public function enroll(Request $r, Course $course)
     {
         abort_unless($course->status==='published',404);
-        if ($course->access_type==='paid') {
-            abort(403,'This is a paid course ('.$course->currency.' '.$course->price.'). Payments are not enabled yet.');
+        if ($course->access_type==='paid'
+            && !app(\App\Domain\Finance\EntitlementService::class)->subscriptionFeature($r->user(),'all_courses')) {
+            abort(403,'This is a paid course ('.$course->currency.' '.$course->price.'). Add it to cart and complete payment to enroll.');
         }
         $existing = Enrollment::where('user_id',$r->user()->id)->where('course_id',$course->id)->first();
         abort_if($existing && $existing->status!=='cancelled',422,'You are already enrolled in this course.');
@@ -542,7 +543,7 @@ class PortalController extends Controller
     {
         abort_unless($r->user()->can('download',$material),403,
             $material->access==='paid'
-                ? 'This is paid material. Payments are not enabled yet.'
+                ? 'This is paid material. Purchase a package containing it or subscribe to download.'
                 : 'Enroll in the linked course to download this material.');
         $material->increment('download_count');
         LearningActivity::record($r->user(),'material_downloaded',$material);
@@ -689,10 +690,10 @@ class PortalController extends Controller
 
     public function orders(Request $r)
     {
-        $orders = Order::where('user_id',$r->user()->id)->latest()->paginate(15);
+        $orders = Order::with('items')->where('user_id',$r->user()->id)->latest()->paginate(15);
         $orders->getCollection()->transform(fn($o)=>[
             'id'=>$o->id,'order_number'=>$o->order_number,'item_type'=>$o->item_type,
-            'item_title'=>$o->itemTitle(),'amount'=>$o->amount,'currency'=>$o->currency,
+            'item_title'=>$o->itemTitle(),'amount'=>(float)($o->total ?: $o->amount),'currency'=>$o->currency,
             'status'=>$o->status,'payment_method'=>$o->payment_method,
             'paid_at'=>$o->paid_at?->toIso8601String(),
             'created_at'=>$o->created_at?->toIso8601String(),

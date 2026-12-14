@@ -35,7 +35,7 @@ function orderAction(order, action) {
     <Head title="Finance" />
     <AdminLayout>
         <PageHeader title="Finance"
-            subtitle="Immutable ledger. No payment gateway yet — orders are manual and admin-verified." />
+            subtitle="Immutable ledger. Manual proof verification is primary; gateways enable with merchant credentials." />
         <div class="mb-6 grid gap-4 sm:grid-cols-2">
             <StatCard label="Paid orders total" :value="fmt(paidTotal)" />
             <StatCard label="Platform commission (net of refunds)" :value="fmt(platformCommissionTotal)" />

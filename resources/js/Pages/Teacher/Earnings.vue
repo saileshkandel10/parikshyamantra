@@ -10,7 +10,7 @@ import AppEmptyState from '@/Components/AppEmptyState.vue';
 import AppPagination from '@/Components/AppPagination.vue';
 import AppSelect from '@/Components/AppSelect.vue';
 import StatCard from '@/Components/StatCard.vue';
-const props = defineProps({ balances: Object, transactions: Object, byCourse: Array, payoutMinimum: Number, refundWindowDays: Number, filters: Object });
+const props = defineProps({ balances: Object, transactions: Object, byCourse: Array, sales: { type: Array, default: () => [] }, payoutMinimum: Number, refundWindowDays: Number, filters: Object });
 const route = inject('route');
 const type = ref(props.filters.type ?? '');
 const fmt = (n) => 'NPR ' + Number(n ?? 0).toLocaleString('en-IN', { minimumFractionDigits: 2 });
@@ -68,5 +68,15 @@ function apply() { router.get(route('teacher.earnings.index'), { type: type.valu
                 </AppCard>
             </aside>
         </div>
+        <section class="mt-8">
+            <h2 class="mb-3 text-xl">Your recent sales</h2>
+            <AppEmptyState v-if="!sales.length" title="No sales yet" description="Paid orders containing your courses, tests or packages appear here." />
+            <AppCard v-else class="!p-0 overflow-hidden"><ul class="divide-y divide-line">
+                <li v-for="sale in sales" :key="sale.id" class="flex items-center justify-between gap-3 px-4 py-3">
+                    <span class="min-w-0 truncate font-medium text-heading">{{ sale.title }}
+                        <span class="block text-[13px] font-normal capitalize">{{ sale.type.replace('_',' ') }} · {{ sale.order_number }}<span v-if="sale.refunded"> · refunded</span></span></span>
+                    <span class="font-semibold text-heading">{{ fmt(sale.total) }}</span>
+                </li></ul></AppCard>
+        </section>
     </TeacherLayout>
 </template>

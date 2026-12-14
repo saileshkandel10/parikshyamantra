@@ -45,7 +45,16 @@ class EarningsController extends Controller
                 'total' => round((float) $row->total, 2), 'sales' => (int) $row->sales,
             ])->values();
 
+        $sales = \App\Models\OrderItem::where('seller_teacher_id', $user->id)
+            ->whereHas('order', fn ($q) => $q->whereIn('status', ['paid','partially_refunded']))
+            ->with('order:id,order_number,status,paid_at')->latest('id')->limit(20)->get()
+            ->map(fn ($i) => ['id' => $i->id, 'title' => $i->title_snapshot, 'type' => $i->item_type,
+                'total' => (float) $i->total, 'order_number' => $i->order?->order_number,
+                'refunded' => (bool) $i->refunded_at,
+                'paid_at' => $i->order?->paid_at?->toIso8601String()])->values();
+
         return Inertia::render('Teacher/Earnings', [
+            'sales' => $sales,
             'balances' => $this->earnings->balances($user),
             'transactions' => $transactions,
             'byCourse' => $byCourse,
