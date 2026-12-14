@@ -16,7 +16,7 @@ class TeacherApplicationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'preferred_type' => ['required', Rule::in(['internal', 'external'])],
+            'preferred_type' => ['required', Rule::in(['internal', 'external', 'guest', 'assistant'])],
             'qualification' => ['required', 'string', 'max:255'],
             'experience_years' => ['required', 'integer', 'min:0', 'max:60'],
             'subjects' => ['required', 'string', 'max:255'],

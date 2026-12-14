@@ -54,7 +54,7 @@ function statusVariant(status) {
 
         <AppAlert v-if="isTeacher" variant="success" title="You are a verified teacher" class="mb-6">
             <span v-if="teacherProfile">
-                {{ teacherProfile.type === 'internal' ? 'Internal' : 'External' }} teacher ·
+                {{ (teacherProfile.teacher_type ?? teacherProfile.type).replaceAll('_',' ') }} teacher ·
                 {{ teacherProfile.qualification }} · {{ teacherProfile.subjects }}
             </span>
             <Link :href="route('teacher.dashboard')" class="ml-2 font-semibold text-primary">Open teacher dashboard →</Link>
@@ -93,6 +93,8 @@ function statusVariant(status) {
                     :options="[
                         { value: 'external', label: 'External teacher (marketplace)' },
                         { value: 'internal', label: 'Internal teacher (platform team)' },
+                        { value: 'guest', label: 'Guest teacher' },
+                        { value: 'assistant', label: 'Assistant teacher' },
                     ]"
                     :error="form.errors.preferred_type"
                 />

@@ -39,8 +39,30 @@ function complete() {
                         </div>
                         <p v-if="lesson.description_en" class="mt-3 whitespace-pre-line">{{ lesson.description_en }}</p>
                         <p v-if="lesson.description_ne" class="mt-2 whitespace-pre-line text-sm">{{ lesson.description_ne }}</p>
-                        <div v-if="lesson.body_en" class="mt-4 whitespace-pre-line">{{ lesson.body_en }}</div>
-                        <div v-if="lesson.body_ne" class="mt-3 whitespace-pre-line text-sm">{{ lesson.body_ne }}</div>
+                        <div v-if="lesson.content_en || lesson.body_en" class="mt-4 whitespace-pre-line">{{ lesson.content_en || lesson.body_en }}</div>
+                        <div v-if="lesson.content_ne || lesson.body_ne" class="mt-3 whitespace-pre-line text-sm">{{ lesson.content_ne || lesson.body_ne }}</div>
+                        <div v-if="lesson.lesson_type === 'pdf' && lesson.has_file" class="mt-4">
+                            <a :href="route('student.lessons.file', [course.id, lesson.id])"
+                                class="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-5 text-[15px] font-semibold text-white hover:bg-primary-dark">
+                                Download PDF lesson</a>
+                        </div>
+                        <div v-if="lesson.lesson_type === 'quiz' && lesson.exam_test_id" class="mt-4">
+                            <AppButton :href="route('student.tests.show', lesson.exam_test_id)">
+                                {{ lesson.status === 'completed' ? 'View quiz / retake' : 'Start quiz' }}</AppButton>
+                            <p class="mt-2 text-sm">This lesson completes when you submit the quiz attempt.</p>
+                        </div>
+                        <div v-if="lesson.lesson_type === 'assignment'" class="mt-4">
+                            <AppButton variant="outline" :href="route('student.courses.show', course.id)">
+                                Submit from the course page</AppButton>
+                        </div>
+                        <div v-if="lesson.lesson_type === 'live' && lesson.live_class_id" class="mt-4 flex flex-wrap gap-2">
+                            <a :href="route('student.live-classes.join', lesson.live_class_id)"
+                                class="inline-flex min-h-[44px] items-center rounded-xl bg-primary px-5 text-[15px] font-semibold text-white hover:bg-primary-dark">
+                                Join live class</a>
+                            <a :href="route('student.live-classes.recording', lesson.live_class_id)"
+                                class="inline-flex min-h-[44px] items-center rounded-xl border border-line bg-white px-5 text-[15px] font-semibold text-heading hover:border-primary hover:text-primary">
+                                Recording</a>
+                        </div>
                         <div class="mt-5 flex flex-wrap gap-2">
                             <AppButton v-if="enrolled && lesson.status !== 'completed'" @click="complete">Mark complete</AppButton>
                             <AppButton v-else-if="enrolled" variant="outline" disabled>Completed ✓</AppButton>

@@ -40,8 +40,11 @@ class ManageController extends Controller
     private function ownCourses(Request $r)
     {
         $q = Course::query();
-        if (!$r->user()->isCentralAdmin() && !$r->user()->hasAnyRole(['Academic Manager','Examination Manager'])) {
-            $q->where('teacher_id',$r->user()->id);
+        if (!$r->user()->isCentralAdmin() && !$r->user()->hasAnyRole(['Academic Manager','Examination Manager','Academic Reviewer'])) {
+            $q->where(fn($x)=>$x->where('teacher_id',$r->user()->id)
+                ->orWhere('owner_user_id',$r->user()->id)
+                ->orWhereHas('instructors',fn($i)=>$i->where('user_id',$r->user()->id)
+                    ->whereIn('status',['active','invited'])));
         }
         return $q;
     }
@@ -88,7 +91,8 @@ class ManageController extends Controller
             'level'=>'required|in:beginner,intermediate,advanced,all',
             'language_mode'=>'required|in:en,ne,bilingual',
             'access_type'=>'required|in:free,paid','price'=>'nullable|numeric|min:0',
-            'status'=>'required|in:draft,published,archived',
+            'status'=>'required|in:draft,submitted,under_review,approved,published,rejected,changes_requested,archived',
+            'owner_type'=>'nullable|in:platform,teacher,organization',
             'certificate_enabled'=>'boolean','sort_order'=>'nullable|integer',
         ]);
     }
@@ -99,7 +103,21 @@ class ManageController extends Controller
         $data = $this->validatedCourse($r);
         $data['slug'] = ($data['slug'] ?? null) ?: Str::slug($data['title_en']).'-'.Str::lower(Str::random(6));
         $data['teacher_id'] = $r->user()->id;
+        $data['owner_user_id'] = $r->user()->id;
+        $data['owner_type'] = $data['owner_type'] ?? ($r->user()->isCentralAdmin() ? 'platform' : 'teacher');
+        // Publication requires academic approval (Phase 7 workflow);
+        // only central admins may create an already-published course.
+        if (($data['status'] ?? 'draft') === 'published' && !$r->user()->isCentralAdmin()) {
+            $data['status'] = 'draft';
+        }
+        if (($data['status'] ?? null) === 'published') $data['published_at'] = now();
         $course = Course::create($data);
+        \App\Models\CourseInstructor::create([
+            'course_id'=>$course->id,'user_id'=>$r->user()->id,'instructor_role'=>'owner',
+            'revenue_share_percent'=>100,'can_edit'=>true,'can_manage_students'=>true,
+            'can_grade'=>true,'can_view_course_earnings'=>true,'status'=>'active',
+            'invited_by'=>$r->user()->id,'responded_at'=>now(),
+        ]);
         $this->audit->log('courses.created',$r->user(),$course);
         return redirect()->route($this->portal($r).'.courses.show',$course)->with('success','Course created. Add lessons.');
     }
@@ -108,10 +126,22 @@ class ManageController extends Controller
     {
         $this->authorize('view',$course);
         abort_unless($this->ownCourses($r)->whereKey($course->id)->exists() || $r->user()->isCentralAdmin(),403);
-        $course->load(['lessons','materials','examination:id,name_en','subject:id,name_en','teacher:id,name']);
+        $course->load(['lessons','sections.lessons','materials','examination:id,name_en','subject:id,name_en',
+            'teacher:id,name','owner:id,name',
+            'instructors.user:id,name,email','reviewComments.user:id,name',
+            'assignments','liveClasses.host:id,name','announcements.author:id,name']);
+        $workflow = app(\App\Domain\Marketplace\CourseWorkflowService::class);
         return Inertia::render('LMS/CourseShow',[
             'portal'=>$this->portal($r),'course'=>$course,
             'enrollmentsCount'=>$course->enrollments()->count(),
+            'shareTotal'=>$course->instructorShareTotal(),
+            'readinessProblems'=>$workflow->readinessProblems($course),
+            'canReview'=>$r->user()->can('review',$course) || $r->user()->isSuperAdmin(),
+            'canPublish'=>$r->user()->can('publish',$course) || $r->user()->isSuperAdmin(),
+            'canManageInstructors'=>$r->user()->can('manageInstructors',$course),
+            'canEdit'=>$r->user()->can('update',$course),
+            'myInstructor'=>$course->instructorFor($r->user()),
+            'tests'=>\App\Models\ExamTest::where('status','published')->orderBy('title_en')->get(['id','title_en']),
             ...$this->formOptions(),
         ]);
     }
@@ -127,6 +157,11 @@ class ManageController extends Controller
         $this->authorize('update',$course);
         $data = $this->validatedCourse($r,$course);
         $data['slug'] = ($data['slug'] ?? null) ?: $course->slug;
+        // Workflow transitions go through the workflow endpoint; a plain
+        // edit never publishes/unpublishes. Editing a published course
+        // keeps it published (documented in docs/MARKETPLACE.md).
+        if (!$r->user()->isCentralAdmin()) unset($data['status'], $data['owner_type']);
+        elseif (($data['status'] ?? null) === 'published' && !$course->published_at) $data['published_at'] = now();
         $course->update($data);
         $this->audit->log('courses.updated',$r->user(),$course);
         return back()->with('success','Course saved.');
@@ -142,7 +177,7 @@ class ManageController extends Controller
 
     public function enrollStudent(Request $r, Course $course)
     {
-        $this->authorize('update',$course);
+        $this->authorize('manageStudents',$course);
         $data = $r->validate(['email'=>'required|email']);
         $student = User::where('email',$data['email'])->first();
         abort_unless($student,422,'No user with that email exists.');
@@ -159,22 +194,40 @@ class ManageController extends Controller
         $data = $r->validate([
             'title_en'=>'required|string|max:255','title_ne'=>'required|string|max:255',
             'description_en'=>'nullable|string','description_ne'=>'nullable|string',
-            'lesson_type'=>'required|in:video,text',
+            'lesson_type'=>'required|in:video,text,pdf,assignment,quiz,live',
+            'course_section_id'=>'nullable|exists:course_sections,id',
             'video_url'=>'nullable|url|max:1024',
             'body_en'=>'nullable|string','body_ne'=>'nullable|string',
+            'content_en'=>'nullable|string','content_ne'=>'nullable|string',
+            'file'=>'nullable|file|max:20480|mimes:pdf',
+            'assignment_id'=>'nullable|exists:assignments,id',
+            'exam_test_id'=>'nullable|exists:exam_tests,id',
+            'live_class_id'=>'nullable|exists:live_classes,id',
             'duration_minutes'=>'nullable|integer|min:0|max:10000',
             'sort_order'=>'nullable|integer','is_free_preview'=>'boolean',
             'status'=>'required|in:published,draft',
         ]);
         abort_if(!CourseLesson::isAllowedVideoUrl($data['video_url'] ?? null),
             422,'Only YouTube or Vimeo video URLs are allowed.');
+        if ($data['lesson_type']==='quiz') abort_if(empty($data['exam_test_id']),422,'Select a published test for a quiz lesson.');
+        if ($data['lesson_type']==='assignment') abort_if(empty($data['assignment_id']),422,'Select an assignment for this lesson.');
+        if ($data['lesson_type']==='live') abort_if(empty($data['live_class_id']),422,'Select a live class for this lesson.');
+        if ($data['lesson_type']==='pdf') abort_if(empty($data['file']) && empty($r->input('existing_file')),422,'Attach a PDF file.');
+        // Keep Phase 6 body columns in sync with Phase 7 content columns.
+        $data['content_en'] = $data['content_en'] ?? $data['body_en'] ?? null;
+        $data['content_ne'] = $data['content_ne'] ?? $data['body_ne'] ?? null;
+        $data['body_en'] = $data['body_en'] ?? $data['content_en'];
+        $data['body_ne'] = $data['body_ne'] ?? $data['content_ne'];
         return $data;
     }
 
     public function storeLesson(Request $r, Course $course)
     {
         $this->authorize('update',$course);
-        $lesson = $course->lessons()->create($this->validatedLesson($r));
+        $data = $this->validatedLesson($r);
+        if ($r->hasFile('file')) $data['file_path'] = $r->file('file')->store('lessons/'.$course->id,'private');
+        unset($data['file']);
+        $lesson = $course->lessons()->create($data);
         $this->audit->log('courses.lesson_created',$r->user(),$course,['lesson_id'=>$lesson->id]);
         return back()->with('success','Lesson added.');
     }
@@ -183,7 +236,14 @@ class ManageController extends Controller
     {
         $this->authorize('update',$course);
         abort_unless($lesson->course_id===$course->id,404);
-        $lesson->update($this->validatedLesson($r));
+        $r->merge(['existing_file'=>$lesson->file_path]);
+        $data = $this->validatedLesson($r);
+        if ($r->hasFile('file')) {
+            if ($lesson->file_path) Storage::disk('private')->delete($lesson->file_path);
+            $data['file_path'] = $r->file('file')->store('lessons/'.$course->id,'private');
+        }
+        unset($data['file']);
+        $lesson->update($data);
         return back()->with('success','Lesson saved.');
     }
 

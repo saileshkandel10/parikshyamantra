@@ -23,8 +23,10 @@ final class Roles
     public const ACCOUNTANT = 'Accountant';
     public const SUPPORT_AGENT = 'Support Agent';
     public const CONTENT_EDITOR = 'Content Editor';
+    public const GUEST_TEACHER = 'Guest Teacher';
+    public const ACADEMIC_REVIEWER = 'Academic Reviewer';
 
-    /** @return list<string> All 15 system roles, in display order. */
+    /** @return list<string> All 17 system roles, in display order. */
     public static function all(): array
     {
         return [
@@ -43,6 +45,8 @@ final class Roles
             self::ACCOUNTANT,
             self::SUPPORT_AGENT,
             self::CONTENT_EDITOR,
+            self::GUEST_TEACHER,
+            self::ACADEMIC_REVIEWER,
         ];
     }
 
@@ -58,13 +62,14 @@ final class Roles
             self::ACCOUNTANT,
             self::SUPPORT_AGENT,
             self::CONTENT_EDITOR,
+            self::ACADEMIC_REVIEWER,
         ];
     }
 
     /** @return list<string> */
     public static function teacherPortal(): array
     {
-        return [self::INTERNAL_TEACHER, self::EXTERNAL_TEACHER, self::ASSISTANT_TEACHER];
+        return [self::INTERNAL_TEACHER, self::EXTERNAL_TEACHER, self::ASSISTANT_TEACHER, self::GUEST_TEACHER];
     }
 
     /** @return list<string> */
@@ -77,6 +82,26 @@ final class Roles
     public static function privileged(): array
     {
         return [self::SUPER_ADMIN, self::ADMIN];
+    }
+
+    /** Teacher profile type (Phase 7) -> Spatie role name. */
+    public static function forTeacherType(string $type): ?string
+    {
+        return match ($type) {
+            'internal' => self::INTERNAL_TEACHER,
+            'external' => self::EXTERNAL_TEACHER,
+            'guest' => self::GUEST_TEACHER,
+            'assistant' => self::ASSISTANT_TEACHER,
+            'academic_reviewer' => self::ACADEMIC_REVIEWER,
+            default => null,
+        };
+    }
+
+    /** @return list<string> */
+    public static function teacherRoles(): array
+    {
+        return [self::INTERNAL_TEACHER, self::EXTERNAL_TEACHER, self::GUEST_TEACHER,
+            self::ASSISTANT_TEACHER, self::ACADEMIC_REVIEWER];
     }
 
     public static function isSystem(string $name): bool

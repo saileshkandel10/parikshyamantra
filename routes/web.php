@@ -21,3 +21,4 @@ require __DIR__.'/institution.php';
 require __DIR__.'/questions.php';
 require __DIR__.'/tests.php';
 require __DIR__.'/portal.php';
+require __DIR__.'/marketplace.php';

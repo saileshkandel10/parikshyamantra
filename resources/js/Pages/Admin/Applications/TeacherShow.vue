@@ -88,6 +88,8 @@ function statusVariant(value) {
                         :options="[
                             { value: 'external', label: 'External Teacher' },
                             { value: 'internal', label: 'Internal Teacher' },
+                            { value: 'guest', label: 'Guest Teacher' },
+                            { value: 'assistant', label: 'Assistant Teacher' },
                         ]"
                         hint="Approval assigns the teacher role and creates a verified teacher profile."
                         :error="form.errors.teacher_type"

@@ -84,6 +84,12 @@ class PortalController extends Controller
             'category'=>$c->category?->only(['id','name_en']),
             'subject'=>$c->subject?->only(['id','name_en']),
             'teacher'=>$c->teacher?->only(['id','name']),
+            'instructors'=>$c->relationLoaded('activeInstructors')
+                ? $c->activeInstructors->map(fn($i)=>[
+                    'name'=>$i->user?->name,'role'=>$i->instructor_role,
+                    'slug'=>($i->user?->teacherProfile?->verification_status==='verified'
+                        && $i->user?->teacherProfile?->is_public)
+                        ? $i->user->teacherProfile->slug : null])->values() : [],
             'lessons_count'=>$lessons->count(),'completed_lessons'=>$done,
             'progress_percent'=>$enrollment ? (float)$enrollment->progress_percent : null,
             'enrollment_status'=>$enrollment?->status,
@@ -369,21 +375,58 @@ class PortalController extends Controller
     public function courseShow(Request $r, Course $course)
     {
         abort_unless($course->status==='published' || $r->user()->can('update',$course),404);
-        $enrollment = Enrollment::where('user_id',$r->user()->id)->where('course_id',$course->id)->first();
+        $this->progress->syncQuizLessons($r->user(),$course);
+        $enrollment = Enrollment::where('user_id',$r->user()->id)->where('course_id',$course->id)
+            ->whereIn('status',['active','completed'])->first();
         $course->load(['publishedLessons','examination:id,name_en','category:id,name_en','subject:id,name_en','teacher:id,name',
+            'activeInstructors.user.teacherProfile',
+            'publishedSections.lessons'=>fn($q)=>$q->where('status','published'),
             'materials'=>fn($q)=>$q->where('status','published')]);
         $progress = LessonProgress::where('user_id',$r->user()->id)
             ->whereIn('course_lesson_id',$course->publishedLessons->pluck('id'))->get()->keyBy('course_lesson_id');
+        $lessonRow = fn($l)=>[
+            'id'=>$l->id,'title_en'=>$l->title_en,'title_ne'=>$l->title_ne,
+            'lesson_type'=>$l->lesson_type,'duration_minutes'=>$l->duration_minutes,
+            'is_free_preview'=>(bool)$l->is_free_preview,'section_id'=>$l->course_section_id,
+            'status'=>$progress[$l->id]->status ?? 'not_started',
+            'accessible'=>(bool)$enrollment || $l->is_free_preview,
+        ];
+        $assignments = $enrollment ? \App\Models\Assignment::where('course_id',$course->id)
+            ->where('status','published')->orderBy('due_at')->get()
+            ->map(function($a) use ($r){
+                $sub = \App\Models\AssignmentSubmission::where('assignment_id',$a->id)
+                    ->where('user_id',$r->user()->id)->first();
+                return [...$a->only(['id','title_en','title_ne','instructions_en','instructions_ne','max_marks','allow_file','allow_text']),
+                    'due_at'=>$a->due_at?->toIso8601String(),
+                    'submission'=>$sub ? ['id'=>$sub->id,'status'=>$sub->status,'marks'=>$sub->marks,
+                        'feedback'=>$sub->feedback,'text'=>$sub->text,'has_file'=>(bool)$sub->file_path,
+                        'submitted_at'=>$sub->submitted_at?->toIso8601String()] : null];
+            })->values() : collect();
+        $live = $enrollment ? \App\Models\LiveClass::where('course_id',$course->id)
+            ->whereIn('status',['scheduled','live','completed'])->orderBy('starts_at')->get()
+            ->map(fn($c)=>['id'=>$c->id,'title_en'=>$c->title_en,'title_ne'=>$c->title_ne,
+                'description_en'=>$c->description_en,
+                'starts_at'=>$c->starts_at?->toIso8601String(),'ends_at'=>$c->ends_at?->toIso8601String(),
+                'status'=>$c->status,'join_open'=>$c->joinWindowOpen(),
+                'has_recording'=>$c->status==='completed' && (bool)$c->recording_url,
+                'host'=>$c->host?->only(['id','name'])])->values() : collect();
+        $announcements = $enrollment ? $course->announcements()->with('author:id,name')->limit(10)->get()
+            ->map(fn($a)=>['id'=>$a->id,'title'=>$a->title,'body'=>$a->body,
+                'author'=>$a->author?->only(['id','name']),
+                'published_at'=>$a->published_at?->toIso8601String()])->values() : collect();
         return Inertia::render('Student/CourseDetail',[
             'course'=>$this->courseCard($r,$course,$this->bookmarkedIds($r,'course'),$enrollment),
             'description_ne'=>$course->description_ne,
-            'lessons'=>$course->publishedLessons->map(fn($l)=>[
-                'id'=>$l->id,'title_en'=>$l->title_en,'title_ne'=>$l->title_ne,
-                'lesson_type'=>$l->lesson_type,'duration_minutes'=>$l->duration_minutes,
-                'is_free_preview'=>(bool)$l->is_free_preview,
-                'status'=>$progress[$l->id]->status ?? 'not_started',
-                'accessible'=>(bool)$enrollment || $l->is_free_preview,
+            'lessons'=>$course->publishedLessons->map($lessonRow)->values(),
+            'sections'=>$course->publishedSections->map(fn($sec)=>[
+                'id'=>$sec->id,'title_en'=>$sec->title_en,'title_ne'=>$sec->title_ne,
+                'description_en'=>$sec->description_en,
+                'lessons'=>$sec->lessons->map($lessonRow)->values(),
             ])->values(),
+            'unsectionedLessons'=>$course->publishedLessons->whereNull('course_section_id')->map($lessonRow)->values(),
+            'assignments'=>$assignments,
+            'liveClasses'=>$live,
+            'announcements'=>$announcements,
             'materials'=>$course->materials->map(fn($m)=>$this->materialCard($r,$m,$this->bookmarkedIds($r,'study_material')))->values(),
             'enrolled'=>(bool)$enrollment,
         ]);
@@ -412,6 +455,7 @@ class PortalController extends Controller
         $enrollment = Enrollment::where('user_id',$r->user()->id)->where('course_id',$course->id)
             ->whereIn('status',['active','completed'])->first();
         abort_unless($enrollment || $lesson->is_free_preview,403,'Enroll in this course to watch this lesson.');
+        $this->progress->syncQuizLessons($r->user(),$course);
         $lessons = $course->publishedLessons()->get();
         $idx = $lessons->search(fn($l)=>$l->id===$lesson->id);
         $progress = LessonProgress::where('user_id',$r->user()->id)
@@ -428,6 +472,12 @@ class PortalController extends Controller
                 'lesson_type'=>$lesson->lesson_type,'embed_url'=>$lesson->embedUrl(),
                 'video_url'=>$lesson->video_url,'body_en'=>$lesson->body_en,'body_ne'=>$lesson->body_ne,
                 'duration_minutes'=>$lesson->duration_minutes,
+                'content_en'=>$lesson->content_en ?? $lesson->body_en,
+                'content_ne'=>$lesson->content_ne ?? $lesson->body_ne,
+                'has_file'=>(bool)$lesson->file_path,
+                'exam_test_id'=>$lesson->exam_test_id,
+                'assignment_id'=>$lesson->assignment_id,
+                'live_class_id'=>$lesson->live_class_id,
                 'status'=>$progress[$lesson->id]->status ?? 'in_progress',
             ],
             'lessons'=>$lessons->map(fn($l)=>['id'=>$l->id,'title_en'=>$l->title_en,
@@ -455,6 +505,17 @@ class PortalController extends Controller
         if (!$already) LearningActivity::record($r->user(),'lesson_completed',$lesson,['course_id'=>$course->id]);
         $this->progress->refresh($enrollment);
         return back()->with('success','Lesson marked complete.');
+    }
+
+    public function downloadLessonFile(Request $r, Course $course, CourseLesson $lesson)
+    {
+        abort_unless($lesson->course_id===$course->id && $lesson->status==='published',404);
+        $enrollment = Enrollment::where('user_id',$r->user()->id)->where('course_id',$course->id)
+            ->whereIn('status',['active','completed'])->first();
+        abort_unless($enrollment || $lesson->is_free_preview,403,'Enroll in this course first.');
+        abort_unless($lesson->file_path && Storage::disk('private')->exists($lesson->file_path),404);
+        LearningActivity::record($r->user(),'lesson_file_downloaded',$lesson,['course_id'=>$course->id]);
+        return Storage::disk('private')->download($lesson->file_path);
     }
 
     // ---------- study materials ----------

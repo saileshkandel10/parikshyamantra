@@ -10,7 +10,7 @@ use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 
 /**
- * Idempotent seeder for the 15 system roles and the permission matrix
+ * Idempotent seeder for the 17 system roles and the permission matrix
  * (docs/IDENTITY.md). Safe to re-run: creates missing roles/permissions
  * and re-syncs each system role to the canonical matrix. Custom roles
  * and permissions created in the admin UI are left untouched.

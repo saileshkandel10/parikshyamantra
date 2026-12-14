@@ -79,20 +79,24 @@ class TeacherApplicationController extends Controller
                 $type = $request->validated('teacher_type') ?? $teacherApplication->preferred_type;
                 $applicant = $teacherApplication->user;
 
-                $applicant->assignRole(
-                    $type === TeacherProfile::TYPE_INTERNAL ? Roles::INTERNAL_TEACHER : Roles::EXTERNAL_TEACHER
-                );
+                $role = Roles::forTeacherType($type);
+                if ($role) $applicant->assignRole($role);
 
                 TeacherProfile::updateOrCreate(
                     ['user_id' => $applicant->id],
                     [
                         'type' => $type,
+                        'teacher_type' => $type,
                         'bio' => $teacherApplication->bio,
+                        'bio_en' => $teacherApplication->bio,
                         'qualification' => $teacherApplication->qualification,
                         'experience_years' => $teacherApplication->experience_years,
                         'subjects' => $teacherApplication->subjects,
                         'is_verified' => true,
+                        'verification_status' => 'verified',
+                        'is_public' => true,
                         'verified_at' => now(),
+                        'verified_by' => $request->user()->id,
                     ]
                 );
             }

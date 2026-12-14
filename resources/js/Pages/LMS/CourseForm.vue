@@ -18,7 +18,7 @@ const form = useForm({
     description_en: c.description_en ?? '', description_ne: c.description_ne ?? '',
     examination_id: c.examination_id ?? '', examination_category_id: c.examination_category_id ?? '',
     subject_id: c.subject_id ?? '', level: c.level ?? 'all', language_mode: c.language_mode ?? 'bilingual',
-    access_type: c.access_type ?? 'free', price: c.price ?? '', status: c.status ?? 'draft',
+    access_type: c.access_type ?? 'free', price: c.price ?? '', status: c.status ?? 'draft', owner_type: c.owner_type ?? '',
     certificate_enabled: !!c.certificate_enabled, sort_order: c.sort_order ?? 0,
 });
 function submit() {
@@ -36,7 +36,10 @@ const opt = (arr) => arr.map(v => ({ value: v, label: v.replaceAll('_', ' ') }))
                 <AppInput v-model="form.title_en" label="Title (English)" required :error="form.errors.title_en" />
                 <AppInput v-model="form.title_ne" label="Title (Nepali)" required :error="form.errors.title_ne" />
                 <AppInput v-model="form.slug" label="Slug (optional)" :error="form.errors.slug" />
-                <AppSelect v-model="form.status" label="Status" :options="opt(['draft', 'published', 'archived'])" />
+                <AppSelect v-model="form.status" label="Status" :options="opt(['draft','submitted','under_review','approved','published','rejected','changes_requested','archived'])" />
+                <AppSelect v-model="form.owner_type" label="Ownership"
+                    :options="[{value:'',label:'Default for my role'},{value:'platform',label:'Platform-owned'},{value:'teacher',label:'Teacher-owned'},{value:'organization',label:'Organization-owned'}]" />
+                <p class="text-sm md:col-span-2">Teachers create drafts and submit for review from the course page; reviewers approve and publish. Paid courses are sold through admin-verified manual orders until a payment gateway is connected.</p>
                 <AppTextarea v-model="form.description_en" label="Description (English)" />
                 <AppTextarea v-model="form.description_ne" label="Description (Nepali)" />
                 <AppSelect v-model="form.examination_id" label="Examination"
@@ -49,7 +52,7 @@ const opt = (arr) => arr.map(v => ({ value: v, label: v.replaceAll('_', ' ') }))
                 <AppSelect v-model="form.language_mode" label="Language" :options="opt(['en', 'ne', 'bilingual'])" />
                 <AppSelect v-model="form.access_type" label="Access" :options="opt(['free', 'paid'])" />
                 <AppInput v-if="form.access_type === 'paid'" v-model="form.price" type="number" step="any" label="Price (NPR)"
-                    hint="Paid courses stay locked until the payments phase." />
+                    hint="Sold via admin-verified manual orders until a gateway is connected." />
                 <AppInput v-model="form.sort_order" type="number" label="Sort order" />
                 <label class="flex min-h-[44px] items-center gap-2 text-sm font-medium text-heading">
                     <input v-model="form.certificate_enabled" type="checkbox" class="h-5 w-5 accent-[var(--primary)]" />

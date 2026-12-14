@@ -15,12 +15,12 @@ class AdminManagementTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_seeder_creates_15_roles_and_is_idempotent(): void
+    public function test_seeder_creates_17_roles_and_is_idempotent(): void
     {
         $this->seedRoles();
         $this->seedRoles(); // second run must not duplicate or fail
 
-        $this->assertSame(15, Role::count());
+        $this->assertSame(17, Role::count());
         $this->assertEqualsCanonicalizing(
             Roles::all(),
             Role::pluck('name')->all()

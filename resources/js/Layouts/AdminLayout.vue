@@ -74,6 +74,13 @@ const navItems = computed(() => {
         if (can('materials.view') || can('materials.manage')) items.push({ label: 'Study materials', href: route('admin.materials.index'), active: route().current('admin.materials.*') });
         if (can('certificates.view') || can('certificates.manage')) items.push({ label: 'Certificates', href: route('admin.certificates.index'), active: route().current('admin.certificates.*') });
         if (can('orders.view') || can('finance.view')) items.push({ label: 'Orders', href: route('admin.orders.index'), active: route().current('admin.orders.*') });
+        if (can('courses.review')) items.push({ label: 'Course reviews', href: route('admin.course-reviews.index'), active: route().current('admin.course-reviews.*') });
+        if (can('courses.review')) items.push({ label: 'Teachers', href: route('admin.teachers.index'), active: route().current('admin.teachers.*') });
+        if (can('assignments.manage')) items.push({ label: 'Assignments', href: route('admin.assignments.index'), active: route().current('admin.assignments.*') });
+        if (can('live-classes.manage')) items.push({ label: 'Live classes', href: route('admin.live-classes.index'), active: route().current('admin.live-classes.*') });
+        if (can('finance.view') || can('commission.manage')) items.push({ label: 'Commission rules', href: route('admin.commission-rules.index'), active: route().current('admin.commission-rules.*') });
+        if (can('finance.view')) items.push({ label: 'Finance', href: route('admin.finance.index'), active: route().current('admin.finance.*') });
+        if (can('payouts.manage') || can('finance.view')) items.push({ label: 'Payouts', href: route('admin.payouts.index'), active: route().current('admin.payouts.*') });
         items.push({ heading: true, label: 'Administration' });
     }
     if (can('roles.view')) {

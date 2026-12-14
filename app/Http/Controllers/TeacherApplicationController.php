@@ -22,9 +22,9 @@ class TeacherApplicationController extends Controller
                 'id', 'preferred_type', 'qualification', 'experience_years', 'subjects',
                 'bio', 'status', 'review_notes', 'reviewed_at', 'created_at',
             ]),
-            'isTeacher' => $user->hasAnyRole(Roles::teacherPortal()),
+            'isTeacher' => $user->hasAnyRole(Roles::teacherRoles()),
             'teacherProfile' => $user->teacherProfile?->only([
-                'type', 'headline', 'qualification', 'experience_years', 'subjects', 'is_verified', 'verified_at',
+                'type', 'teacher_type', 'headline', 'qualification', 'experience_years', 'subjects', 'is_verified', 'verification_status', 'verified_at', 'slug',
             ]),
         ]);
     }

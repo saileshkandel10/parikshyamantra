@@ -378,6 +378,9 @@ class StudentPortalTest extends TestCase
         ])->assertSessionHasNoErrors();
         $course = Course::firstOrFail();
         $this->assertSame($teacher->id,$course->teacher_id);
+        // Phase 7: teachers cannot publish directly — workflow review required.
+        $this->assertSame('draft',$course->status);
+        $this->assertSame('teacher',$course->owner_type);
         // Other teacher cannot edit it.
         $this->actingAs($otherTeacher)->put(route('teacher.courses.update',$course->id),[
             'title_en'=>'Hijack','title_ne'=>'x','level'=>'all','language_mode'=>'en',

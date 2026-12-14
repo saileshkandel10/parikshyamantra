@@ -53,6 +53,31 @@ class CourseProgressService
         return $cert;
     }
 
+    /** Quiz lessons complete when the linked test attempt is submitted. */
+    public function syncQuizLessons(User $user, Course $course): void
+    {
+        $quizLessons = $course->publishedLessons()->where('lesson_type','quiz')
+            ->whereNotNull('exam_test_id')->get();
+        if ($quizLessons->isEmpty()) return;
+        $submittedTestIds = \App\Models\ExamAttempt::where('user_id',$user->id)
+            ->whereIn('exam_test_id',$quizLessons->pluck('exam_test_id'))
+            ->whereIn('status',['submitted','auto_submitted'])->pluck('exam_test_id')->all();
+        $changed = false;
+        foreach ($quizLessons as $lesson) {
+            if (!in_array($lesson->exam_test_id,$submittedTestIds)) continue;
+            $row = LessonProgress::firstOrNew(['user_id'=>$user->id,'course_lesson_id'=>$lesson->id]);
+            if ($row->status !== 'completed') {
+                $row->fill(['status'=>'completed','completed_at'=>now()])->save();
+                LearningActivity::record($user,'lesson_completed',$lesson,['course_id'=>$course->id,'via'=>'quiz']);
+                $changed = true;
+            }
+        }
+        if ($changed) {
+            $enrollment = Enrollment::where('user_id',$user->id)->where('course_id',$course->id)->first();
+            if ($enrollment) $this->refresh($enrollment);
+        }
+    }
+
     public function enroll(User $user, Course $course, string $source='self'): Enrollment
     {
         $enrollment = Enrollment::firstOrCreate(
@@ -60,6 +85,9 @@ class CourseProgressService
             ['status'=>'active','enrolled_at'=>now(),'progress_percent'=>0]
         );
         if ($enrollment->wasRecentlyCreated) {
+            LearningActivity::record($user,'course_enrolled',$course,['source'=>$source]);
+        } elseif ($enrollment->status === 'cancelled') {
+            $enrollment->update(['status'=>'active','enrolled_at'=>now()]);
             LearningActivity::record($user,'course_enrolled',$course,['source'=>$source]);
         }
         return $enrollment;

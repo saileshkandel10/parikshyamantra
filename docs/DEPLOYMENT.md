@@ -14,8 +14,9 @@ Every push to `main` triggers a production deployment.
 Vercel has no database of its own. Until an external database is
 configured, `api/index.php` seeds a throwaway SQLite database in
 `/tmp` from `database/vercel-seed.sql` on cold start. The seed
-contains only schema, the 15 roles / 29 permissions and the 10
-illustrative examination categories — **no users**.
+contains only schema, the 17 roles / 60 permissions, the 10
+illustrative examination categories and the default 30% platform
+commission rule — **no users, courses or transactions**.
 
 This is **ephemeral**: `/tmp` resets on cold starts and differs per
 instance, so on Vercel today:

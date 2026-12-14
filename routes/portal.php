@@ -56,7 +56,7 @@ $lms = function (string $portal, array $roles) {
                 Route::delete('/{course}',[ManageController::class,'destroyCourse'])->whereNumber('course')->name('destroy');
                 Route::post('/{course}/enroll-student',[ManageController::class,'enrollStudent'])->whereNumber('course')->name('enroll-student');
                 Route::post('/{course}/lessons',[ManageController::class,'storeLesson'])->whereNumber('course')->name('lessons.store');
-                Route::match(['put','patch'],'/{course}/lessons/{lesson}',[ManageController::class,'updateLesson'])
+                Route::match(['put','patch','post'],'/{course}/lessons/{lesson}',[ManageController::class,'updateLesson'])
                     ->whereNumber(['course','lesson'])->name('lessons.update');
                 Route::delete('/{course}/lessons/{lesson}',[ManageController::class,'destroyLesson'])
                     ->whereNumber(['course','lesson'])->name('lessons.destroy');

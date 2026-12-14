@@ -17,7 +17,7 @@ class ReviewTeacherApplicationRequest extends FormRequest
     {
         return [
             'decision' => ['required', Rule::in(['approved', 'rejected'])],
-            'teacher_type' => ['nullable', Rule::in(['internal', 'external'])],
+            'teacher_type' => ['nullable', Rule::in(['internal', 'external', 'guest', 'assistant'])],
             'review_notes' => ['nullable', 'string', 'max:2000', 'required_if:decision,rejected'],
         ];
     }
