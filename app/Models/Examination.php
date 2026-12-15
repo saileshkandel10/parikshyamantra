@@ -29,4 +29,7 @@ class Examination extends Model
     public function levels(): HasMany { return $this->hasMany(ExamLevel::class)->orderBy('sort_order')->orderBy('name_en'); }
     public function syllabusVersions(): HasMany { return $this->hasMany(SyllabusVersion::class)->orderByDesc('is_current')->orderBy('sort_order'); }
     public function references(): MorphMany { return $this->morphMany(ExaminationReference::class, 'referenceable')->orderBy('sort_order'); }
+    public function tests(): HasMany { return $this->hasMany(ExamTest::class); }
+    public function courses(): HasMany { return $this->hasMany(Course::class); }
+    public function materials(): HasMany { return $this->hasMany(StudyMaterial::class); }
 }

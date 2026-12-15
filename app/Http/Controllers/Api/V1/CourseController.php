@@ -23,11 +23,20 @@ class CourseController extends Controller
     public function index(Request $request): JsonResponse
     {
         $user = $request->user();
+        $search = trim((string) $request->input('q', $request->input('search', '')));
         $page = CataloguePresenter::publishedCourses()
-            ->when($request->filled('search'), fn ($q) => $q->where(fn ($x) => $x
-                ->where('title_en', 'like', '%'.$request->search.'%')
-                ->orWhere('title_ne', 'like', '%'.$request->search.'%')
-                ->orWhere('description_en', 'like', '%'.$request->search.'%')))
+            ->when($search !== '', fn ($q) => $q->where(fn ($x) => $x
+                ->where('title_en', 'like', '%'.$search.'%')
+                ->orWhere('title_ne', 'like', '%'.$search.'%')
+                ->orWhere('description_en', 'like', '%'.$search.'%')))
+            ->when($request->filled('category_id'),
+                fn ($q) => $q->where('examination_category_id', (int) $request->input('category_id')))
+            ->when($request->filled('category'), fn ($q) => $q->whereHas('category',
+                fn ($c) => is_numeric($request->input('category'))
+                    ? $c->whereKey((int) $request->input('category'))
+                    : $c->where('slug', $request->input('category'))))
+            ->when($request->filled('examination_id'),
+                fn ($q) => $q->where('examination_id', (int) $request->input('examination_id')))
             ->when($request->boolean('free'), fn ($q) => $q->where('access_type', 'free'))
             ->orderBy('sort_order')->latest('id')
             ->paginate(ApiPresenter::perPage($request->input('per_page')));
@@ -62,6 +71,10 @@ class CourseController extends Controller
             $l, $enrollment !== null, $progress[$l->id] ?? null);
 
         $data = ApiPresenter::course($course, $enrollment, $user);
+        // No in-app checkout yet: paid courses are bought on the website.
+        $data['locked'] = $course->access_type === 'paid' && $enrollment === null;
+        $data['checkout_available'] = false;
+        $data['checkout_url'] = $data['locked'] ? url('/student/cart') : null;
         $data['sections'] = $course->publishedSections->map(fn ($sec) => [
             'id' => $sec->id,
             'title' => $sec->title_en,
@@ -99,6 +112,8 @@ class CourseController extends Controller
             ] : null;
             $data['enrollment_status'] = $e->status;
             $data['enrolled_at'] = $e->enrolled_at?->toIso8601String();
+            $data['completed_lessons'] = count($completedIds);
+            $data['total_lessons'] = $e->course->publishedLessons->count();
 
             return $data;
         });
@@ -122,7 +137,16 @@ class CourseController extends Controller
             return ApiPresenter::error(
                 'This is a paid course ('.($course->currency ?? 'NPR').' '.$course->price.'). Complete checkout on the website to enroll.',
                 403,
-                ['checkout_url' => url('/student/cart')],
+                [
+                    'enrolled' => false,
+                    'locked' => true,
+                    'price' => (float) ($course->price ?? 0),
+                    'currency' => $course->currency ?? 'NPR',
+                    'access_type' => $course->access_type,
+                    // Honest: no in-app checkout exists yet.
+                    'checkout_available' => false,
+                    'checkout_url' => url('/student/cart'),
+                ],
             );
         }
 

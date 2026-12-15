@@ -57,16 +57,69 @@ class TestController extends Controller
             ->where('status', 'in_progress')->first();
 
         $data = ApiPresenter::test($test, $user);
+        // Instruction fields for the pre-test screen. Never any answers:
+        // this payload is built from the test row only.
+        $data['instructions'] = $test->instructions_en;
         $data['instructions_en'] = $test->instructions_en;
         $data['instructions_ne'] = $test->instructions_ne;
         $data['passing_marks'] = $test->passing_marks !== null ? (float) $test->passing_marks : null;
         $data['passing_percentage'] = $test->passing_percentage !== null ? (float) $test->passing_percentage : null;
+        $data['negative_marking_mode'] = $test->negative_marking_mode;
+        $data['negative_marks'] = $test->negative_marks_global !== null
+            ? (float) $test->negative_marks_global : null;
         $data['attempts_max'] = $data['max_attempts'];
+        $data['attempts_limit'] = $data['max_attempts'];
+        $data['available'] = $data['is_available'];
+        $data['availability'] = [
+            'is_available' => $data['is_available'],
+            'starts_at' => $data['starts_at'],
+            'ends_at' => $data['ends_at'],
+        ];
         $data['best_score'] = ($best = (clone $submitted)->max('score')) !== null ? (float) $best : null;
         $data['best_percentage'] = ($bestPct = (clone $submitted)->max('percentage')) !== null ? (float) $bestPct : null;
         $data['in_progress_attempt_id'] = $inProgress?->id;
 
         return ApiPresenter::ok($data);
+    }
+
+    /**
+     * Own attempt history (Mobile Phase 6), newest first. Score and
+     * percentage stay null until the result is released.
+     */
+    public function attempts(Request $request): JsonResponse
+    {
+        $page = ExamAttempt::where('user_id', $request->user()->id)
+            ->when($request->filled('status'),
+                fn ($q) => $q->where('status', $request->input('status')))
+            ->with(['test:id,slug,title_en,title_ne'])
+            ->orderByDesc('submitted_at')->orderByDesc('id')
+            ->paginate(ApiPresenter::perPage($request->input('per_page')));
+
+        return ApiPresenter::paginated($page, function (ExamAttempt $a) {
+            $released = $a->result_released_at !== null;
+
+            return [
+                'id' => $a->id,
+                'test' => $a->test ? [
+                    'id' => $a->test->id,
+                    'slug' => $a->test->slug,
+                    'title' => $a->test->title_en,
+                    'title_en' => $a->test->title_en,
+                    'title_ne' => $a->test->title_ne,
+                ] : null,
+                'test_slug' => $a->test?->slug,
+                'test_title' => $a->test?->title_en,
+                'attempt_number' => (int) $a->attempt_number,
+                'status' => $a->status,
+                'result_released' => $released,
+                'score' => $released && $a->score !== null ? (float) $a->score : null,
+                'percentage' => $released && $a->percentage !== null ? (float) $a->percentage : null,
+                'total_marks' => (float) $a->total_marks,
+                'passed' => $released ? $a->passed : null,
+                'started_at' => $a->started_at?->toIso8601String(),
+                'submitted_at' => $a->submitted_at?->toIso8601String(),
+            ];
+        });
     }
 
     /** Start or resume an attempt (AttemptService enforces all rules). */

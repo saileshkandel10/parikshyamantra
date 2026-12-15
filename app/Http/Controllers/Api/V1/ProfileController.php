@@ -89,6 +89,31 @@ class ProfileController extends Controller
         );
     }
 
+    /** Current goals: category selection plus every goal row (Phase 4). */
+    public function goals(Request $request): JsonResponse
+    {
+        $user = $request->user();
+        $payload = $this->goalsPayload($user);
+        $payload['items'] = StudentExamGoal::where('user_id', $user->id)
+            ->with(['category', 'examination:id,name_en,name_ne,slug,examination_category_id'])
+            ->orderByDesc('is_primary')->orderBy('id')->get()
+            ->map(fn (StudentExamGoal $g) => [
+                'id' => $g->id,
+                'is_primary' => (bool) $g->is_primary,
+                'target_date' => $g->target_date?->format('Y-m-d'),
+                'category' => ApiPresenter::category($g->category),
+                'examination' => $g->examination ? [
+                    'id' => $g->examination->id,
+                    'slug' => $g->examination->slug,
+                    'title' => $g->examination->name_en,
+                    'title_en' => $g->examination->name_en,
+                    'title_ne' => $g->examination->name_ne,
+                ] : null,
+            ])->values()->all();
+
+        return ApiPresenter::ok($payload);
+    }
+
     /** Sync the student's category goals (onboarding selection). */
     public function syncGoals(Request $request): JsonResponse
     {

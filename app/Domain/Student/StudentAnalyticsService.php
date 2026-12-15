@@ -294,6 +294,7 @@ class StudentAnalyticsService
             if (count($window) > 5) array_shift($window);
             $trend[] = ['attempt_id' => $a->id, 'test' => $a->test?->title_en,
                 'percentage' => (float) $a->percentage,
+                'score' => $a->score !== null ? (float) $a->score : null,
                 'rolling_avg' => round(array_sum($window) / count($window), 1),
                 'submitted_at' => $a->submitted_at?->toIso8601String()];
         }

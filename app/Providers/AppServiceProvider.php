@@ -62,6 +62,8 @@ class AppServiceProvider extends ServiceProvider
             'course_lesson' => \App\Models\CourseLesson::class,
             'certificate' => Certificate::class,
             'student_exam_goal' => \App\Models\StudentExamGoal::class,
+            // Mobile Phase 7 bookmarks.
+            'article' => \App\Models\Article::class,
         ]);
 
         Gate::policy(Question::class, QuestionPolicy::class);

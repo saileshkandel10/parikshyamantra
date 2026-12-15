@@ -146,6 +146,9 @@ CREATE TABLE "otp_codes" ("id" integer primary key autoincrement not null, "user
 CREATE INDEX "otp_codes_identifier_purpose_index" on "otp_codes" ("identifier", "purpose");
 CREATE INDEX "otp_codes_user_id_purpose_index" on "otp_codes" ("user_id", "purpose");
 CREATE INDEX "otp_codes_expires_at_index" on "otp_codes" ("expires_at");
+CREATE TABLE "account_deletion_requests" ("id" integer primary key autoincrement not null, "user_id" integer not null, "reason" text, "status" varchar not null default 'pending', "reviewed_by" integer, "reviewed_at" datetime, "review_notes" text, "ip_address" varchar, "user_agent" varchar, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade, foreign key("reviewed_by") references "users"("id") on delete set null);
+CREATE INDEX "account_deletion_requests_status_index" on "account_deletion_requests" ("status");
+CREATE INDEX "account_deletion_requests_user_id_status_index" on "account_deletion_requests" ("user_id", "status");
 CREATE UNIQUE INDEX "ai_settings_key_unique" on "ai_settings" ("key");
 CREATE INDEX "ai_usage_logs_feature_index" on "ai_usage_logs" ("feature");
 CREATE INDEX "ai_usage_logs_status_index" on "ai_usage_logs" ("status");

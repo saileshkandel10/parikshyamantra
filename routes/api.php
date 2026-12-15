@@ -1,10 +1,14 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AccountController;
 use App\Http\Controllers\Api\V1\AuthController;
+use App\Http\Controllers\Api\V1\BookmarkController;
 use App\Http\Controllers\Api\V1\ContentController;
 use App\Http\Controllers\Api\V1\CourseController;
 use App\Http\Controllers\Api\V1\DashboardController;
+use App\Http\Controllers\Api\V1\ExaminationController;
 use App\Http\Controllers\Api\V1\ProfileController;
+use App\Http\Controllers\Api\V1\StudentDashboardController;
 use App\Http\Controllers\Api\V1\TestController;
 use App\Services\PortalResolver;
 use Illuminate\Http\Request;
@@ -77,6 +81,11 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         ->whereNumber(['attempt', 'attemptQuestion', 'key'])
         ->middleware(['signed', 'throttle:120,1'])->name('attempts.option-image');
 
+    // Public published CMS pages (terms/privacy/about/help) — needed
+    // before login; published-only enforced in the controller.
+    Route::get('/pages/{slug}', [ContentController::class, 'page'])
+        ->middleware('throttle:120,1')->name('pages.show');
+
     Route::middleware(['mobile.auth', 'active', 'throttle:120,1'])->group(function () {
         Route::post('/auth/logout', [AuthController::class, 'logout'])->name('auth.logout');
         Route::post('/auth/verify-otp', [AuthController::class, 'verifyOtp'])
@@ -91,6 +100,8 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('/profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
         Route::get('/examination-categories', [ProfileController::class, 'categories'])
             ->name('examination-categories.index');
+        Route::get('/student/examination-goals', [ProfileController::class, 'goals'])
+            ->name('student.examination-goals.index');
         Route::post('/student/examination-goals', [ProfileController::class, 'syncGoals'])
             ->name('student.examination-goals.sync');
         Route::put('/student/preferences', [ProfileController::class, 'updatePreferences'])
@@ -100,6 +111,9 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
         Route::post('/student/onboarding/complete', [ProfileController::class, 'completeOnboarding'])
             ->name('student.onboarding.complete');
         Route::get('/dashboard', DashboardController::class)->name('dashboard');
+        // Mobile Phase 3 student home aggregate (see docs/API.md).
+        Route::get('/student/dashboard', StudentDashboardController::class)
+            ->name('student.dashboard');
 
         Route::get('/courses', [CourseController::class, 'index'])->name('courses.index');
         Route::get('/my-courses', [CourseController::class, 'myCourses'])->name('my-courses');
@@ -138,5 +152,27 @@ Route::prefix('v1')->name('api.v1.')->group(function () {
 
         Route::get('/analytics', [ContentController::class, 'analytics'])->name('analytics');
         Route::get('/search', [ContentController::class, 'search'])->name('search');
+
+        // Mobile Phases 4-9.
+        Route::get('/examinations', [ExaminationController::class, 'index'])
+            ->name('examinations.index');
+        Route::get('/examinations/{slug}', [ExaminationController::class, 'show'])
+            ->name('examinations.show');
+        Route::get('/subjects', [ExaminationController::class, 'subjects'])
+            ->name('subjects.index');
+
+        Route::get('/student/attempts', [TestController::class, 'attempts'])
+            ->name('student.attempts.index');
+
+        Route::get('/bookmarks', [BookmarkController::class, 'index'])->name('bookmarks.index');
+        Route::post('/bookmarks', [BookmarkController::class, 'store'])->name('bookmarks.store');
+        Route::delete('/bookmarks/{id}', [BookmarkController::class, 'destroy'])
+            ->whereNumber('id')->name('bookmarks.destroy');
+
+        Route::get('/student/orders', [AccountController::class, 'orders'])
+            ->name('student.orders.index');
+        Route::post('/student/delete-account-request',
+            [AccountController::class, 'deleteAccountRequest'])
+            ->middleware('throttle:5,1')->name('student.delete-account-request');
     });
 });

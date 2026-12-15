@@ -148,6 +148,10 @@ if (getenv('VERCEL')) {
             $pdo->exec('CREATE INDEX IF NOT EXISTS "otp_codes_identifier_purpose_index" on "otp_codes" ("identifier", "purpose")');
             $pdo->exec('CREATE INDEX IF NOT EXISTS "otp_codes_user_id_purpose_index" on "otp_codes" ("user_id", "purpose")');
             $pdo->exec('CREATE INDEX IF NOT EXISTS "otp_codes_expires_at_index" on "otp_codes" ("expires_at")');
+            // Mobile Phase 9 account-deletion requests (same top-up pattern).
+            $pdo->exec('CREATE TABLE IF NOT EXISTS "account_deletion_requests" ("id" integer primary key autoincrement not null, "user_id" integer not null, "reason" text, "status" varchar not null default \'pending\', "reviewed_by" integer, "reviewed_at" datetime, "review_notes" text, "ip_address" varchar, "user_agent" varchar, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade, foreign key("reviewed_by") references "users"("id") on delete set null)');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS "account_deletion_requests_status_index" on "account_deletion_requests" ("status")');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS "account_deletion_requests_user_id_status_index" on "account_deletion_requests" ("user_id", "status")');
             $pdo = null;
 
             // Super Admin comes only from Vercel Environment Variables;
