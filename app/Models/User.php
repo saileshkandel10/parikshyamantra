@@ -48,6 +48,11 @@ class User extends Authenticatable implements MustVerifyEmail
         'suspension_reason',
         'last_login_at',
         'must_change_password',
+        'date_of_birth', 'gender', 'province', 'district', 'municipality',
+        'education_level', 'current_qualification', 'academic_background',
+        'institution_name', 'graduation_year', 'preferred_language',
+        'study_preferences', 'onboarding_step', 'onboarding_completed_at',
+        'terms_accepted_at',
     ];
 
     protected $hidden = [
@@ -66,6 +71,12 @@ class User extends Authenticatable implements MustVerifyEmail
             'last_login_at' => 'datetime',
             'password' => 'hashed',
             'must_change_password' => 'boolean',
+            'date_of_birth' => 'date',
+            'graduation_year' => 'integer',
+            'study_preferences' => 'array',
+            'onboarding_step' => 'integer',
+            'onboarding_completed_at' => 'datetime',
+            'terms_accepted_at' => 'datetime',
         ];
     }
 
@@ -88,6 +99,17 @@ class User extends Authenticatable implements MustVerifyEmail
     public function isCentralAdmin(): bool
     {
         return $this->hasAnyRole([Roles::SUPER_ADMIN, Roles::ADMIN]);
+    }
+
+    public function onboardingCompleted(): bool
+    {
+        return $this->onboarding_completed_at !== null;
+    }
+
+    /** All examination goals (category and/or examination rows). */
+    public function examinationGoals(): HasMany
+    {
+        return $this->hasMany(StudentExamGoal::class);
     }
 
     public function teacherProfile(): HasOne

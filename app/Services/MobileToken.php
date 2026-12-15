@@ -17,7 +17,8 @@ use App\Models\User;
  *
  * Trade-off: no server-side revocation/blacklist until a permanent
  * database/Redis exists — logout discards the token on the client and
- * tokens expire after 30 days. Suspended accounts are still rejected
+ * tokens expire after 30 days (remember-me)
+ * or 1 day (short session). Suspended accounts are still rejected
  * on every request by the middleware + `active` guard.
  */
 class MobileToken
@@ -26,19 +27,30 @@ class MobileToken
 
     public const TTL_DAYS = 30;
 
-    public function issue(User $user, string $deviceName): string
+    /** Issue a token; $ttlDays defaults to the 30-day remember-me TTL. */
+    public function issue(User $user, string $deviceName, ?int $ttlDays = null): string
     {
+        return $this->issueWithExpiry($user, $deviceName, $ttlDays)['token'];
+    }
+
+    /** @return array{token:string, expires_at:\Illuminate\Support\Carbon} */
+    public function issueWithExpiry(User $user, string $deviceName, ?int $ttlDays = null): array
+    {
+        $expiresAt = now()->addDays(max(1, $ttlDays ?? self::TTL_DAYS));
         $payload = [
             'uid' => $user->id,
             'email' => strtolower($user->email),
             'dev' => $deviceName,
             'iat' => now()->timestamp,
-            'exp' => now()->addDays(self::TTL_DAYS)->timestamp,
+            'exp' => $expiresAt->timestamp,
             'jti' => bin2hex(random_bytes(8)),
         ];
         $body = self::PREFIX.'.'.$this->b64url(json_encode($payload));
 
-        return $body.'.'.$this->b64url($this->sign($body));
+        return [
+            'token' => $body.'.'.$this->b64url($this->sign($body)),
+            'expires_at' => $expiresAt,
+        ];
     }
 
     /** Returns the payload array when valid, null otherwise. */

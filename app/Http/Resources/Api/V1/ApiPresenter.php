@@ -82,6 +82,51 @@ class ApiPresenter
             'email_verified' => $user->hasVerifiedEmail(),
             'phone_verified' => $user->phone_verified_at !== null,
             'status' => $user->status,
+            'preferred_language' => $user->preferred_language ?? 'en',
+            'email_verified_at' => $user->email_verified_at?->toIso8601String(),
+            'onboarding_completed' => $user->onboarding_completed_at !== null,
+            'onboarding_step' => (int) ($user->onboarding_step ?? 0),
+            'terms_accepted' => $user->terms_accepted_at !== null,
+        ];
+    }
+
+    /** Onboarding/profile fields (PUT /profile shape). */
+    public static function profile(User $user): array
+    {
+        return [
+            'name' => $user->name,
+            'email' => $user->email,
+            'phone' => $user->phone,
+            'avatar_url' => $user->avatar_url,
+            'date_of_birth' => $user->date_of_birth?->format('Y-m-d'),
+            'gender' => $user->gender,
+            'province' => $user->province,
+            'district' => $user->district,
+            'municipality' => $user->municipality,
+            'education_level' => $user->education_level,
+            'current_qualification' => $user->current_qualification,
+            'academic_background' => $user->academic_background,
+            'institution_name' => $user->institution_name,
+            'graduation_year' => $user->graduation_year !== null ? (int) $user->graduation_year : null,
+            'preferred_language' => $user->preferred_language ?? 'en',
+            'onboarding_step' => (int) ($user->onboarding_step ?? 0),
+            'onboarding_completed' => $user->onboarding_completed_at !== null,
+            'onboarding_completed_at' => $user->onboarding_completed_at?->toIso8601String(),
+        ];
+    }
+
+    /** Study/notification preferences (study_preferences JSON + language). */
+    public static function preferences(User $user): array
+    {
+        $prefs = is_array($user->study_preferences) ? $user->study_preferences : [];
+
+        return [
+            'preferred_language' => $user->preferred_language ?? 'en',
+            'daily_study_target_minutes' => isset($prefs['daily_study_target_minutes'])
+                ? (int) $prefs['daily_study_target_minutes'] : null,
+            'preferred_subjects' => array_values((array) ($prefs['preferred_subjects'] ?? [])),
+            'notification_preferences' => (object) (array) ($prefs['notification_preferences'] ?? []),
+            'preparation_level' => $prefs['preparation_level'] ?? null,
         ];
     }
 
@@ -113,6 +158,7 @@ class ApiPresenter
             'name_en' => $category->name_en,
             'name_ne' => $category->name_ne ?? null,
             'slug' => $category->slug ?? null,
+            'icon' => $category->icon ?? null,
         ];
     }
 

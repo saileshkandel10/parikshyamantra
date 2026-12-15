@@ -14,7 +14,10 @@ class BrandedMail extends Mailable implements ShouldQueue {
         public string $template, public string $subjectLine,
         public string $heading, public string $bodyText,
         public ?string $actionUrl=null, public ?string $actionLabel=null,
-        public ?string $recipientName=null) {}
+        public ?string $recipientName=null,
+        // Plaintext OTP for delivery in the mail body only; tests read
+        // it from the faked mailable. Never expose via API/logs/DB.
+        public ?string $otpCode=null) {}
     public function envelope(): Envelope { return new Envelope(subject: $this->subjectLine); }
     public function content(): Content {
         return new Content(view: 'emails.branded', with: [
@@ -28,6 +31,17 @@ class BrandedMail extends Mailable implements ShouldQueue {
         return new self('welcome','Welcome to ParikshyaMantra','Welcome to ParikshyaMantra',
             'Your account is ready. Choose your examination goal, explore courses and practice tests, and start preparing with purpose.',
             url('/student'), 'Open your dashboard', $name);
+    }
+    public static function otp(string $name, string $code, string $purpose): self {
+        $reset = $purpose === 'password_reset';
+        $subject = $reset ? 'Your ParikshyaMantra password reset code'
+            : 'Verify your ParikshyaMantra email';
+        $action = $reset ? 'reset your password' : 'verify your email address';
+        return new self($reset ? 'otp_password_reset' : 'otp_email_verification',
+            $subject, $subject,
+            "Your 6-digit code to {$action} is: {$code}\n\n"
+            .'This code expires in 10 minutes. If you did not request it, ignore this email.',
+            null, null, $name, $code);
     }
     public static function orderPaid(string $name, string $orderNumber, string $amount): self {
         return new self('order_paid','Payment confirmed — '.$orderNumber,'Payment confirmed',

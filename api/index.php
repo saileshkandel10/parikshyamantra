@@ -116,6 +116,40 @@ if (getenv('VERCEL')) {
                 rename($tmpPath, $sqlitePath);
             }
 
+            // Mobile Phase 2 schema top-up: a warm instance may hold a
+            // /tmp database seeded before the profile/onboarding/OTP
+            // schema existed. Add missing columns/tables idempotently
+            // (fresh seeds already include them via vercel-seed.sql).
+            $pdo = new PDO('sqlite:'.$sqlitePath);
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $userColumns = [];
+            foreach ($pdo->query('PRAGMA table_info(users)') as $col) {
+                $userColumns[$col['name']] = true;
+            }
+            $newUserColumns = [
+                'date_of_birth' => 'date', 'gender' => 'varchar',
+                'province' => 'varchar', 'district' => 'varchar',
+                'municipality' => 'varchar', 'education_level' => 'varchar',
+                'current_qualification' => 'varchar',
+                'academic_background' => 'varchar',
+                'institution_name' => 'varchar', 'graduation_year' => 'integer',
+                'preferred_language' => "varchar not null default 'en'",
+                'study_preferences' => 'text',
+                'onboarding_step' => "integer not null default '0'",
+                'onboarding_completed_at' => 'datetime',
+                'terms_accepted_at' => 'datetime',
+            ];
+            foreach ($newUserColumns as $name => $type) {
+                if (! isset($userColumns[$name])) {
+                    $pdo->exec("ALTER TABLE users ADD COLUMN \"{$name}\" {$type}");
+                }
+            }
+            $pdo->exec('CREATE TABLE IF NOT EXISTS "otp_codes" ("id" integer primary key autoincrement not null, "user_id" integer, "identifier" varchar not null, "purpose" varchar not null, "code_hash" varchar not null, "attempts" integer not null default \'0\', "expires_at" datetime not null, "consumed_at" datetime, "created_at" datetime, "updated_at" datetime, foreign key("user_id") references "users"("id") on delete cascade)');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS "otp_codes_identifier_purpose_index" on "otp_codes" ("identifier", "purpose")');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS "otp_codes_user_id_purpose_index" on "otp_codes" ("user_id", "purpose")');
+            $pdo->exec('CREATE INDEX IF NOT EXISTS "otp_codes_expires_at_index" on "otp_codes" ("expires_at")');
+            $pdo = null;
+
             // Super Admin comes only from Vercel Environment Variables;
             // no credentials are committed in the seed dump. The user is
             // created-or-promoted on every cold start and the password

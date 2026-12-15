@@ -129,7 +129,7 @@ class StudentApiTest extends TestCase
         $response = $this->postJson('/api/v1/auth/register', [
             'name' => 'New Student', 'email' => 'new@example.com',
             'password' => 'Password1', 'password_confirmation' => 'Password1',
-            'phone' => '9812345678',
+            'phone' => '9812345678', 'terms_accepted' => true,
         ])->assertCreated()
             ->assertJsonPath('data.user.email_verified', false)
             ->assertJsonPath('data.user.roles.0', 'Student');
@@ -151,8 +151,9 @@ class StudentApiTest extends TestCase
 
         // Duplicate email -> 422.
         $this->postJson('/api/v1/auth/register', [
-            'name' => 'Dup', 'email' => 'new@example.com',
+            'name' => 'Dup', 'email' => 'new@example.com', 'phone' => '9801234567',
             'password' => 'Password1', 'password_confirmation' => 'Password1',
+            'terms_accepted' => true,
         ])->assertStatus(422)->assertJsonStructure(['message', 'errors' => ['email']]);
     }
 

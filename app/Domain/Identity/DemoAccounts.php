@@ -121,7 +121,7 @@ class DemoAccounts
         }
 
         $password = (string) config('identity.demo.password');
-        $marker = sys_get_temp_dir().'/pm-demo-rich-v1-'.hash('sha256', $password.'|'.config('database.default').'|'.(string) config('database.connections.'.config('database.default').'.database'));
+        $marker = sys_get_temp_dir().'/pm-demo-rich-v2-'.hash('sha256', $password.'|'.config('database.default').'|'.(string) config('database.connections.'.config('database.default').'.database'));
 
         if (! $force) {
             if (self::$doneThisProcess) {
@@ -176,6 +176,10 @@ class DemoAccounts
         $user->suspended_at = null;
         $user->suspension_reason = null;
         $user->email_verified_at ??= now();
+        // Demo accounts skip mobile onboarding/verification prompts.
+        $user->onboarding_completed_at ??= now();
+        $user->terms_accepted_at ??= now();
+        $user->preferred_language ??= 'en';
         if (! $user->exists || ! Hash::check($password, (string) $user->password)) {
             $user->password = Hash::make($password);
         }
