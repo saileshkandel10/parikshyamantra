@@ -16,6 +16,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Password as PasswordBroker;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 
@@ -112,6 +113,26 @@ class AuthController extends Controller
             'token_type' => 'Bearer',
             'user' => ApiPresenter::user($user->fresh()),
         ], 201);
+    }
+
+    /**
+     * Request a password-reset link (same broker as the web flow).
+     * Always returns the same generic response whether or not the
+     * email belongs to an account, so it cannot be used to enumerate
+     * registered emails. The reset itself happens on the web reset
+     * page linked from the email.
+     */
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email', 'max:255'],
+        ]);
+
+        PasswordBroker::sendResetLink(['email' => strtolower(trim($data['email']))]);
+
+        return ApiPresenter::ok([
+            'message' => 'If an account exists for that email, we have sent a password reset link.',
+        ]);
     }
 
     public function logout(Request $request): JsonResponse

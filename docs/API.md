@@ -12,10 +12,10 @@ Base URL: `https://parikshyamantra.vercel.app/api/v1`
   validation, 401 invalid credentials / unauthenticated, 403
   suspended or locked paid content, 404 unknown slug/id.
 - Auth: `Authorization: Bearer <token>` — stateless HMAC-signed mobile token (`pm1.…`, 30-day expiry; survives ephemeral per-instance DB reseeds; Sanctum tokens still accepted as fallback). No server-side revocation until permanent DB/Redis: logout = client discards token. Everything except
-  `auth/login`, `auth/register` and `/api/health` requires a token and
+  `auth/login`, `auth/register`, `auth/forgot-password` and `/api/health` requires a token and
   an active (non-suspended) account. Suspended accounts get 403 on
   every request, even with a previously issued token.
-- Rate limits: login/register 10/min, attempt start 30/min, general
+- Rate limits: login/register 10/min, forgot-password 5/min, attempt start 30/min, general
   authenticated 120/min.
 - Bilingual fields: `title`/`description` mirror English;
   `title_en`/`title_ne`, `description_en`/`description_ne` always
@@ -35,6 +35,7 @@ Base URL: `https://parikshyamantra.vercel.app/api/v1`
 |---|---|---|
 | `POST /auth/login` | `{email, password, device_name}` | `{token, token_type:"Bearer", user}` — invalid credentials 401, suspended 403.  |
 | `POST /auth/register` | `{name, email, password, password_confirmation, phone?, device_name?}` | 201 `{token, token_type, user}`; always a Student account; phone normalized to `+977…` and must be a valid Nepali mobile. |
+| `POST /auth/forgot-password` | `{email}` | Always 200 `{message}` with the same generic text whether or not the email is registered (no account enumeration); sends the standard web password-reset link via the existing broker when the account exists. Throttled 5/min. Reset completes on the web reset page. |
 | `POST /auth/logout` | — | `{logged_out:true}`; client discards the signed token (legacy Sanctum token revoked if present). |
 | `GET /me` | — | user fields at top level of `data` (`id,name,email,phone,roles,avatar_url,email_verified,phone_verified,status`) plus `stats` and `unread_notifications`. |
 
