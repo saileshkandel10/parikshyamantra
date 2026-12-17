@@ -100,7 +100,7 @@ return new class extends Migration
             $table->string('locale', 5);
             $table->text('body');
             $table->timestamps();
-            $table->unique(['question_option_id', 'locale']);
+            $table->unique(['question_option_id', 'locale'], 'question_option_translations_unique');
         });
 
         Schema::create('question_match_pairs', function (Blueprint $table) {

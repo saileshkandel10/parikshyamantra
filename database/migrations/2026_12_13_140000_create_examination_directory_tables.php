@@ -75,7 +75,7 @@ return new class extends Migration
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
             $table->softDeletes();
-            $table->index(['examination_category_id', 'is_active', 'sort_order']);
+            $table->index(['examination_category_id', 'is_active', 'sort_order'], 'examinations_category_active_sort_idx');
         });
 
         Schema::create('exam_levels', function (Blueprint $table) {
@@ -139,7 +139,7 @@ return new class extends Migration
             // Note: MySQL treats NULL exam_level_id as distinct, so the
             // service layer also enforces uniqueness incl. NULL level and
             // the single-is_current rule per examination+level.
-            $table->unique(['examination_id', 'exam_level_id', 'version_label']);
+            $table->unique(['examination_id', 'exam_level_id', 'version_label'], 'syllabus_versions_exam_level_label_unique');
             $table->index(['examination_id', 'status', 'is_current']);
         });
 
@@ -152,7 +152,7 @@ return new class extends Migration
             $table->decimal('weightage', 5, 2)->nullable();
             $table->unsignedInteger('sort_order')->default(0);
             $table->timestamps();
-            $table->unique(['syllabus_version_id', 'subject_id']);
+            $table->unique(['syllabus_version_id', 'subject_id'], 'syllabus_version_subject_unique');
         });
 
         Schema::create('topics', function (Blueprint $table) {
@@ -207,7 +207,7 @@ return new class extends Migration
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
             $table->softDeletes();
-            $table->index(['syllabus_version_id', 'parent_id', 'sort_order']);
+            $table->index(['syllabus_version_id', 'parent_id', 'sort_order'], 'syllabus_items_version_parent_sort_idx');
             $table->index(['subject_id', 'topic_id', 'subtopic_id']);
         });
 
@@ -232,7 +232,7 @@ return new class extends Migration
             $table->foreignId('updated_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamps();
             $table->softDeletes();
-            $table->index(['referenceable_type', 'referenceable_id', 'is_active']);
+            $table->index(['referenceable_type', 'referenceable_id', 'is_active'], 'examination_references_referenceable_idx');
         });
     }
 
